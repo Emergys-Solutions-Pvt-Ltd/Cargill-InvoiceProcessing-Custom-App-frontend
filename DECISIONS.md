@@ -14,6 +14,18 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-012 — 2026-11-30 — Tabs: a component plus the shared CSS restyled to Figma
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: new `src/components/Tabs.jsx` for new screens, built on MUI `Tabs` / `Tab` (first version was plain HTML; rebuilt on MUI at the user's request, CSS kept for the old bars), and the shared `.tab-bar` / `.tab-link` CSS restyled to the Figma tabs (nodes 10:9233 / 10:11903), so the
+  5 existing tab bars change look at once without editing their code. The bar is the grey strip as drawn (`#F8F8F8`, rounded top corners, faint bottom line). Tabs are
+  text only by default with optional icon and counter slots. Hover darkens the label to `#1F2A37`.
+- Why: one look for every tab bar with no risky edits to large pages; the component gives new screens a single API for link and button tabs.
+- Rejected alternatives: the component only (existing bars unchanged); migrating the 5 screens in the same step; a transparent bar without the strip; text-only
+  tabs (no icons or counters); a light background tint or no hover.
+- Status: applied without being asked, to confirm: focus ring green and inside the tab; disabled at 50 % opacity; the counter is a red pill (derived);
+  the bar gets MUI scroll buttons when tabs do not fit (the old bars scroll without buttons); the `actions` slot is pushed to the right end;
+  the strip keeps the old 1.25 rem space below it. Tab roles and arrow-key / Home / End movement come from MUI (tested).
+
 ### D-FE-011 — 2026-11-30 — Sidebar follows the Figma design, behaviour kept
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: the sidebar (`GlobalLayout.jsx` and its `index.css` rules) is updated to Figma node 10:6662: 250 px / 58 px collapsed, "MENU APPS" label, 40 px items with

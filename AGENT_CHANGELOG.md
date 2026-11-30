@@ -26,6 +26,38 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-11-30 — Tabs component and Figma tab look (Feature: ui-tabs)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma and the behaviour tested in the browser with a temporary page, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/Tabs.jsx` (new) — `Tabs`: `items` (`id`, `label`, `to`, `replace`, `icon`, `badge`, `disabled`), `value` + `onChange` (button tabs) or router links
+  (active by route, or by `value`), an `actions` slot at the right end. Built on MUI `Tabs` / `Tab` (`variant="scrollable"`, `scrollButtons="auto"`): `tab` roles with
+  `aria-selected`, arrow-key / Home / End movement, scroll buttons when the tabs do not fit. Styled with `styled()` and the `--tabs-*` tokens (MUI 9: the tab row is `.MuiTabs-list`).
+- `src/index.css` — `.tab-bar` / `.tab-link` restyled to Figma (nodes 10:9233 / 10:11903): grey `#F8F8F8` strip, 52 px, rounded top corners 12 px, 14 px labels,
+  selected = 600 green with a 3 px green line, hover darker, focus ring, disabled; new `.tab-badge`; `--tabs-*` tokens. The 5 older tab bars
+  (AppLayout, InvoiceDetails, Configuration, EmailConfigurationForm, IntegrationDetail) follow the new look without code changes (same tokens, not the same code).
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-012).
+
+### Why
+User request: implement the Tab component from the Figma file (the tab bar of the "Audit History - List" page and the single Team Assignment tab).
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Nothing uses `Tabs` yet; the 5 older bars still use the classes directly. Migrating them is a separate task.
+- Configuration's own utility classes (`border-b-2`, `bg-transparent`, ...) override the new look: its selected line stays 2 px instead of 3 px. Removing those classes from
+  `Configuration.jsx` fixes it (not done: callers were left untouched by choice).
+- On today's screens the grey strip sits above the page content, not inside a card as drawn in Figma: it shows as a separate grey header above the content card.
+- Not in Figma, derived: hover `#1F2A37`, focus ring, disabled (50 %), the red counter, icon gap. No arrow-key movement between tabs (Tab reaches each one).
+- The search, filter, table and pagination in the same Figma frame belong to other components and were not touched.
+- Checked at a 1.25 device pixel ratio only (the 1 px bar line is drawn as 0.8 px there).
+
+---
+
 ## 2026-11-30 — Sidebar updated to the Figma design (Feature: ui-sidebar)
 **Agent:** frontend-agent · **Status:** Done (build + lint; all 5 Figma variants compared with the real sidebar and the behaviour tested in the browser with a temporary harness, since removed) · **Handoffs:** none
 

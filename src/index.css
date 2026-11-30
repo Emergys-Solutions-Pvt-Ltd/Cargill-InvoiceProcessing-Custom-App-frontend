@@ -139,6 +139,15 @@ button, input, select, textarea {
   --sidebar-hover-bg: #f3f4f6;          /* Gray/100: hover is not drawn in Figma */
 }
 
+/* Tab tokens: Figma "LATAM Invoice Workflow" > Tabs (nodes 10:9233 / 10:11903), used by .tab-bar / .tab-link in this file. */
+:root {
+  --tabs-bg: #f8f8f8;                   /* the strip behind the tabs */
+  --tabs-border: rgba(0, 0, 0, 0.1);    /* its bottom line */
+  --tabs-text: #4b5563;                 /* Gray/600: tab label */
+  --tabs-text-hover: #1f2a37;           /* Gray/800: hover is not drawn in Figma */
+  --tabs-active: #00843d;               /* Primary: selected label and 3px line */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -1135,37 +1144,81 @@ tbody tr:hover td {
   font-size: 0.8125rem;
 }
 
-/* Tabs above app content */
+/* Tabs: Figma "LATAM Invoice Workflow" > Tabs (nodes 10:9233 / 10:11903); tokens --tabs-* above.
+   Used by the older tab bars written directly with .tab-bar / .tab-link; src/components/Tabs.jsx (MUI) has the same look from the same tokens. */
 .tab-bar {
   display: flex;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--border-color);
+  align-items: flex-end;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 0 12px;
   margin-bottom: 1.25rem;
+  background: var(--tabs-bg);
+  border-bottom: 1px solid var(--tabs-border);
+  border-radius: 12px 12px 0 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
 .tab-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.85rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 49px;
+  /* 16px above the label in both states; the selected 3px line takes 3px of the 16px below it */
+  padding: 16px 10px 13px;
   border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
   background: none;
+  color: var(--tabs-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .tab-link:hover {
-  color: var(--text-primary);
+  color: var(--tabs-text-hover);
 }
 
 .tab-link.active {
-  color: var(--primary-color);
-  border-bottom-color: var(--primary-color);
+  color: var(--tabs-active);
+  border-bottom-color: var(--tabs-active);
   font-weight: 600;
+}
+
+.tab-link:focus-visible {
+  outline: 2px solid var(--tabs-active);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.tab-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* counter next to a tab label (Tabs.jsx and the older bars; for example the SAP / OnBase error count): not drawn in Figma */
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--btn-danger);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* FRP Super User Form & PDF Viewer Layout */

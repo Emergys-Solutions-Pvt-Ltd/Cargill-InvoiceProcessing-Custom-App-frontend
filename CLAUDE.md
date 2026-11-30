@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — shared widgets (Button, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
+- `src/components/` — shared widgets (Button, Tabs, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -51,6 +51,8 @@ Filters and paging are local state; sorting is client-side on the current page o
 `Modal` (Figma modal: props `title` / `subtitle` / `headerActions` / `footer`, children = body; or compose `ModalHeader` / `ModalBody` / `ModalFooter`;
 `width` px, `density` comfortable|compact, `radius`, `closeOnBackdrop`, `closeOnEscape`; tokens `--modal-*`), `ConfirmDialog` (Figma delete dialog: `title` / `message` / `confirmLabel`, optional `icon` in the red circle, red confirm button; tokens `--confirm-*`), `Pager`, `Field`/`ReadOnly` (FormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
 New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
+New tab bars use `Tabs` (built on MUI `Tabs`/`Tab`; `items` with `label` / `to` / `icon` / `badge`, `value` + `onChange`, `actions` slot; tokens `--tabs-*`; MUI 9 names the tab row `.MuiTabs-list`);
+the 5 older bars written directly with the `.tab-bar` / `.tab-link` classes share the same look through the tokens (not the same code) and stay until migrated.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
 Page-level loading uses `useLoader()` (`const id = loader.show(message?)`, then `loader.hide(id)` in a `finally`; the dimmed overlay shows only after 200 ms and blocks clicks;
