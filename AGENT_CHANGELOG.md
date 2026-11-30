@@ -26,6 +26,37 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-11-30 — ConfirmDialog rebuilt from the Figma delete dialog (Feature: ui-confirm-dialog)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma at every nested level and the behaviour tested in the browser with a temporary gallery, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/ConfirmDialog.jsx` — rewritten in place on `Modal` parts mode: 343 px, radius 8, no header or X, optional `icon` in an 82 px light-red circle,
+  centred title (18 px / 500) and message (14 px), `Button` `secondary` neutral `xs` + `danger` `xs` centred, backdrop black 25 %. Props `title`, `message`,
+  `confirmLabel`, `onConfirm`, `onClose` unchanged; new `icon`. Busy state (buttons disabled, label "Working...", no closing) and the inline error alert kept.
+- `src/components/Modal.jsx` — `slotProps` are now merged (a caller can restyle the backdrop; the panel keeps its own styling). Nothing else changed.
+- `src/assets/icons/confirm-remove-member.svg` (new) — Figma's person-minus glyph, unchanged; not used by any caller yet.
+- `src/index.css` — `--confirm-*` tokens. `CLAUDE.md`, `DECISIONS.md` (D-FE-010).
+
+### Why
+User request: implement the Figma delete dialog (nodes `10:12300` / `10:12301`); it is the design of what `ConfirmDialog` does for 7 screens.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- The 7 callers (remove members, delete user / item / mailbox / integration / extraction profile, send invoice back) are untouched, so they get the new
+  centred look now but **no icon** (none is passed) and always a red button, including "send back". Passing icons, for example the remove-member glyph in
+  `TeamAssignment.jsx`, is a separate task. The dialog has no X any more (Escape and a backdrop click still close it).
+- The message colour changed from grey to the Figma dark `#111928`. Line breaks differ from Figma's for the example text: Figma's message box is 261 px wide,
+  this one uses the full 295 px (your choice).
+- Not verified under the production CSP (the dev server sends none): the icon is a `data:` URI; the SVG carries an inline `style="display: block"` as exported.
+- Checked at a 1.25 device pixel ratio only (Cancel reads 33.6 px tall because Chrome draws its 1 px border as 0.8 px there).
+
+---
+
 ## 2026-11-30 — Loader component and global useLoader() (Feature: ui-loader)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma and the behaviour tested in the browser with a temporary gallery, since removed) · **Handoffs:** none
 

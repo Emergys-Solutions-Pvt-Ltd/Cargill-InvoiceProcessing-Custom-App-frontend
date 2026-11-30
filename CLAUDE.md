@@ -47,7 +47,7 @@ Filters and paging are local state; sorting is client-side on the current page o
 ## Reuse first
 `Button` (Figma buttons: variant primary|secondary|tertiary|link, color default|neutral|danger, size xs|sm|md|lg; tokens `--btn-*` in `index.css`),
 `Modal` (Figma modal: props `title` / `subtitle` / `headerActions` / `footer`, children = body; or compose `ModalHeader` / `ModalBody` / `ModalFooter`;
-`width` px, `density` comfortable|compact, `radius`, `closeOnBackdrop`, `closeOnEscape`; tokens `--modal-*`), `ConfirmDialog`, `Pager`, `Field`/`ReadOnly` (FormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
+`width` px, `density` comfortable|compact, `radius`, `closeOnBackdrop`, `closeOnEscape`; tokens `--modal-*`), `ConfirmDialog` (Figma delete dialog: `title` / `message` / `confirmLabel`, optional `icon` in the red circle, red confirm button; tokens `--confirm-*`), `Pager`, `Field`/`ReadOnly` (FormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
 New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.

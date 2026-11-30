@@ -122,6 +122,13 @@ button, input, select, textarea {
   --loader-text: #1f2a37;               /* Gray/800 */
 }
 
+/* Confirm dialog tokens: Figma "LATAM Invoice Workflow" > Delete dialog (nodes 10:12300 / 10:12301), used by src/components/ConfirmDialog.jsx. */
+:root {
+  --confirm-scrim: rgba(0, 0, 0, 0.25); /* the dimmed window behind the dialog */
+  --confirm-icon-bg: #fdf2f2;           /* Red/50: circle behind the icon */
+  --confirm-text: #111928;              /* Gray/900: title and message */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

@@ -36,7 +36,8 @@ import closeSvg from '../assets/icons/modal-close.svg';
  *                      look: footer padding 24 x 16, gap 16). Size the footer Buttons to match: 'sm' (14 px) / 'xs' (12 px).
  * radius               corner radius in px, default 12 (Bulk Upload; Create Invoice draws 8)
  * closeOnBackdrop / closeOnEscape   both default true; false turns that way of closing off (the X and your buttons still work)
- * Everything else (id, className, keepMounted, transitionDuration ...) goes to the MUI Dialog.
+ * Everything else (id, className, keepMounted, transitionDuration, aria-labelledby ...) goes to the MUI Dialog. slotProps are merged:
+ * e.g. slotProps={{ backdrop: { sx: {...} } }} restyles the backdrop; the panel's own styling (width, radius, border) always stays.
  *
  * Tall content: header and footer stay in place and only the body scrolls.
  * The body is a plain padded block (Figma's 20 px gap between several body children is not applied, so existing
@@ -188,6 +189,7 @@ const Modal = ({
   closeOnBackdrop = true,
   closeOnEscape = true,
   children,
+  slotProps,
   ...rest
 }) => {
   const titleId = useId();
@@ -210,7 +212,7 @@ const Modal = ({
       scroll="paper"
       aria-labelledby={titleId}
       aria-describedby={simple && subtitle ? subtitleId : undefined}
-      slotProps={{ paper: { sx: paperSx(width, radius) } }}
+      slotProps={{ ...slotProps, paper: { ...slotProps?.paper, sx: paperSx(width, radius) } }}
       {...rest}
     >
       <ModalContext.Provider value={context}>

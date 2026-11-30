@@ -14,6 +14,18 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-010 — 2026-11-30 — ConfirmDialog follows the Figma delete dialog, upgraded in place
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: `ConfirmDialog.jsx` is rewritten in place to the Figma delete dialog (nodes 10:12300 / 10:12301) on `Modal`; its props stay and callers are not
+  touched. Optional `icon` (shown in a light-red circle; none if omitted) with Figma's person-minus SVG in `src/assets/icons`. Red only, no tone prop.
+  Backdrop black 25 % as in Figma (the shared Modal keeps MUI's 50 %). The message uses the full content width (Figma's 261 px text box is not copied).
+- Why: the app already had a confirmation dialog for 7 screens; the new look reaches all of them at once without editing each one.
+- Rejected alternatives: also migrating the 7 callers with icons now; a new component beside the old one; a default trash icon for every dialog or no
+  Figma asset; a green `tone` for non-destructive confirmations; keeping MUI's 50 % backdrop; limiting the message to 261 px.
+- Status: applied without being asked, to confirm: no X (Figma draws none); the busy state and inline error alert are kept although Figma does not draw them;
+  while busy the dialog cannot be closed (as before); message and title both use `#111928`; title weight 500 as drawn (the Modal title is 600); each dialog
+  gets its own `aria-labelledby` / `aria-describedby`; `Modal` now merges `slotProps`.
+
 ### D-FE-009 — 2026-11-30 — Loader: Figma overlay plus inline, with a global useLoader()
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: `src/components/Loader.jsx` implements the Figma Loader (node 10:8243) with two variants: `overlay` (as drawn) and `inline` (ring and optional text).
