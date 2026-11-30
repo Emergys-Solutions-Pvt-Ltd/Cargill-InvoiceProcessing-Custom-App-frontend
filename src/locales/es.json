@@ -132,6 +132,7 @@
   "confirmDeleteItem": "¿Eliminar \"{name}\"? Los registros en uso no se pueden eliminar; desactívelos.",
   "noRecords": "No se encontraron registros",
   "loading": "Cargando...",
+  "loadingPleaseWait": "Cargando, por favor espere",
   "working": "Procesando...",
   "saving": "Guardando...",
   "saveChanges": "Guardar Cambios",

@@ -114,6 +114,14 @@ button, input, select, textarea {
   --modal-subtitle: #6a7282;           /* as drawn in Figma: close to Gray/500 but not the palette value */
 }
 
+/* Loader tokens: Figma "LATAM Invoice Workflow" > Loader (node 10:8243), used by src/components/Loader.jsx.
+   The green of the ring lives in the Figma SVG itself (src/assets/icons/loader-ring.svg). */
+:root {
+  --loader-scrim: rgba(0, 0, 0, 0.25);  /* the dimmed window behind the card */
+  --loader-card-bg: #ffffff;
+  --loader-text: #1f2a37;               /* Gray/800 */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

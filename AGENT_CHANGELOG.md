@@ -26,6 +26,41 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-11-30 — Loader component and global useLoader() (Feature: ui-loader)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma and the behaviour tested in the browser with a temporary gallery, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/Loader.jsx` (new) — `Loader`: `variant` `overlay` (default: window dimmed 25 %, white 154 x 103 card with the ring and "Loading please wait") or
+  `inline` (ring plus optional text, no card); `open`, `delay` (ms before the overlay appears, default 200), `message`. The overlay blocks mouse and touch
+  clicks on the page behind and is announced with `role="status"`.
+- `src/context/LoaderContext.js` (new) — `LoaderContext` and `useLoader()`; `src/context/LoaderProvider.jsx` (new) — `show(message?)` returns an id, `hide(id)`
+  removes it; the overlay stays while any shown id is not hidden (overlapping calls), the message is the latest `show()`'s.
+- `src/assets/icons/loader-ring.svg` (new) — the Figma ring, unchanged, turned with the existing `.spin` class (1 s, linear).
+- `src/index.css` — `--loader-*` tokens. `src/locales/en.json`, `es.json` — `loadingPleaseWait`.
+- `src/App.jsx` — `<LoaderProvider>` inside `ToastProvider`, around `AuthProvider`; the block inside is indented two more spaces (use `git diff -w`).
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-009).
+
+### Why
+User request: implement the Loader component from the Figma file (node `10:8243`).
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- No screen uses `useLoader()` yet. The `CircularProgress` in `AuthRoute`, the `Loader2` spinners inside buttons and the "Loading…" text rows are not migrated.
+  Nothing is wired into `apiClient` (it would also flash for the 4 s dashboard polling and the session keep-alive).
+- Keyboard focus is not trapped: with the overlay up, Tab can still reach controls behind it (mouse and touch are blocked).
+- The Spanish text "Cargando, por favor espere" is my translation: please confirm it.
+- Not verified under the production CSP (the dev server sends none). The ring is a `data:` URI, which `img-src` allows; the SVG carries an inline
+  `style="display: block"` as exported, kept unchanged. Not tested with a screen reader.
+- Checked at a 1.25 device pixel ratio only. The ring box (42.43 px) is the rotated bounding box Figma uses; the SVG keeps its own 30 px, so there is no `size` prop.
+- Bundle +2.8 kB (0.9 kB gzip): the provider is mounted app-wide.
+
+---
+
 ## 2026-11-30 — Modal rebuilt from Figma: header, body, footer (Feature: ui-modal)
 **Agent:** frontend-agent · **Status:** Done (build + lint; both Figma modals compared in the browser and the behaviour tested with a temporary gallery, since removed) · **Handoffs:** none
 

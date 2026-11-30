@@ -14,6 +14,22 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-009 — 2026-11-30 — Loader: Figma overlay plus inline, with a global useLoader()
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: `src/components/Loader.jsx` implements the Figma Loader (node 10:8243) with two variants: `overlay` (as drawn) and `inline` (ring and optional text).
+  `LoaderProvider` / `useLoader()` are mounted once in `App.jsx`: `show(message?)` returns an id, `hide(id)` removes it, and the overlay stays up while any id
+  is shown. The ring is the Figma SVG, turned with CSS (1 s, linear, the existing `.spin`). The overlay blocks mouse and touch clicks on the page behind and
+  appears only after 200 ms, so quick loads never flash it.
+- Why: the app has no page-level loader (only small spinners and "Loading…" rows); one provider gives every screen the same look and timing, and the delay
+  and the counter avoid flashes and early hides when calls overlap.
+- Rejected alternatives: the visual component alone (no shared state); wiring it into every `apiClient` call (touches the protected `network.service.js` and
+  would flash for background polling); overlay only; a third `contained` variant (overlay limited to a parent); MUI `CircularProgress` (no track ring, differs
+  from Figma); showing at once, or not blocking the page.
+- Status: applied without being asked, to confirm: a `delay` prop (default 200) and an `open` prop; the inline variant has no delay and shows text only when
+  `message` is given; no `size` prop (the SVG keeps its own 30 px); z-index 1350 (above dialogs 1300, below toasts 1400); the card grows for longer messages
+  (min width 154 px, max window width minus 32); keyboard focus is not trapped; the provider shows the latest `show()` message; no `run()` helper; `role="status"`;
+  the Spanish text "Cargando, por favor espere" is my translation.
+
 ### D-FE-008 — 2026-11-30 — Modal: header / body / footer from Figma, upgraded in place
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: `src/components/Modal.jsx` is upgraded in place and stays backward compatible; existing callers are not touched. Props shortcut

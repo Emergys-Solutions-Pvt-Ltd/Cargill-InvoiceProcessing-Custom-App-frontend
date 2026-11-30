@@ -132,6 +132,7 @@
   "confirmDeleteItem": "Delete \"{name}\"? Items that are still in use cannot be deleted; deactivate them instead.",
   "noRecords": "No records found",
   "loading": "Loading...",
+  "loadingPleaseWait": "Loading please wait",
   "working": "Working...",
   "saving": "Saving...",
   "saveChanges": "Save Changes",
