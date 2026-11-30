@@ -129,6 +129,16 @@ button, input, select, textarea {
   --confirm-text: #111928;              /* Gray/900: title and message */
 }
 
+/* Sidebar tokens: Figma "LATAM Invoice Workflow" > Sidebar (node 10:6662), used by .sidebar in this file and GlobalLayout.jsx. */
+:root {
+  --sidebar-border: #e0e1e0;            /* right border */
+  --sidebar-label: #4e4e4e;             /* Navigation Grey: the "MENU APPS" label */
+  --sidebar-text: #111111;              /* Navigation Black: item labels */
+  --sidebar-active-bg: #e8f4ec;         /* Primary Light */
+  --sidebar-active-text: #00843d;       /* Primary Green */
+  --sidebar-hover-bg: #f3f4f6;          /* Gray/100: hover is not drawn in Figma */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -835,14 +845,14 @@ select.input-field option {
   overflow-y: auto;
 }
 
-/* Sidebar */
+/* Sidebar: Figma "LATAM Invoice Workflow" > Sidebar (node 10:6662); colours are the --sidebar-* tokens above. */
 .sidebar {
-  width: 236px;
+  width: 250px;
   background: var(--sidebar-bg);
-  border-right: 1px solid var(--border-color);
+  border-right: 1px solid var(--sidebar-border);
   display: flex;
   flex-direction: column;
-  padding: 1rem 0 0;
+  padding: 20px 0 0;
   position: sticky;
   top: var(--header-height);
   height: calc(100vh - var(--header-height));
@@ -851,145 +861,126 @@ select.input-field option {
 }
 
 .sidebar-section-label {
-  padding: 0.25rem 1.25rem 0.6rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--sidebar-label);
 }
 
-.sidebar-section-label .count {
-  background: rgba(var(--primary-rgb), 0.08);
-  color: var(--primary-color);
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 0.625rem;
-  letter-spacing: 0;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin: 1px 0.6rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.nav-item:hover {
-  background: #f7f5f1;
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: rgba(var(--primary-rgb), 0.08);
-  color: var(--primary-color);
-  font-weight: 600;
-}
-
-/* Collapsible menu sections: app > Invoices / Invoice Details / Team Assignment */
-.nav-section {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 2px;
-}
-
+.nav-item,
 .nav-section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: 1px 0.6rem;
-  padding: 0.55rem 0.7rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
+  gap: 10px;
+  height: 40px;
+  margin-bottom: 10px;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--sidebar-text);
+  font-size: 14px;
   font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  width: calc(100% - 1.2rem);
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.nav-item:hover,
 .nav-section-header:hover {
-  background: #f7f5f1;
-  color: var(--text-primary);
+  background: var(--sidebar-hover-bg);
 }
 
+/* active item: light-green fill, green semibold label (the icon switches to its green SVG in GlobalLayout.jsx) */
+.nav-item.active,
 .nav-section-header.active-parent {
-  color: var(--text-primary);
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
   font-weight: 600;
 }
 
-.nav-section-header.active-parent svg:first-child {
-  color: var(--primary-color);
+.nav-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Settings: one item that opens a submenu */
+.nav-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-section-header {
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
 }
 
 .nav-section-left {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 10px;
 }
 
+.nav-chevron {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.nav-section-header[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+/* submenu: not drawn in Figma, derived from the item style */
 .nav-submenu {
   display: flex;
   flex-direction: column;
-  margin: 0 0.6rem 0.35rem 1.55rem;
-  padding-left: 0.6rem;
-  border-left: 1px solid var(--border-color);
+  gap: 2px;
+  margin: -2px 0 10px 17px;
+  padding-left: 12px;
+  border-left: 1px solid var(--sidebar-border);
 }
 
 .nav-subitem {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 0.6rem;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--sidebar-text);
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .nav-subitem:hover {
-  background: #f7f5f1;
-  color: var(--text-primary);
+  background: var(--sidebar-hover-bg);
 }
 
 .nav-subitem.active {
-  background: rgba(var(--primary-rgb), 0.08);
-  color: var(--primary-color);
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
   font-weight: 600;
-}
-
-.nav-subitem-bullet {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
-  flex-shrink: 0;
-}
-
-.nav-subitem.active .nav-subitem-bullet {
-  opacity: 1;
 }
 
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
-  padding-bottom: 0.5rem;
+  padding: 0 10px 8px;
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -999,14 +990,6 @@ select.input-field option {
 .sidebar-nav::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 4px;
-}
-
-.sidebar-footer {
-  margin-top: auto;
-  padding: 0.9rem 1.25rem;
-  border-top: 1px solid var(--border-color);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
 }
 
 /* Cards */
@@ -2137,7 +2120,7 @@ button.cell-link { background: none; border: none; padding: 0; font: inherit; }
   min-height: calc(100vh - 2.5rem);
 }
 
-/* Collapsible menu: toggle in the top-right corner of the menu; collapsed = icons only (GlobalLayout.jsx) */
+/* Collapsible menu: toggle in the top-right corner of the menu; collapsed = icons only, 58px (GlobalLayout.jsx) */
 .sidebar {
   transition: width 0.2s ease;
 }
@@ -2148,18 +2131,16 @@ button.cell-link { background: none; border: none; padding: 0; font: inherit; }
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin-right: -0.4rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  margin: -4px -4px -4px 0;
+  border: none;
+  border-radius: 4px;
   background: transparent;
-  color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .sidebar-toggle:hover {
-  background: #f7f5f1;
-  color: var(--text-primary);
+  background: var(--sidebar-hover-bg);
 }
 
 .sidebar-toggle:focus-visible {
@@ -2167,31 +2148,38 @@ button.cell-link { background: none; border: none; padding: 0; font: inherit; }
   outline-offset: 1px;
 }
 
+.sidebar-toggle img {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 .sidebar.collapsed {
-  width: 64px;
+  width: 58px;
 }
 
 .sidebar.collapsed .nav-label,
-.sidebar.collapsed .sidebar-footer,
-.sidebar.collapsed .nav-section-header > svg {
+.sidebar.collapsed .nav-chevron {
   display: none;
 }
 
 .sidebar.collapsed .sidebar-section-label {
   justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
 }
 
 .sidebar.collapsed .sidebar-toggle {
-  margin-right: 0;
+  margin: -4px 0;
+}
+
+/* Figma uses one "collapse panel" icon: mirrored when collapsed so it reads as "expand" */
+.sidebar.collapsed .sidebar-toggle img {
+  transform: scaleX(-1);
 }
 
 .sidebar.collapsed .nav-item,
 .sidebar.collapsed .nav-section-header {
   justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
+  padding: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

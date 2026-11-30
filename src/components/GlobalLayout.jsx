@@ -1,24 +1,30 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import {
-  Settings,
-  LogOut,
-  CreditCard,
-  FileText,
-  BarChart3,
-  Globe,
-  ChevronDown,
-  ChevronRight,
-  PanelLeftClose,
-  PanelLeftOpen
-} from 'lucide-react';
+import { LogOut, Globe } from 'lucide-react';
 import cargillLogo from '../assets/cargill_logo.svg';
+import toggleIcon from '../assets/icons/sidebar/sidebar-toggle.svg';
+import creditCardIcon from '../assets/icons/sidebar/sidebar-credit-card.svg';
+import creditCardActiveIcon from '../assets/icons/sidebar/sidebar-credit-card-active.svg';
+import fileTextIcon from '../assets/icons/sidebar/sidebar-file-text.svg';
+import fileTextActiveIcon from '../assets/icons/sidebar/sidebar-file-text-active.svg';
+import fileCheckIcon from '../assets/icons/sidebar/sidebar-file-check.svg';
+import fileCheckActiveIcon from '../assets/icons/sidebar/sidebar-file-check-active.svg';
+import settingsIcon from '../assets/icons/sidebar/sidebar-settings.svg';
+import settingsActiveIcon from '../assets/icons/sidebar/sidebar-settings-active.svg';
+import chevronIcon from '../assets/icons/sidebar/sidebar-chevron.svg';
+import chevronActiveIcon from '../assets/icons/sidebar/sidebar-chevron-active.svg';
 import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
 import { storageService } from '../services/storage.service';
 import { APPS } from '../utils/appHelper';
 
-const APP_ICONS = { GP: CreditCard, sjo: FileText, rospbu: BarChart3 };
+// Figma sidebar icons: a grey and a green (active item) SVG for each
+const APP_ICONS = {
+  GP: { icon: creditCardIcon, activeIcon: creditCardActiveIcon },
+  sjo: { icon: fileTextIcon, activeIcon: fileTextActiveIcon },
+  rospbu: { icon: fileCheckIcon, activeIcon: fileCheckActiveIcon },
+};
+const FALLBACK_APP_ICON = APP_ICONS.sjo;
 const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
 
 const getInitials = (name = '') =>
@@ -35,7 +41,7 @@ const getInitials = (name = '') =>
  * One collapsible menu section ("Settings" > Users / Configuration / SAP / OnBase Configuration).
  * In the collapsed (icons-only) menu a click expands the menu and opens the section.
  */
-const NavSection = ({ icon: Icon, label, basePath, active, collapsed, onExpandMenu, children }) => {
+const NavSection = ({ icon, activeIcon, label, basePath, active, collapsed, onExpandMenu, children }) => {
   const [open, setOpen] = useState(active);
 
   // Opening a page inside the section (e.g. from a link) expands it
@@ -62,10 +68,10 @@ const NavSection = ({ icon: Icon, label, basePath, active, collapsed, onExpandMe
         data-base-path={basePath}
       >
         <span className="nav-section-left">
-          <Icon size={17} />
+          <img className="nav-icon" src={active ? activeIcon : icon} alt="" />
           <span className="nav-label">{label}</span>
         </span>
-        {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+        <img className="nav-chevron" src={active ? chevronActiveIcon : chevronIcon} alt="" />
       </button>
       {open && !collapsed && <div className="nav-submenu">{children}</div>}
     </div>
@@ -74,7 +80,6 @@ const NavSection = ({ icon: Icon, label, basePath, active, collapsed, onExpandMe
 
 const SubItem = ({ to, label, end = false, forceActive = false }) => (
   <NavLink to={to} end={end} className={({ isActive }) => `nav-subitem ${isActive || forceActive ? 'active' : ''}`}>
-    <span className="nav-subitem-bullet" />
     {label}
   </NavLink>
 );
@@ -140,7 +145,7 @@ const GlobalLayout = () => {
         <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
           <nav className="sidebar-nav" aria-label={t('menu', 'Menu')}>
             <div className="sidebar-section-label">
-              <span className="nav-label">{t('menu', 'Menu')}</span>
+              <span className="nav-label">{t('menuApps', 'MENU APPS')}</span>
               <button
                 type="button"
                 className="sidebar-toggle"
@@ -149,7 +154,7 @@ const GlobalLayout = () => {
                 aria-expanded={!collapsed}
                 title={toggleLabel}
               >
-                {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+                <img src={toggleIcon} alt="" />
               </button>
             </div>
 
@@ -157,7 +162,7 @@ const GlobalLayout = () => {
             {visibleApps.map((app) => {
               const basePath = `/app/${app.id}`;
               const inApp = location.pathname.startsWith(`${basePath}/`) || location.pathname === basePath;
-              const Icon = APP_ICONS[app.id] ?? FileText;
+              const { icon, activeIcon } = APP_ICONS[app.id] ?? FALLBACK_APP_ICON;
               return (
                 <NavLink
                   key={app.id}
@@ -166,7 +171,7 @@ const GlobalLayout = () => {
                   title={collapsed ? t(app.nameKey, app.name) : undefined}
                   aria-label={collapsed ? t(app.nameKey, app.name) : undefined}
                 >
-                  <Icon size={17} />
+                  <img className="nav-icon" src={inApp ? activeIcon : icon} alt="" />
                   <span className="nav-label">{t(app.nameKey, app.name)}</span>
                 </NavLink>
               );
@@ -174,7 +179,8 @@ const GlobalLayout = () => {
 
             {canAccessAdmin && (
               <NavSection
-                icon={Settings}
+                icon={settingsIcon}
+                activeIcon={settingsActiveIcon}
                 label={t('settings')}
                 basePath="/settings"
                 active={location.pathname.startsWith('/settings')}
@@ -189,10 +195,6 @@ const GlobalLayout = () => {
               </NavSection>
             )}
           </nav>
-
-          <div className="sidebar-footer">
-            {canAccessAdmin ? 'UAM (Full Admin)' : visibleApps.map((a) => a.id.toUpperCase()).join(', ')}
-          </div>
         </aside>
 
         <main className="main-content">

@@ -14,6 +14,18 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-011 — 2026-11-30 — Sidebar follows the Figma design, behaviour kept
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: the sidebar (`GlobalLayout.jsx` and its `index.css` rules) is updated to Figma node 10:6662: 250 px / 58 px collapsed, "MENU APPS" label, 40 px items with
+  Figma's grey and green SVG icons (downloaded, unchanged), light-green active state, no footer. Settings keeps its submenu (restyled, chevron rotates). Hover is
+  a light grey fill `#F3F4F6`. The one Figma "collapse panel" icon is mirrored when collapsed. The label text uses a new `menuApps` key. "General Payments" keeps its
+  name (Figma's "General Payment" is not copied).
+- Why: bring the shell in line with the design without changing how navigation works.
+- Rejected alternatives: lucide icons instead of the Figma SVGs; Settings as a plain link; keeping the footer; keeping the word "Menu"; pale-green or no hover;
+  the same toggle glyph unchanged when collapsed; a sidebar-only "General Payment" label or renaming it everywhere.
+- Status: applied without being asked, to confirm: the submenu style (13 px items, 32 px tall, a 1 px guide line), the focus ring on the toggle (green), the chevron
+  rotating when open, `title` / `aria-label` tooltips for collapsed items kept, unknown apps fall back to the SJO icon, the Spanish text "MENÚ APPS".
+
 ### D-FE-010 — 2026-11-30 — ConfirmDialog follows the Figma delete dialog, upgraded in place
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: `ConfirmDialog.jsx` is rewritten in place to the Figma delete dialog (nodes 10:12300 / 10:12301) on `Modal`; its props stay and callers are not

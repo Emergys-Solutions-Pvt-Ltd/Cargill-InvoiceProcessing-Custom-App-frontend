@@ -26,6 +26,37 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-11-30 — Sidebar updated to the Figma design (Feature: ui-sidebar)
+**Agent:** frontend-agent · **Status:** Done (build + lint; all 5 Figma variants compared with the real sidebar and the behaviour tested in the browser with a temporary harness, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/GlobalLayout.jsx` — sidebar markup: "MENU APPS" label with the Figma toggle icon, items with Figma's grey / green (active) SVG icons
+  (General Payments: credit-card, SJO: file-text, ROSPBU: file-check, Settings: settings), Settings chevron that rotates when the submenu is open, submenu bullets
+  and the bottom footer ("UAM (Full Admin)" / app codes) removed. Header, routes and behaviour (collapse saved in the browser, Settings opens the submenu) unchanged.
+- `src/index.css` — the sidebar and collapse blocks rewritten: 250 px (58 px collapsed), items 40 px tall with 10 px gaps, radius 4, 14 px labels, active = light-green
+  fill + 600 green label, hover light grey, submenu restyled; `--sidebar-*` tokens added.
+- `src/assets/icons/sidebar/` (new) — the 11 Figma SVGs, unchanged. `src/locales/en.json`, `es.json` — `menuApps`.
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-011).
+
+### Why
+User request: check the sidebar against the Figma design (node `10:6662`, 5 variants) and update whatever differs.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Hover, the open Settings submenu and keyboard focus are not drawn in Figma: hover `#F3F4F6`, the submenu style and the focus ring are derived.
+- Figma says "General Payment"; the app keeps "General Payments" (user's choice, key `GPFull`). The Spanish "MENÚ APPS" is my translation: please confirm it.
+- A new app or settings item needs a grey and a green SVG in `src/assets/icons/sidebar/`; unknown apps fall back to the SJO icon.
+- Not verified under the production CSP (the dev server sends none): the icons are `data:` URIs or, for the two Settings SVGs (over 4 KB), files under `/assets/` (same origin).
+  The SVGs carry an inline `style="display: block"` as exported. Checked at a 1.25 device pixel ratio only. Used a stand-in login for the harness, not a real session.
+- Old CSS that is gone: `.sidebar-footer`, `.nav-subitem-bullet`, `.sidebar-section-label .count`.
+
+---
+
 ## 2026-11-30 — ConfirmDialog rebuilt from the Figma delete dialog (Feature: ui-confirm-dialog)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma at every nested level and the behaviour tested in the browser with a temporary gallery, since removed) · **Handoffs:** none
 

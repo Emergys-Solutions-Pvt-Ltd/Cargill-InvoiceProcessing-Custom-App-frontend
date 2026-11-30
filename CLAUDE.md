@@ -34,6 +34,8 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
   `src/utils/dateTime.js` (`formatDate` -> MM/DD/YYYY, `formatDateTime` -> MM/DD/YYYY hh:mm AM in the user's time zone);
   send user-entered times with `toUtcIso`, and use `todayLocal()` (never `new Date().toISOString()` for a date).
 - New page: file under the right `pages/` area → route in `App.jsx` → menu entry in `GlobalLayout.jsx`.
+- **Sidebar** (Figma node 10:6662): lives in `GlobalLayout.jsx` + the `.sidebar` / `.nav-*` rules of `index.css` (tokens `--sidebar-*`); 250 px, 58 px collapsed. Each item
+  has a grey and a green (active) SVG in `src/assets/icons/sidebar/`; a new app or page item needs both icons.
 
 ## Auth and authorization
 Role string `Admin`|`User` (case-insensitive) + `assignedApps` (ids `GP`, `sjo`, `rospbu`). Admin passes every app check.
