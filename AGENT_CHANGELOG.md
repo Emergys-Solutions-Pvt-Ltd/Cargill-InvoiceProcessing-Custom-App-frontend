@@ -26,6 +26,41 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-11-30 — Modal rebuilt from Figma: header, body, footer (Feature: ui-modal)
+**Agent:** frontend-agent · **Status:** Done (build + lint; both Figma modals compared in the browser and the behaviour tested with a temporary gallery, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/Modal.jsx` — upgraded in place; `title`, `onClose`, `width`, `children` work as before. New: `subtitle`, `headerActions`,
+  `footer`, `open`, `density` (`comfortable` | `compact`), `radius`, `closeOnBackdrop`, `closeOnEscape`; exported parts `ModalHeader`,
+  `ModalBody`, `ModalFooter` for hand-composed layouts. Header and footer stay fixed and only the body scrolls. `onClose` now gets
+  `(event, reason)` with reason `closeButton`, `backdropClick` or `escapeKeyDown`.
+- `src/assets/icons/modal-close.svg` (new) — Figma's close X (the Bulk Upload version), unchanged.
+- `src/index.css` — `--modal-*` Figma tokens.
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-008).
+
+### Why
+User request: reusable, flexible Modal with the header, body and footer of two Figma modals (Create Invoice `1:4249`, Bulk Upload `1:2422`).
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- The 7 existing `<Modal>` callers and `ConfirmDialog` get the new look at once: header with title and divider, 24 px body padding, radius 12,
+  no shadow, title is an `h2` at 18 px / 600 (was `h3` 1 rem). They keep their own `modal-actions` button row inside the body; moving it to
+  `footer` is a separate task. The 2 hand-rolled overlays in `InvoiceList.jsx` (the Figma Create Invoice and Bulk Upload modals) are not migrated.
+- Dead CSS now: `.modal-panel`, `.modal-header`, `.modal-header h3`, `.modal-close` (only the old Modal used them) and `.modal-overlay`. Left in place.
+- Footer buttons: Create Invoice draws them with 16 px side padding, `Button` size `xs` has 12 px (about 8 px narrower each, 63.8 / 62.2 px
+  against 72 / 71 px). Bulk Upload header action: Figma draws a 28 px button, the demo used `Button` `xs` (34 px), a free slot.
+- Figma inconsistencies resolved by choice or by an applied default, see D-FE-008: title font, close glyph, disabled primary button
+  (#78C596 in one design, 30 % opacity in the other; `Button`'s disabled look is used).
+- Checked at a 1.25 device pixel ratio only (heights read 0.4 px under Figma because Chrome draws the two 1 px dividers as 0.8 px).
+  Not checked: a second modal opened over another, screens under about 500 px wide.
+
+---
+
 ## 2026-11-27 — Toast component and global useToast() (Feature: ui-toast)
 **Agent:** frontend-agent · **Status:** Done (build + lint; the 4 Figma types compared in the browser and the behaviour tested with a temporary gallery, since removed) · **Handoffs:** none
 

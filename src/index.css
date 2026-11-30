@@ -106,6 +106,14 @@ button, input, select, textarea {
   --toast-success-border: #0e9f6e;     /* Green/500 */
 }
 
+/* Modal tokens: Figma "LATAM Invoice Workflow" > Modal (nodes 1:4249 Create Invoice, 1:2422 Bulk Upload), used by src/components/Modal.jsx. */
+:root {
+  --modal-bg: #ffffff;
+  --modal-border: #e5e7eb;             /* Gray/200: panel border and the dividers between header, body and footer */
+  --modal-title: #111928;              /* Gray/900 */
+  --modal-subtitle: #6a7282;           /* as drawn in Figma: close to Gray/500 but not the palette value */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

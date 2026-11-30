@@ -46,11 +46,13 @@ Filters and paging are local state; sorting is client-side on the current page o
 
 ## Reuse first
 `Button` (Figma buttons: variant primary|secondary|tertiary|link, color default|neutral|danger, size xs|sm|md|lg; tokens `--btn-*` in `index.css`),
-`Modal`, `ConfirmDialog`, `Pager`, `Field`/`ReadOnly` (FormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
+`Modal` (Figma modal: props `title` / `subtitle` / `headerActions` / `footer`, children = body; or compose `ModalHeader` / `ModalBody` / `ModalFooter`;
+`width` px, `density` comfortable|compact, `radius`, `closeOnBackdrop`, `closeOnEscape`; tokens `--modal-*`), `ConfirmDialog`, `Pager`, `Field`/`ReadOnly` (FormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
 New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
-New modals use `Modal` (InvoiceList's hand-rolled overlays are legacy). Lists use `Pager`.
+New modals use `Modal` and put their buttons in its `footer` prop (older callers keep their own `modal-actions` row inside the body;
+InvoiceList's hand-rolled overlays are legacy). Lists use `Pager`.
 
 ## i18n (every visible string)
 `t('key', 'English fallback')` and add the key to BOTH `src/locales/en.json` and `src/locales/es.json`.

@@ -14,6 +14,26 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-008 — 2026-11-30 — Modal: header / body / footer from Figma, upgraded in place
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: `src/components/Modal.jsx` is upgraded in place and stays backward compatible; existing callers are not touched. Props shortcut
+  (`title`, `subtitle`, `headerActions`, `footer`, children = body) plus exported `ModalHeader` / `ModalBody` / `ModalFooter`.
+  A `density` prop covers both Figma looks: `comfortable` (default, Bulk Upload: footer padding 24, gap 12, 14 px buttons) and `compact`
+  (Create Invoice: footer 24 x 16, gap 16, 12 px buttons); `radius` is its own prop (default 12, Create Invoice draws 8). The header action
+  is a free slot (demo: `Button` `xs`). Backdrop: MUI default, black 50 %. Header and footer stay fixed, only the body scrolls.
+  Backdrop click and Escape close by default, `closeOnBackdrop` / `closeOnEscape` turn each off. Width stays a pixel prop.
+  The close icon is Figma's 2 px X from Bulk Upload.
+- Why: one modal shell for every dialog with the same header, divider and footer, without breaking the 7 callers and `ConfirmDialog`.
+- Rejected alternatives: migrating every caller and the 2 InvoiceList overlays in the same step; a new component next to the old one;
+  compound parts only or props only; one fixed look (Bulk Upload or Create Invoice); a 28 px `Button` size for the header action;
+  soft 45 % or dark blurred backdrop; the whole dialog scrolling; Escape-only or no closing by default; named width sizes;
+  Create Invoice's thinner X or lucide's X.
+- Status: applied without being asked, to confirm: an `open` prop (default true); Inter for the title (Create Invoice draws Roboto, which
+  the app does not load); no shadow (Figma draws none); the panel border is an inward outline so the totals match Figma (640 x 459, 700 x 332);
+  the body is a plain block (Figma's 20 px gap between body children is not applied, to keep existing callers' spacing); the title is an `h2`
+  and `aria-labelledby` / `aria-describedby` use per-modal ids (the old fixed `modal-title` id was shared by all modals); the X shows only
+  when `onClose` is given; no `busy` prop (`ConfirmDialog` keeps passing a no-op `onClose`); the legacy `modal-*` CSS is left in place.
+
 ### D-FE-007 — 2026-11-27 — Toast: Figma component plus global useToast() on MUI Snackbar
 - Decided by: user (choose each option in a multiple-choice question)
 - Decision: `src/components/Toast.jsx` implements the Figma Toast (node 1:1978); `ToastProvider` / `useToast()` are mounted once in `App.jsx`.
