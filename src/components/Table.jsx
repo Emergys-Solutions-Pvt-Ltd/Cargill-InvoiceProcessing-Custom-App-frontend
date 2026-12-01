@@ -1,0 +1,252 @@
+import React, { useContext } from 'react';
+import MuiTable from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import ButtonBase from '@mui/material/ButtonBase';
+import { styled } from '@mui/material/styles';
+import { LanguageContext } from '../context/LanguageContext';
+import Loader from './Loader';
+import sortIcon from '../assets/icons/table/table-sort.svg';
+import editIcon from '../assets/icons/table/table-edit.svg';
+import deleteIcon from '../assets/icons/table/table-delete.svg';
+
+/*
+ * Data table of the design system, on MUI Table parts: Figma "LATAM Invoice Workflow" > Tables (nodes 10:10119, 10:11369, 10:9238, 10:10366).
+ * Colours are the --table-* tokens of src/index.css; the sort and action icons are the Figma SVGs in src/assets/icons/table.
+ * The global `table` / `th` / `td` rules of index.css are overridden here, so old tables are not affected.
+ *
+ *   <Table
+ *     columns={[
+ *       { key: 'id', label: t('invoiceId', 'Invoice ID'), sortKey: 'id', width: 119,
+ *         render: (row) => <TableLink strong onClick={() => open(row)}>{row.id}</TableLink> },
+ *       { key: 'amount', label: t('amount', 'Amount'), align: 'right', width: 184 },
+ *       { key: 'status', label: t('status', 'Status'), render: (row) => <StatusBadge tone={row.tone}>{row.statusLabel}</StatusBadge> },
+ *       { key: 'actions', label: t('actions', 'Actions'), align: 'center', width: 135,
+ *         render: (row) => <div className="flex justify-center gap-3"><TableActionButton icon="edit" label={t('edit', 'Edit')} onClick={...} /></div> },
+ *     ]}
+ *     rows={invoices} rowKey="id"
+ *     sortKey={sortKey} sortDirection={sortDirection} onSort={handleSort}
+ *     loading={loading} error={errorText}
+ *     footer={<Pager page={page} limit={limit} totalItems={total} totalPages={pages} onPageChange={setPage} onLimitChange={setLimit} />} />
+ *
+ * columns       [{ key, label, render?, sortKey?, align?, width? }]
+ *                 key      field of the row (dotted paths such as 'sjoFields.idFiscal' work); also the React key
+ *                 render   (row, rowIndex) => node, instead of the plain value. Empty values show "-".
+ *                 sortKey  makes the header a button that calls onSort(sortKey); the Figma up/down icon follows the label
+ *                 align    left (default) | right | center, for the header and the cells
+ *                 width    minimum column width in px (Figma column widths); when the columns need more than the container the table scrolls sideways
+ * rows          the rows of the current page
+ * rowKey        field name or (row) => key, default 'id'
+ * sortKey / sortDirection ('asc' | 'desc') / onSort(sortKey)
+ *               controlled sorting: the table only draws it (sorting itself, on the page or on the server, is the caller's).
+ *               The sorted header turns dark with one green arrow and gets aria-sort (derived: Figma draws no sorted state).
+ * loading       replaces the rows with the inline loader; error: message text replaces them in red (role="alert"); emptyMessage: text when there are no rows
+ * footer        element under the table, usually <Pager />
+ * Everything else (className, aria-label ...) goes to the outer block.
+ * Row hover is derived (not drawn in Figma). The last row has no bottom line: the frame's own border closes the table.
+ */
+
+const Block = styled('div')({ display: 'flex', flexDirection: 'column', width: '100%' });
+
+// white frame with the 0.5px grey border and 8px radius; MUI's TableContainer scrolls sideways when the columns are wider
+const Frame = styled(TableContainer)({
+  border: '0.5px solid var(--table-border)',
+  borderRadius: 8,
+  backgroundColor: '#ffffff',
+});
+
+const Grid = styled(MuiTable)({ width: '100%', fontSize: 14 });
+
+const HeadCell = styled(TableCell)({
+  boxSizing: 'border-box',
+  height: 38,
+  padding: '0 16px',
+  backgroundColor: '#ffffff',
+  borderBottom: '0.5px solid var(--table-border)',
+  fontFamily: 'inherit',
+  fontSize: 12,
+  fontWeight: 600,
+  lineHeight: 1.5,
+  letterSpacing: 0,
+  textTransform: 'uppercase',
+  whiteSpace: 'nowrap',
+  color: 'var(--table-head-text)',
+  '&[aria-sort="ascending"], &[aria-sort="descending"]': { color: 'var(--table-sort-active)' },
+});
+
+// the header label and the 12px up/down icon, 4px apart; a real button so the keyboard can sort
+const SortButton = styled(ButtonBase)({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  font: 'inherit',
+  letterSpacing: 'inherit',
+  textTransform: 'inherit',
+  color: 'inherit',
+  '&:hover': { color: 'var(--table-sort-active)' },
+  '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: 2, borderRadius: 2 },
+});
+
+const SortImage = styled('img')({ display: 'block', flexShrink: 0, width: 12, height: 12 });
+
+const BodyCell = styled(TableCell)({
+  boxSizing: 'border-box',
+  height: 52,
+  maxWidth: 'none',
+  padding: '0 16px',
+  overflow: 'visible',
+  borderBottom: '0.5px solid var(--table-border)',
+  fontFamily: 'inherit',
+  fontSize: 14,
+  fontWeight: 400,
+  lineHeight: 1.5,
+  whiteSpace: 'nowrap',
+  color: 'var(--table-text)',
+});
+
+const BodyRow = styled(TableRow)({
+  '&:hover > td': { backgroundColor: 'var(--table-hover-bg)' },
+});
+
+const StateCell = styled(TableCell)({
+  padding: 40,
+  borderBottom: 'none',
+  textAlign: 'center',
+  fontFamily: 'inherit',
+  fontSize: 14,
+  lineHeight: 1.5,
+  color: 'var(--field-caption)',
+  whiteSpace: 'normal',
+});
+
+const ErrorText = styled('span')({ color: 'var(--field-error)' });
+
+// first-column link: Blue/link, Medium (strong = SemiBold, as the invoice id in the Audit History list)
+const LinkBase = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== 'strong' })(({ strong }) => ({
+  font: 'inherit',
+  fontSize: 14,
+  fontWeight: strong ? 600 : 500,
+  lineHeight: 'normal',
+  whiteSpace: 'nowrap',
+  color: 'var(--table-link)',
+  '&:hover': { textDecoration: 'underline' },
+  '&.Mui-focusVisible': { outline: '2px solid var(--table-link)', outlineOffset: 2, borderRadius: 2 },
+}));
+
+/** Link in a cell: a button by default, or `component={Link} to=...` for a router link. `strong` = SemiBold. */
+export const TableLink = (props) => <LinkBase {...props} />;
+
+// 18px Figma icon in a 26px hit area; the negative margin keeps the icon where Figma draws it
+const ActionBase = styled(ButtonBase)({
+  flexShrink: 0,
+  width: 26,
+  height: 26,
+  margin: -4,
+  borderRadius: 4,
+  '&:hover': { backgroundColor: 'var(--menu-hover-bg)' },
+  '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: -1 },
+  '& img': { display: 'block', width: 18, height: 18 },
+});
+
+const ACTION_ICONS = { edit: editIcon, delete: deleteIcon };
+
+/** Icon button for the Actions column: icon "edit" | "delete"; `label` is required (screen readers and the tooltip). */
+export const TableActionButton = ({ icon, label, ...rest }) => (
+  <ActionBase aria-label={label} title={label} {...rest}>
+    <img src={ACTION_ICONS[icon]} alt="" />
+  </ActionBase>
+);
+
+// one arrow, same 12px box and 2px round stroke as the Figma up/down icon (derived: Figma draws no sorted state)
+const SortArrow = ({ direction }) => (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="shrink-0 text-(--table-sort-arrow)">
+    <path
+      d={direction === 'desc' ? 'M3.5 4.5L6 7L8.5 4.5' : 'M3.5 7.5L6 5L8.5 7.5'}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const pathValue = (row, path) => String(path).split('.').reduce((acc, part) => (acc == null ? undefined : acc[part]), row);
+
+const isEmpty = (value) => value === undefined || value === null || value === '';
+
+const Table = ({
+  columns,
+  rows = [],
+  rowKey = 'id',
+  sortKey,
+  sortDirection = 'asc',
+  onSort,
+  loading = false,
+  error,
+  emptyMessage,
+  footer,
+  ...rest
+}) => {
+  const { t } = useContext(LanguageContext);
+  const keyOf = (row, index) => (typeof rowKey === 'function' ? rowKey(row) : (row[rowKey] ?? index));
+  const alignOf = (column) => column.align || 'left';
+  const widthOf = (column) => (column.width ? { minWidth: column.width } : undefined);
+
+  const renderBody = () => {
+    if (loading) {
+      return <TableRow><StateCell colSpan={columns.length}><Loader variant="inline" message={t('loading', 'Loading...')} /></StateCell></TableRow>;
+    }
+    if (error) {
+      return <TableRow><StateCell colSpan={columns.length}><ErrorText role="alert">{error}</ErrorText></StateCell></TableRow>;
+    }
+    if (rows.length === 0) {
+      return <TableRow><StateCell colSpan={columns.length}>{emptyMessage ?? t('noRecords', 'No records found')}</StateCell></TableRow>;
+    }
+    return rows.map((row, rowIndex) => (
+      <BodyRow key={keyOf(row, rowIndex)}>
+        {columns.map((column) => {
+          const content = column.render ? column.render(row, rowIndex) : pathValue(row, column.key);
+          return (
+            <BodyCell key={column.key} align={alignOf(column)} sx={widthOf(column)}>
+              {isEmpty(content) ? '-' : content}
+            </BodyCell>
+          );
+        })}
+      </BodyRow>
+    ));
+  };
+
+  return (
+    <Block {...rest}>
+      <Frame>
+        <Grid aria-busy={loading || undefined}>
+          <TableHead>
+            <TableRow>
+              {columns.map((column) => {
+                const sorted = column.sortKey && column.sortKey === sortKey;
+                const ariaSort = sorted ? (sortDirection === 'desc' ? 'descending' : 'ascending') : undefined;
+                return (
+                  <HeadCell key={column.key} align={alignOf(column)} sx={widthOf(column)} aria-sort={ariaSort}>
+                    {column.sortKey ? (
+                      <SortButton onClick={() => onSort?.(column.sortKey)}>
+                        {column.label}
+                        {sorted ? <SortArrow direction={sortDirection} /> : <SortImage src={sortIcon} alt="" />}
+                      </SortButton>
+                    ) : column.label}
+                  </HeadCell>
+                );
+              })}
+            </TableRow>
+          </TableHead>
+          <TableBody>{renderBody()}</TableBody>
+        </Grid>
+      </Frame>
+      {footer}
+    </Block>
+  );
+};
+
+export default Table;

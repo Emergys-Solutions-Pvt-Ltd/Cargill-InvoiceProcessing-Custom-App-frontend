@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — shared widgets (Button, Tabs, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
+- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -53,6 +53,12 @@ Filters and paging are local state; sorting is client-side on the current page o
 New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
 New tab bars use `Tabs` (built on MUI `Tabs`/`Tab`; `items` with `label` / `to` / `icon` / `badge`, `value` + `onChange`, `actions` slot; tokens `--tabs-*`; MUI 9 names the tab row `.MuiTabs-list`);
 the 5 older bars written directly with the `.tab-bar` / `.tab-link` classes share the same look through the tokens (not the same code) and stay until migrated.
+New dropdowns use `Dropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`; tokens `--field-*` / `--menu-*`);
+new search boxes use `SearchInput` (`value` + `onChange(text)`; debounce in the page); the native `<select className="input-field">` and `.input-field` search boxes in older screens are legacy until migrated.
+New data tables use `Table` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<Pager />}`;
+helpers `TableLink`, `TableActionButton`; tokens `--table-*`) with `TableToolbar` (`search` / `filters` / `actions` slots) above and `StatusBadge` (`tone` warning|info|success|danger|neutral = `status.color`) for status pills.
+The global `table` / `th` / `td` rules and the `.badge-*` classes of `index.css` stay for the older tables until migrated. `Pager` is the Figma footer now (tokens `--pager-*`; MUI TablePagination is gone).
+Menu panel and option row shared by Dropdown and Pager live in `dropdownParts.js` (a `.js` file so the component files export only components).
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
 Page-level loading uses `useLoader()` (`const id = loader.show(message?)`, then `loader.hide(id)` in a `finally`; the dimmed overlay shows only after 200 ms and blocks clicks;

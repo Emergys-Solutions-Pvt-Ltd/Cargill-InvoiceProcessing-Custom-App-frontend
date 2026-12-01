@@ -14,6 +14,23 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-013 — 2026-12-01 — Dropdown and Table built from Figma, on MUI, composable
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: `Dropdown` on MUI Select (single + multiple with checkboxes; one component with `labelPosition` top|inline for the form field and the toolbar filter);
+  `Table` on MUI Table parts as composable pieces (`Table` + `TableToolbar` + `SearchInput` + `Pager` footer), not one all-in-one component;
+  `Pager` rebuilt to the Figma footer with the same props (the 6 screens that use it change look at once); `StatusBadge` as a new component (old `.badge-*` stay);
+  components only: no page migrated and the global `table` / `th` / `td` CSS not restyled; header alignment follows the column `align`;
+  the sorted header shows a darker label and one green arrow (up = asc, down = desc); the 11 Figma icons were downloaded, scanned and used unchanged.
+- Why: MUI gives the keyboard and ARIA behaviour for free and matches D-FE-012; composable parts let the CCPP table (no filters) and the invoice table (filters and two buttons) share one Table;
+  rebuilding Pager in place avoids touching six large pages.
+- Rejected alternatives: Dropdown with a plain menu only, or Autocomplete; a form-only look; two dropdown components; one all-in-one DataTable; Table without footer;
+  a separate TableFooter that leaves Pager as it was; restyling the `.badge-*` classes; plain `<table>` with new CSS classes; restyling the global table CSS or migrating InvoiceList in the same task;
+  header text left-aligned over right-aligned numbers (as drawn); a sorted state with a darker label only.
+- Status: applied without being asked, to confirm: Inter instead of Roboto in the toolbar filter; row hover, focus rings, disabled / error looks, the selected menu row and the pill tones other than Pending / Processed are derived;
+  Spanish "de {total}" instead of Figma's untranslated "of 5"; the page box in the footer is a display, not an input.
+
+---
+
 ### D-FE-012 — 2026-11-30 — Tabs: a component plus the shared CSS restyled to Figma
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: new `src/components/Tabs.jsx` for new screens, built on MUI `Tabs` / `Tab` (first version was plain HTML; rebuilt on MUI at the user's request, CSS kept for the old bars), and the shared `.tab-bar` / `.tab-link` CSS restyled to the Figma tabs (nodes 10:9233 / 10:11903), so the

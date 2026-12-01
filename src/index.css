@@ -148,6 +148,60 @@ button, input, select, textarea {
   --tabs-active: #00843d;               /* Primary: selected label and 3px line */
 }
 
+/* Field + menu tokens: Figma "LATAM Invoice Workflow" > Input Field (node 10:9731), toolbar filter (10:9247), Dropdown Menu (10:10061 / 10:10049)
+   and Search input (10:9241), used by Dropdown.jsx and SearchInput.jsx. Tokens marked "derived" are not drawn in Figma: confirm with the designer. */
+:root {
+  --field-label: #374151;               /* Gray/700: label above the field */
+  --field-label-inline: #1f2a37;        /* Gray/800: label beside the toolbar filter */
+  --field-bg: #fafafa;                  /* form field fill (the toolbar filter and search are white) */
+  --field-border: #d1d5db;              /* Gray/300 */
+  --field-placeholder: #9ca3af;         /* Gray/400 */
+  --field-text: #1f2a37;                /* Gray/800: the chosen value / typed text */
+  --menu-bg: #ffffff;
+  --menu-text: #374151;                 /* Gray/700: option labels */
+  --menu-shadow: 0 6px 9.7px 4px rgba(0, 0, 0, 0.1);
+  --checkbox-bg: #f1f6fc;               /* Secondary/50: unchecked box */
+  --checkbox-border: #9ca3af;           /* Gray/400 */
+  /* derived */
+  --field-focus: #00843d;               /* Primary: focus border and ring */
+  --field-disabled-bg: #f3f4f6;         /* Gray/100 */
+  --field-error: #c81e1e;               /* Red/700 */
+  --field-caption: #6b7280;             /* Gray/500: helper text */
+  --menu-hover-bg: #f3f4f6;             /* Gray/100 */
+  --menu-selected-bg: #e8f4ec;          /* Primary Light: selected row of a single-select menu */
+  --menu-selected-text: #00843d;
+}
+
+/* Table, status pill and pager tokens: Figma > Tables (nodes 10:10119 / 10:11369 / 10:9238 / 10:10366), used by Table.jsx, StatusBadge.jsx and Pager.jsx. */
+:root {
+  --table-border: #d1d5db;              /* Gray/300: 0.5px lines */
+  --table-head-text: #6b7280;           /* Gray/500: column headers */
+  --table-text: #1f2a37;                /* Gray/800: cells */
+  --table-link: #1c64f2;                /* Blue/link: first-column links */
+  --pager-text: #344054;                /* Gray/700 as drawn in the footer (not the palette #374151) */
+  --pager-border: #e5e7eb;              /* Gray/200: Previous / Next */
+  --pager-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --badge-warning-bg: #fdf6b2;          /* Yellow/100: Pending */
+  --badge-warning-border: #fce96a;      /* Yellow/200 */
+  --badge-warning-text: #723b13;        /* Yellow/800 */
+  --badge-info-bg: #e1effe;             /* Blue/100: Processed */
+  --badge-info-border: #c3ddfd;         /* Blue/200 */
+  --badge-info-text: #3b82f6;           /* Blue/500 */
+  /* derived */
+  --table-hover-bg: #f9fafb;            /* Gray/50: row hover is not drawn in Figma */
+  --table-sort-active: #1f2a37;         /* sorted header label; its arrow is --table-sort-arrow */
+  --table-sort-arrow: #00843d;
+  --badge-success-bg: #def7ec;          /* Green/100 */
+  --badge-success-border: #84e1bc;      /* Green/300 */
+  --badge-success-text: #03543f;        /* Green/800 */
+  --badge-danger-bg: #fde8e8;           /* Red/100 */
+  --badge-danger-border: #f8b4b4;       /* Red/300 */
+  --badge-danger-text: #9b1c1c;         /* Red/800 */
+  --badge-neutral-bg: #f3f4f6;          /* Gray/100 */
+  --badge-neutral-border: #e5e7eb;      /* Gray/200 */
+  --badge-neutral-text: #374151;        /* Gray/700 */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

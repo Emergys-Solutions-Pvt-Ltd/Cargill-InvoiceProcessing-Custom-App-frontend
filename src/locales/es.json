@@ -540,5 +540,10 @@
   "auditFieldInvoiceDate": "Fecha de factura",
   "auditFieldReceptionDate": "Fecha de recepción",
   "yes": "Sí",
-  "no": "No"
+  "no": "No",
+  "pagerSummary": "Mostrando {start} a {end} de {total} registros",
+  "pagerRowsPerPage": "Filas por página:",
+  "pagerOf": "de {total}",
+  "searchPlaceholder": "Buscar...",
+  "clearSearch": "Borrar búsqueda"
 }

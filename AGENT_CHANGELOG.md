@@ -26,6 +26,41 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-01 — Dropdown, SearchInput, Table, TableToolbar, StatusBadge and the Figma Pager (Feature: ui-table)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma nodes 10:9731 / 10:10061 / 10:10049 / 10:9238 / 10:10119 / 10:11369 / 10:10366 and the behaviour tested in the browser with a temporary page, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/Dropdown.jsx` (new, on MUI Select) — form field (label above, 32 px) and toolbar filter (`labelPosition="inline"`, 34 px), single or `multiple` (checkbox rows), `startIcon`, `helperText`, `error`, `disabled`.
+- `src/components/dropdownParts.js` (new) — menu panel and option row shared by Dropdown and Pager (a `.js` file so the component files only export components).
+- `src/components/SearchInput.jsx` (new, on MUI InputBase) — 342 px search with the Figma icon, clear button, Escape clears.
+- `src/components/Table.jsx` (new, on MUI Table parts) — `Table`, `TableLink`, `TableActionButton`: columns config, sortable headers (controlled), loading / error / empty states, `footer` slot, sideways scroll.
+- `src/components/TableToolbar.jsx` (new) — search left; filters and actions right.
+- `src/components/StatusBadge.jsx` (new) — Pending (yellow) / Processed (blue) from Figma, plus derived success / danger / neutral.
+- `src/components/Pager.jsx` — rebuilt to the Figma footer ("1 - 8 of 40 items", Rows per page, Previous [1] of 5 Next) on MUI Select / ButtonBase; same props as before, so Users, Configuration, Team Assignment, Email Registration and the two Integration Dashboard tables change look without code changes.
+- `src/index.css` — `--field-*`, `--menu-*`, `--table-*`, `--pager-*`, `--badge-*` tokens (derived ones marked).
+- `src/assets/icons/table/` (new) — 11 Figma SVGs (search, clear, sort, edit, delete, upload, plus, pager / dropdown chevrons, check mark), scanned before use (only an internal `#id` reference in the check mark).
+- `src/locales/en.json`, `es.json` — `pagerSummary`, `pagerRowsPerPage`, `pagerOf`, `searchPlaceholder`, `clearSearch` (Spanish "Mostrando 1 a 8 de 40 registros" / "Filas por página:" as in the Spanish Figma frame).
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-013).
+
+### Why
+User request: implement the Table component (search, bulk upload, create invoice, status filter) and the Dropdown it needs from the Figma file.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- No page uses the new components yet except `Pager` (rebuilt in place). InvoiceList, Users, Configuration ... still use the global `table` CSS, native selects and `.badge-*`; migrating them is a separate task.
+- Not drawn in Figma, so derived (confirm with the designer): row hover, focus rings, disabled / error looks, selected menu row, sorted-column arrow, success / danger / neutral pills, menu 4 px offset and 280 px max height.
+- Figma's column widths do not always fit their header text (the Spanish headers and "ORDER TOTAL AMOUNT" overflow their cells, the CCPP columns add up to 1,102 px in a 1,089 px frame): `width` is a minimum, so those columns grow a few pixels and the table scrolls sideways.
+- The Figma toolbar filter text is Roboto 14 (everything else is Inter): Inter is used. The 16 px chevron inside that filter is an empty layer; the visible chevron is the 18 px one.
+- Figma's two sort icons differ by 0.0001 px: one file is used. The last row has no bottom line (the frame's border closes the table).
+- Checked in the browser at 1x only; the first Figma frame has a 1,455 px table in a 1,090 px frame, so a classic scrollbar adds about 17 px of height to the frame.
+
+---
+
 ## 2026-11-30 — Tabs component and Figma tab look (Feature: ui-tabs)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma and the behaviour tested in the browser with a temporary page, since removed) · **Handoffs:** none
 

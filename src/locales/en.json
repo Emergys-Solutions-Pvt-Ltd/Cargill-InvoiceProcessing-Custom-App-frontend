@@ -540,5 +540,10 @@
   "auditFieldInvoiceDate": "Invoice date",
   "auditFieldReceptionDate": "Reception date",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "pagerSummary": "{start} - {end} of {total} items",
+  "pagerRowsPerPage": "Rows per page",
+  "pagerOf": "of {total}",
+  "searchPlaceholder": "Search...",
+  "clearSearch": "Clear search"
 }
