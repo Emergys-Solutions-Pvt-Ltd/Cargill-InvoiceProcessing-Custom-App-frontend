@@ -26,6 +26,33 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-01 — DocumentPreview component (Feature: ui-document-preview)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 10:11074 and the behaviour tested in the browser with a temporary page and a sample PDF, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/DocumentPreview.jsx` (new) — the Figma panel: title, Add Attachment (shared `Button`, tertiary xs), close, file selector (MUI Select with the "n of N" pill and the file list), mail / download / expand / paperclip-with-count buttons, and the PDF in the browser's viewer (iframe, `#toolbar=1&navpanes=1&view=FitH` as before).
+  Controlled, no API calls. Download is a link with `download`; expand opens the file in a new tab unless `onExpand` is given; `children` replace the PDF frame (e.g. an email preview).
+- `src/assets/icons/document/` (new) — 8 Figma SVGs, downloaded and scanned (no scripts, animation or links) before use. The big PDF picture in the Figma frame is a mock-up of the browser viewer and is not shipped.
+- `src/index.css` — `--docpreview-*` tokens; `src/locales/en.json`, `es.json` — `documentPreview`, `addAttachment`, `downloadFile`, `documentFileOf`, `attachmentsTitle`.
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-014).
+
+### Why
+User request: implement the Document Preview component from the Figma file.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Nothing uses `DocumentPreview` yet: `InvoicePdfViewer` (Invoice Details) and its `.pdf-panel*` CSS stay until that screen is migrated (upload, source-email and attachment-list wiring belong to that task).
+- Not drawn in Figma, so derived (confirm with the designer): hover and focus looks, disabled buttons, the single-file selector (no list, no pill, no chevron), the no-files state, the error line, the dark frame colour behind the PDF while it loads.
+- The 10px "3 of 9" text is Roboto in Figma; Inter is used. Figma's 3/9 and 2 are placeholder numbers.
+- The Figma frame is 516px tall inside a 728px panel; the viewer fills whatever height the parent gives (516px minimum basis).
+
+---
+
 ## 2026-12-01 — Dropdown, SearchInput, Table, TableToolbar, StatusBadge and the Figma Pager (Feature: ui-table)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma nodes 10:9731 / 10:10061 / 10:10049 / 10:9238 / 10:10119 / 10:11369 / 10:10366 and the behaviour tested in the browser with a temporary page, since removed) · **Handoffs:** none
 

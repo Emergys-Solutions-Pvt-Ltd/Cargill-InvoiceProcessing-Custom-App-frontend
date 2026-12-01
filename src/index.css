@@ -202,6 +202,18 @@ button, input, select, textarea {
   --badge-neutral-text: #374151;        /* Gray/700 */
 }
 
+/* Document preview tokens: Figma "LATAM Invoice Workflow" > Document Preview (node 10:11074), used by DocumentPreview.jsx. */
+:root {
+  --docpreview-border: #e5e7eb;         /* Gray/200: panel border */
+  --docpreview-title: #4e4e4e;          /* Navigation Grey: "DOCUMENT PREVIEW" */
+  --docpreview-select-bg: #f9fafb;      /* Gray/50: file selector fill */
+  --docpreview-pill-bg: #f3f1ec;        /* Navigation hover: the "3 of 9" pill */
+  --docpreview-pill-text: #4e4e4e;
+  --docpreview-count: #1f2a37;          /* Gray/800: number beside the paperclip */
+  /* derived */
+  --docpreview-frame-bg: #3c3c3c;       /* behind the PDF while it loads (the browser's viewer is dark; the old panel used it too) */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

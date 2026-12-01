@@ -14,6 +14,17 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-014 — 2026-12-01 — DocumentPreview: controlled component, nothing rewired
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: new `src/components/DocumentPreview.jsx` from Figma node 10:11074, controlled and without API calls; `InvoicePdfViewer` and Invoice Details are not touched until that screen is migrated.
+  "3 of 9" = position of the selected file in `files` (the select opens that list); the paperclip with its number is optional (`attachmentCount` + `onAttachments`, e.g. the files inside the source email).
+  Expand opens the file in a new tab by default (`onExpand` overrides it); download is a link with `download`. The 8 Figma icons were downloaded, scanned and used unchanged; the PDF picture in the frame is not shipped (the real file renders in an iframe).
+- Why: same approach as the table (components first, screens when we reach them); the page owns upload, email and attachment-list behaviour.
+- Rejected alternatives: also rewiring `InvoicePdfViewer` now; a static visual shell; "3 of 9" as the PDF page number (the browser viewer gives no page info); paperclip count = number of files; a built-in full-screen dialog or a callback-only expand; lucide icons instead of the Figma SVGs.
+- Status: applied without being asked, to confirm: Inter instead of Roboto in the pill; a single file shows no pill / chevron / list; empty state, error line, hover / focus / disabled looks and the dark frame colour are derived.
+
+---
+
 ### D-FE-013 — 2026-12-01 — Dropdown and Table built from Figma, on MUI, composable
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: `Dropdown` on MUI Select (single + multiple with checkboxes; one component with `labelPosition` top|inline for the form field and the toolbar filter);

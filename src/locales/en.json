@@ -545,5 +545,10 @@
   "pagerRowsPerPage": "Rows per page",
   "pagerOf": "of {total}",
   "searchPlaceholder": "Search...",
-  "clearSearch": "Clear search"
+  "clearSearch": "Clear search",
+  "documentPreview": "Document Preview",
+  "addAttachment": "Add Attachment",
+  "downloadFile": "Download",
+  "documentFileOf": "{current} of {total}",
+  "attachmentsTitle": "Attachments"
 }
