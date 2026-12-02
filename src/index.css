@@ -214,6 +214,14 @@ button, input, select, textarea {
   --docpreview-frame-bg: #3c3c3c;       /* behind the PDF while it loads (the browser's viewer is dark; the old panel used it too) */
 }
 
+/* Chip tokens: Figma "LATAM Invoice Workflow" > Chip (node 32:8524), used by Chip.jsx. */
+:root {
+  --chip-bg: #f3f4f6;                   /* Gray/100 */
+  --chip-text: #111928;                 /* Gray/900 */
+  /* derived */
+  --chip-remove-hover: #e5e7eb;         /* Gray/200: the remove cross has no hover in Figma */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

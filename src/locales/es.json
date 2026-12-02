@@ -550,5 +550,6 @@
   "addAttachment": "Agregar adjunto",
   "downloadFile": "Descargar",
   "documentFileOf": "{current} de {total}",
-  "attachmentsTitle": "Adjuntos"
+  "attachmentsTitle": "Adjuntos",
+  "chipRemove": "Quitar {label}"
 }

@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
+- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Chip, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -59,6 +59,8 @@ New data tables use `Table` (MUI Table parts; `columns` `{ key, label, render, s
 helpers `TableLink`, `TableActionButton`; tokens `--table-*`) with `TableToolbar` (`search` / `filters` / `actions` slots) above and `StatusBadge` (`tone` warning|info|success|danger|neutral = `status.color`) for status pills.
 The global `table` / `th` / `td` rules and the `.badge-*` classes of `index.css` stay for the older tables until migrated. `Pager` is the Figma footer now (tokens `--pager-*`; MUI TablePagination is gone).
 Menu panel and option row shared by Dropdown and Pager live in `dropdownParts.js` (a `.js` file so the component files export only components).
+Values chosen in a multi-select input are shown with `Chip` (Figma chip; `children` label, `onDelete` shows the remove cross, `disabled`; tokens `--chip-*`; rows of chips use a 4px gap).
+`Dropdown` `multiple` still shows comma text until the Figma of the multi-select field arrives.
 New document / PDF panels use `DocumentPreview` (Figma "Document Preview"; controlled, no API calls: `files` `{ id, fileName, url }`, `selectedId` + `onSelect`, `onAddAttachment`, `onClose`, `onEmail` + `emailDisabled`, `attachmentCount` + `onAttachments`, `onExpand`, `error`, `children` instead of the PDF frame; tokens `--docpreview-*`);
 Invoice Details still uses the older `InvoicePdfViewer` and `.pdf-panel*` classes until it is migrated.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);

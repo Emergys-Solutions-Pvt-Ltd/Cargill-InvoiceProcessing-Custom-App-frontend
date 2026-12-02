@@ -14,6 +14,16 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-015 — 2026-12-02 — Chip: the component only, Dropdown untouched
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: new `src/components/Chip.jsx` from Figma node 32:8524 (default grey chip with an optional remove cross); `Dropdown` `multiple` is not changed and keeps its comma text until the Figma of the multi-select field is available.
+  The Figma cross was downloaded, scanned and used unchanged (`src/assets/icons/chip-remove.svg`).
+- Why: the Figma shows only the chip, not the field around it, so wrapping, overflow and height would be invented; same approach as the table and the document preview.
+- Rejected alternatives: also showing chips inside Dropdown `multiple`; a `ChipGroup` helper; lucide X instead of the Figma cross.
+- Status: applied without being asked, to confirm: cross hover, focus ring and the 50 % disabled look are derived; the cross only shows when `onDelete` is given.
+
+---
+
 ### D-FE-014 — 2026-12-01 — DocumentPreview: controlled component, nothing rewired
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: new `src/components/DocumentPreview.jsx` from Figma node 10:11074, controlled and without API calls; `InvoicePdfViewer` and Invoice Details are not touched until that screen is migrated.

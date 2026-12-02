@@ -26,6 +26,30 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — Chip component (Feature: ui-chip)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 32:8524 and the behaviour tested in the browser with a temporary page, since removed) · **Handoffs:** none
+
+### What changed
+- `src/components/Chip.jsx` (new) — the Figma chip: 21px grey pill, label and a 12px remove cross; `onDelete` shows the cross (a button named "Remove <label>" / "Quitar <label>"), `disabled`, long labels end with an ellipsis.
+- `src/assets/icons/chip-remove.svg` (new) — the Figma cross, downloaded and scanned (no scripts, animation or links). It differs from `table-search-clear.svg` only in its stroke colour (#374151 vs #6B7280), so both files stay.
+- `src/index.css` — `--chip-*` tokens; `src/locales/en.json`, `es.json` — `chipRemove`.
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-015).
+
+### Why
+User request: implement the chip used to show multiple selection in a multi-select input.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- `Dropdown` `multiple` still shows the chosen labels as comma text: wiring chips into the field (wrapping, overflow, field height, removing from the field) waits for the Figma of the multi-select field.
+- Figma draws only the default chip. Derived (confirm with the designer): the cross hover, the keyboard focus ring and the disabled look (50 % opacity); the chip has no other colours or sizes.
+
+---
+
 ## 2026-12-01 — DocumentPreview component (Feature: ui-document-preview)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 10:11074 and the behaviour tested in the browser with a temporary page and a sample PDF, since removed) · **Handoffs:** none
 
