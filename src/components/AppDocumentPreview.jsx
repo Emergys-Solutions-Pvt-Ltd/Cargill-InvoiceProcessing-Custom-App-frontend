@@ -62,10 +62,11 @@ const Panel = styled('section')({
   overflow: 'hidden',
 });
 
-const Header = styled('div')({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 });
+// on a narrow panel the actions drop under the title instead of squeezing it
+const Header = styled('div')({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 24px' });
 
 const Title = styled('span')({
-  flex: '1 1 0',
+  flex: '1 1 150px',
   minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -93,11 +94,12 @@ const CloseButton = styled(ButtonBase)({
 
 const Controls = styled('div')({ display: 'flex', flexDirection: 'column', gap: 8 });
 
-const Row = styled('div')({ display: 'flex', alignItems: 'center', gap: 8, width: '100%' });
+// the action buttons wrap under the file selector when it would get narrower than 200px (Figma 488px panel: selector 280px, one row)
+const Row = styled('div')({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, width: '100%' });
 
 // the file selector: grey fill, 8px radius, 34px; the chevron is MUI's select icon, placed by us
 const FileField = styled(InputBase, { shouldForwardProp: (prop) => prop !== 'notched' })({
-  flex: '1 1 0',
+  flex: '1 1 200px',
   minWidth: 0,
   boxSizing: 'border-box',
   height: 34,

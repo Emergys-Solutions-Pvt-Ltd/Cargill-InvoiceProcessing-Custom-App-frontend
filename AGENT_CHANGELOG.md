@@ -26,6 +26,35 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — Responsive audit of the generic components (Feature: ui-responsive)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, production build passes; measured in the browser at 360x800, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x800 and 1920x1080; no console errors from the final code) · **Handoffs:** none
+
+### What changed
+- `src/components/AppButton.jsx` — Primary and Secondary: a label longer than the container wraps (`whiteSpace: normal`, `maxWidth: 100%`, centred) instead of pushing the button out. Tertiary and Link keep one line and their fixed height.
+- `src/components/AppToggle.jsx` — the label wraps (`overflowWrap: anywhere`, `maxWidth: 100%`) instead of `nowrap`.
+- `src/components/AppDropdown.jsx` — root `maxWidth: 100%`; a "top" label wraps, an inline label stays on one line; the field's `minWidth` is 0 for "top"; option labels are cut with an ellipsis and carry a `title`, so a long option no longer overflows the menu on a phone.
+- `src/components/AppInputField.jsx` — a label longer than the field wraps instead of widening the column.
+- `src/components/AppDocumentPreview.jsx` — the header and the file row wrap (`flexWrap`, `flex: 1 1 150px` / `1 1 200px`) at narrow widths.
+- Already responsive and left alone: `AppModal`, `AppConfirmDialog`, `AppToast`, `AppLoader`, `AppTable` (scrolls inside itself), `AppPager`, `AppTableToolbar`, `AppTabs` (scrollable), `AppSearchInput`, `AppChip`, `AppStatusBadge`, `AppFormField`.
+- No props, tokens, markup or business logic changed; no dependency added; no MUI / Tailwind upgrade. Only MUI `styled` rules changed (no Tailwind in these components).
+
+### Why
+User request: audit and improve the responsiveness of every generic reusable component, keeping the 1440x800 Figma design intact.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- `AppTabs` with an `actions` slot at about 360px: the tab row scrolls and the action sits beside it (nothing clipped, but cramped). Not changed: it would alter the layout, to be decided.
+- Touch targets: Tertiary / Link buttons (19px high) and the small icon controls are below 44px, as drawn in Figma. Not changed (desktop design).
+- Measured on a temporary test page (deleted); the old screens (InvoiceList, InvoiceDetails ...) need a backend and were not opened.
+- 1440x800 desktop layout compared with the pre-change baseline: unchanged (0.1px sub-pixel in one file-name span).
+
+---
+
 ## 2026-12-03 — App prefix for the generic reusable components (Feature: ui-naming)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, production build and a temporary playground build pass, every playground section exercised in the browser) · **Handoffs:** none
 

@@ -59,15 +59,18 @@ const Root = styled('div', { shouldForwardProp: (prop) => prop !== 'look' && pro
   gap: 8,
   boxSizing: 'border-box',
   width: fieldWidth || (look === 'inline' ? undefined : '100%'),
+  // the toolbar filter fits its content but never grows past its container: a long chosen label is cut with an ellipsis
+  maxWidth: '100%',
   fontFamily: 'inherit',
 }));
 
-// Figma: the label above a form field has line-height "normal" (15px); the one beside the toolbar filter is 1.5 (18px)
+// Figma: the label above a form field has line-height "normal" (15px); the one beside the toolbar filter is 1.5 (18px).
+// The label above wraps when it is longer than the field; the one beside the filter stays on one line.
 const Label = styled('span', { shouldForwardProp: keepProp })(({ look }) => ({
   fontSize: 12,
   fontWeight: 500,
   lineHeight: look === 'inline' ? 1.5 : 'normal',
-  whiteSpace: 'nowrap',
+  ...(look === 'inline' ? { whiteSpace: 'nowrap', flexShrink: 0 } : { overflowWrap: 'anywhere' }),
   color: look === 'inline' ? 'var(--field-label-inline)' : 'var(--field-label)',
 }));
 
@@ -77,6 +80,7 @@ const Field = styled(InputBase, { shouldForwardProp: keepProp })(({ look }) => {
     boxSizing: 'border-box',
     height: s.height,
     width: look === 'inline' ? undefined : '100%',
+    // Figma: the toolbar filter is at least 129px wide; above that it shrinks with its container (the root caps it at 100%)
     minWidth: look === 'inline' ? 129 : 0,
     padding: `0 ${s.padX - 1}px`,
     border: '1px solid var(--field-border)',
@@ -142,6 +146,9 @@ const Box14 = styled('span')({
 });
 
 const Checked14 = styled('img')({ display: 'block', flexShrink: 0, width: 14, height: 14 });
+
+// an option longer than the menu is cut with an ellipsis (its full text is the tooltip) instead of being clipped by the panel
+const OptionLabel = styled('span')({ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' });
 
 // MUI hands these the class names it needs (position, turning when open)
 const TopChevron = ({ className }) => <img src={chevronIcon} alt="" aria-hidden="true" className={className} />;
@@ -330,7 +337,7 @@ const AppDropdown = ({
           return (
             <MenuOption key={option.value} value={option.value} disabled={option.disabled || filteredOut} filteredOut={filteredOut} checkable={multiple}>
               {multiple && (checked ? <Checked14 src={checkIcon} alt="" /> : <Box14 />)}
-              {option.label}
+              <OptionLabel title={typeof option.label === 'string' ? option.label : undefined}>{option.label}</OptionLabel>
             </MenuOption>
           );
         })}

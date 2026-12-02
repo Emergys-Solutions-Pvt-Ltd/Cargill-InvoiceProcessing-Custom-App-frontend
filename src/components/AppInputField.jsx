@@ -47,7 +47,8 @@ const Label = styled('label')({
   fontSize: 12,
   fontWeight: 500,
   lineHeight: 'normal',
-  whiteSpace: 'nowrap',
+  // a label longer than the field wraps instead of widening the column
+  overflowWrap: 'anywhere',
   color: 'var(--field-label)',
 });
 

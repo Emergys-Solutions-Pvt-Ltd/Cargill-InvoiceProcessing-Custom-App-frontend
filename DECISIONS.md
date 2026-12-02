@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-021 — 2026-12-02 — Responsive: wrap or ellipsis inside the component, no API or desktop change
+- Decided by: inferred from the task spec (confirm)
+- Decision: the generic components stay inside their container at any width. Labels of Primary / Secondary buttons, Toggle, Dropdown (top) and InputField wrap; option labels in menus get an ellipsis; DocumentPreview header and file row wrap. Tertiary / Link buttons keep one line (fixed Figma height). The inline Dropdown keeps its 129px minimum width. No new props, no breakpoints: the fixes are `flex-wrap`, `maxWidth` and `overflowWrap`, so the 1440x800 design is unchanged.
+- Why: the audit found overflow only when a label or option is longer than the space; fluid rules fix it without touching the Figma layout or the public API.
+- Rejected alternatives: breakpoint-specific layouts (`useMediaQuery`) per component (changes the design, more code); `minWidth: min(129px, 100%)` on the inline Dropdown (shrank the Status filter on desktop, reverted); a stacked `AppTabs` actions slot on phones (layout change, left for the user).
+- Status: applied.
+
+---
+
 ### D-FE-020 — 2026-12-03 — Generic reusable components take the `App` prefix
 - Decided by: user (asked for the convention, approved the proposed list and my recommended answers to the six flagged points)
 - Decision: every custom, generic, reusable UI component in `src/components/` is named `App<Name>` (file, component, extra named exports): the 17 listed in `AGENT_CHANGELOG.md` (2026-12-03).

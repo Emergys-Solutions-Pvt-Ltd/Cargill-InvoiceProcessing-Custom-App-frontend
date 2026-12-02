@@ -30,7 +30,9 @@ const Root = styled('label', { shouldForwardProp: (prop) => prop !== 'disabled' 
   fontSize: 14,
   fontWeight: 500,
   lineHeight: 1.25,
-  whiteSpace: 'nowrap',
+  // a long label wraps beside the switch instead of overflowing a narrow container (a short one stays on one line)
+  maxWidth: '100%',
+  overflowWrap: 'anywhere',
   userSelect: 'none',
   color: disabled ? 'var(--toggle-text-disabled)' : 'var(--toggle-text)',
   cursor: disabled ? 'not-allowed' : 'pointer',

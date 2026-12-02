@@ -72,6 +72,11 @@ const FOCUS_RING = { default: 'var(--btn-primary)', neutral: 'var(--btn-neutral)
 // so they stay on here; clicks are still blocked (native disabled buttons never fire them, links are stopped in Button below).
 const DISABLED_CURSOR = { cursor: 'not-allowed', pointerEvents: 'auto' };
 
+// Primary and Secondary buttons (their height comes from the padding) let a long label wrap inside the button instead of pushing it past
+// its container on a narrow screen; a label that fits stays on one line, so the desktop size is unchanged. Tertiary and Link buttons
+// have a fixed height in Figma and stay on one line.
+const WRAPPING_LABEL = { whiteSpace: 'normal', maxWidth: '100%', textAlign: 'center' };
+
 const rootStyles = ({ appearance, tone, scale }) => {
   const isText = appearance === 'tertiary' || appearance === 'link';
   const size = { ...SIZES[scale], ...TEXT_SCALES[appearance]?.[scale] };
@@ -116,6 +121,7 @@ const rootStyles = ({ appearance, tone, scale }) => {
       ...base,
       // the 1px border sits inside the Figma frame: take it off the padding so Primary and Secondary have the same size
       padding: `${size.padY - 1}px ${size.padX - 1}px`,
+      ...WRAPPING_LABEL,
       border: `1px solid ${c.line}`,
       color: c.line,
       backgroundColor: c.bg,
@@ -128,6 +134,7 @@ const rootStyles = ({ appearance, tone, scale }) => {
   return {
     ...base,
     padding: `${size.padY}px ${size.padX}px`,
+    ...WRAPPING_LABEL,
     border: 0,
     color: '#ffffff',
     backgroundColor: c.bg,
