@@ -553,5 +553,8 @@
   "attachmentsTitle": "Adjuntos",
   "chipRemove": "Quitar {label}",
   "toggleOff": "OFF",
-  "toggleOn": "ON"
+  "toggleOn": "ON",
+  "inputPlaceholder": "Ingrese",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña"
 }

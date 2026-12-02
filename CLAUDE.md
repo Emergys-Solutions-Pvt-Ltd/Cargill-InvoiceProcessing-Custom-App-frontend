@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Chip, Toggle, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
+- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Chip, Toggle, InputField, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -57,6 +57,8 @@ Filters and paging are local state; sorting is client-side on the current page o
 New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
 New tab bars use `Tabs` (built on MUI `Tabs`/`Tab`; `items` with `label` / `to` / `icon` / `badge`, `value` + `onChange`, `actions` slot; tokens `--tabs-*`; MUI 9 names the tab row `.MuiTabs-list`);
 the 5 older bars written directly with the `.tab-bar` / `.tab-link` classes share the same look through the tokens (not the same code) and stay until migrated.
+New text inputs use `InputField` (Figma Input Field, on MUI InputBase; `label`, `value` + `onChange(text)`, `type`, `placeholder` (default "Enter"), `startIcon` / `endAdornment`, `helperText`, `error`, `disabled` / `readOnly`, `multiline` + `rows`, a show / hide eye for `type="password"`, `inputProps`; same tokens as Dropdown, `--field-*`);
+the native `<input className="input-field">` / `<textarea>` in older screens (and `FormField`'s `Field` wrapper) are legacy until migrated.
 New dropdowns use `Dropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`, `searchable` = a Search box in the menu (built-in filter on `label` / `searchText`, off by default); tokens `--field-*` / `--menu-*`);
 new search boxes use `SearchInput` (`value` + `onChange(text)`; debounce in the page); the native `<select className="input-field">` and `.input-field` search boxes in older screens are legacy until migrated.
 New data tables use `Table` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<Pager />}`;

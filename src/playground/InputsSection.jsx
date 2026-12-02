@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { Mail, User } from 'lucide-react';
 import Dropdown from '../components/Dropdown';
+import InputField from '../components/InputField';
 import SearchInput from '../components/SearchInput';
 import Chip from '../components/Chip';
 import { Demo, Row } from './playgroundUi';
@@ -18,6 +20,10 @@ const InputsSection = () => {
   const [searchStation, setSearchStation] = useState('');
   const [searchCountries, setSearchCountries] = useState(['Chile', 'Paraguay']);
   const [city, setCity] = useState('');
+  const [cuit, setCuit] = useState('');
+  const [email, setEmail] = useState('not-an-email');
+  const [password, setPassword] = useState('secret');
+  const [notes, setNotes] = useState('');
   const [query, setQuery] = useState('');
   const [chips, setChips] = useState(['Argentina', 'Brazil', 'Chile', 'Paraguay', 'Uruguay']);
 
@@ -49,6 +55,27 @@ const InputsSection = () => {
       </Demo>
       <Demo title="Dropdown, toolbar filter (labelPosition inline)">
         <Dropdown labelPosition="inline" label="Status" options={STATUSES} value={status} onChange={setStatus} />
+      </Demo>
+      <Demo title="InputField (Figma Input Field): idle, typed value, start icon + helper text, error, unit, password eye">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,288px))] items-start gap-6">
+          <InputField label="CUIT" value={cuit} onChange={setCuit} />
+          <InputField label="With a value" value="30-50001234-9" onChange={() => {}} />
+          <InputField label="Start icon + helper" startIcon={<User size={16} />} helperText="Some helper text here" value="" onChange={() => {}} placeholder="Name" />
+          <InputField label="Email (error)" type="email" startIcon={<Mail size={16} />} error helperText="Enter a valid email" value={email} onChange={setEmail} />
+          <InputField label="Weight (unit slot)" type="number" endAdornment={<span className="text-[12px]">kg</span>} value="" onChange={() => {}} placeholder="0" />
+          <InputField label="Password (eye button)" type="password" value={password} onChange={setPassword} />
+        </div>
+        <p className="mt-3 text-[13px] text-(--text-secondary)">CUIT: "{cuit}" / Password: "{password}"</p>
+      </Demo>
+      <Demo title="InputField states: disabled, read-only, no label (aria-label), narrow width, multiline">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,288px))] items-start gap-6">
+          <InputField label="Disabled" disabled value="Cannot edit" onChange={() => {}} />
+          <InputField label="Read only" readOnly value="INV_GP_110" onChange={() => {}} />
+          <InputField aria-label="No label" placeholder="Search by name" value="" onChange={() => {}} />
+          <InputField label="Width 160px" width="160px" value="" onChange={() => {}} />
+          <InputField label="Notes (multiline, 4 rows)" multiline rows={4} value={notes} onChange={setNotes} />
+          <InputField label="Disabled password" type="password" disabled value="secret" onChange={() => {}} />
+        </div>
       </Demo>
       <Demo title="SearchInput (type, clear button, Escape clears)">
         <Row>

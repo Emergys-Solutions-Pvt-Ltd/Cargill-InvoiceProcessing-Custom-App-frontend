@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-019 — 2026-12-02 — InputField: onChange(text), green focus border without a ring, password eye and multiline
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: new `src/components/InputField.jsx` from Figma node 49:10686 (label above, 32px box, optional icon slots and caption). `onChange` gives the text, as Dropdown and SearchInput do. Focus: green border, no ring. Extras beyond Figma: a show / hide eye for password fields (lucide Eye / EyeOff, no Figma icon exists) and `multiline` + `rows`.
+- Why: one `onChange` shape across the form components; no ring because the user disliked the double-border look of the ring on the menu's search box; the eye and the textarea cover the password and notes fields of the existing forms.
+- Rejected alternatives: `onChange(event)` (drop-in for existing form code); a green border plus a 1px ring (as Dropdown); no focus style; no extras; waiting for Figma eye icons.
+- Status: applied without being asked, to confirm: hover, error, disabled and read-only looks, the caption style and the multiline box are derived. The user's first answer ticked "Nothing extra" together with both extras: read as "both extras" after asking again.
+
+---
+
 ### D-FE-018 — 2026-12-02 — Dropdown search: optional `searchable` prop, built-in filter only
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: `Dropdown` gets a `searchable` boolean (default off, so existing dropdowns look exactly as before) that shows the Figma Search row (node 49:8239) at the top of the menu, for both single and multiple selection. The filter is built in (contains, ignoring case and accents, on `label` or `searchText`); there is no `onSearch` callback. The Figma search icon was downloaded, scanned and used unchanged.

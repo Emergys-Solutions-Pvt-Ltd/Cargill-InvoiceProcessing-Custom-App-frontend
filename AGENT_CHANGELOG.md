@@ -26,6 +26,34 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — InputField component (Feature: ui-input-field)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 49:10686 and the behaviour tested in the playground in the browser) · **Handoffs:** none
+
+### What changed
+- `src/components/InputField.jsx` (new, on MUI InputBase) — the Figma Input Field: 12px Medium label (Gray/700) above a 32px box (#FAFAFA fill, 1px Gray/300, 6px radius), placeholder "Enter" in Gray/400, optional 16px start icon, end slot and Caption (helper text) 6px under the box. Measured 288 x 55 like Figma (label 15px, 8px gap, box at y 23).
+  `onChange(text)` (like Dropdown and SearchInput), `type`, `error`, `disabled`, `readOnly`, `required`, `inputProps`, `width`; the label is linked to the input (a click on it focuses the box).
+  Extras chosen by the user (not in Figma): a show / hide eye for `type="password"` (lucide Eye / EyeOff, `aria-pressed`, Hide / Show password in both languages) and `multiline` + `rows` (a textarea).
+- `src/playground/InputsSection.jsx`, `Playground.jsx` — InputField examples (idle, value, start icon + helper, error, unit, password eye, disabled, read-only, no label, narrow, multiline).
+- `src/locales/en.json`, `es.json` — `inputPlaceholder` ("Enter" / "Ingrese"), `showPassword`, `hidePassword`. No new tokens or assets (the hidden icon slots of Figma are filled by the page).
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-019).
+
+### Why
+User request: develop the Input Field component from the Figma file.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Old screens still use native `<input className="input-field">` / `<textarea>` and `FormField`'s `Field`; they move to `InputField` when we go through them.
+- Derived (confirm with the designer): hover (border Gray/400), focus (green border, no ring: the user asked for no ring), the error, disabled and read-only looks, the caption style, the end slot spacing, the password eye, the multiline box (5px padding, 18px lines).
+- `required` is the native attribute only: no asterisk is drawn (Figma draws none).
+- The Dropdown "top" field repeats the same box styles; they were not merged into a shared file (a later clean-up).
+
+---
+
 ## 2026-12-02 — Dropdown: optional Search box in the menu (Feature: ui-dropdown-search)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 49:8239 and the behaviour tested in the playground in the browser) · **Handoffs:** none
 

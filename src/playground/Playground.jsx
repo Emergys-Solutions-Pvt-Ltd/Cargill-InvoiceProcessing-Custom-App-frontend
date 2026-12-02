@@ -22,7 +22,7 @@ import DialogsSection from './DialogsSection';
 const SECTIONS = [
   { id: 'buttons', title: 'Button', note: 'Primary / Secondary x colour x size, tertiary and text link, icons, disabled.', Content: ButtonsSection },
   { id: 'tabs', title: 'Tabs', note: 'Button tabs, link tabs and the scrolling bar.', Content: TabsSection },
-  { id: 'inputs', title: 'Dropdown, SearchInput, Chip', note: 'Form fields and the toolbar filter, single and multiple, search box, chips.', Content: InputsSection },
+  { id: 'inputs', title: 'InputField, Dropdown, SearchInput, Chip', note: 'Text fields (password eye, multiline), form dropdowns and the toolbar filter (single, multiple, with search), the search box, chips.', Content: InputsSection },
   { id: 'toggle', title: 'Toggle', note: 'ON / OFF switch with text on the right or OFF / ON around it, and the disabled (No Action) look.', Content: ToggleSection },
   { id: 'table', title: 'Table, TableToolbar, StatusBadge, Pager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
   { id: 'document-preview', title: 'DocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
