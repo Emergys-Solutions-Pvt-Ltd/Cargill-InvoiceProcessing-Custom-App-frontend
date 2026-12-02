@@ -34,6 +34,7 @@ const TabsSection = () => {
             { id: 'invoices', label: 'Invoices', to: '/app/GP/invoices' },
             { id: 'team', label: 'Team Assignment', to: '/app/GP/team' },
             { id: 'reports', label: 'Reports', to: '/app/GP/reports' },
+            { id: 'off', label: 'Disabled link (must not navigate)', to: '/app/GP/off', disabled: true },
           ]}
         />
       </Demo>

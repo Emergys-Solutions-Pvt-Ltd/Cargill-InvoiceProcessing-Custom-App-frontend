@@ -35,6 +35,8 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 - **Dates / times:** the API sends timestamps in UTC (ISO 8601) and date-only values as YYYY-MM-DD. Show them only through
   `src/utils/dateTime.js` (`formatDate` -> MM/DD/YYYY, `formatDateTime` -> MM/DD/YYYY hh:mm AM in the user's time zone);
   send user-entered times with `toUtcIso`, and use `todayLocal()` (never `new Date().toISOString()` for a date).
+- **Disabled controls** show `cursor: not-allowed`. MUI turns pointer events off on disabled buttons, which hides any cursor, so a disabled MUI-ButtonBase control sets
+  `pointerEvents: 'auto'` with the cursor, and a disabled link-like control (`component="a"` / router `Link`) also blocks the click with `preventDefault` (see `Button`, `TableLink`, `Tabs`).
 - New page: file under the right `pages/` area → route in `App.jsx` → menu entry in `GlobalLayout.jsx`.
 - **Sidebar** (Figma node 10:6662): lives in `GlobalLayout.jsx` + the `.sidebar` / `.nav-*` rules of `index.css` (tokens `--sidebar-*`); 250 px, 58 px collapsed. Each item
   has a grey and a green (active) SVG in `src/assets/icons/sidebar/`; a new app or page item needs both icons.

@@ -39,7 +39,8 @@ const Field = styled(InputBase)({
   color: 'var(--field-text)',
   '&:hover': { borderColor: 'var(--field-placeholder)' },
   '&.Mui-focused': { borderColor: 'var(--field-focus)', boxShadow: '0 0 0 1px var(--field-focus)' },
-  '&.Mui-disabled': { backgroundColor: 'var(--field-disabled-bg)' },
+  '&.Mui-disabled': { backgroundColor: 'var(--field-disabled-bg)', cursor: 'not-allowed' },
+  '& input.Mui-disabled': { cursor: 'not-allowed' },
   '& input': {
     height: 'auto',
     padding: 0,

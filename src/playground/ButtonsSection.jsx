@@ -35,6 +35,7 @@ const ButtonsSection = () => (
         <Button variant="link">Text link</Button>
         <Button variant="link" color="danger">Danger link</Button>
         <Button variant="link" disabled>Disabled link</Button>
+        <Button variant="link" component="a" href="#disabled-link-must-not-navigate" disabled>Disabled anchor (no navigation)</Button>
       </Row>
     </Demo>
   </>

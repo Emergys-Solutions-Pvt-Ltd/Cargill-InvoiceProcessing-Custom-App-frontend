@@ -26,6 +26,52 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — Not-allowed cursor on every disabled control (Feature: ui-disabled-cursor)
+**Agent:** frontend-agent · **Status:** Done (build + lint; every control checked in the playground in the browser) · **Handoffs:** none
+
+### What changed
+- Same treatment as `Button` (see the entry below) for the other disabled-capable controls: `Pager` Previous / Next, `DocumentPreview` action buttons and its file selector, `Chip` remove cross, `Table` helpers (`TableLink`, `TableActionButton`; they get a 50 % faded disabled look, derived), `Tabs` (disabled tab; a disabled link tab neither navigates nor reports a change), `Dropdown` and `SearchInput` fields (the text area now shows the cursor too).
+  Disabled MUI-ButtonBase controls keep pointer events on so the cursor shows; native disabled buttons never fire clicks; link-like ones are stopped with `preventDefault`. `Toggle` already did this.
+- `src/playground/TabsSection.jsx`, `TableSection.jsx` — disabled link tab, disabled `TableLink` / anchor / `TableActionButton` examples.
+- `CLAUDE.md` (Conventions) — the rule for new disabled controls.
+
+### Why
+User request: add the cursor action for disabled controls everywhere, as for the Toggle and the Button.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Disabled controls now receive hover: a `title` tooltip on them shows, and their look does not change on hover (checked for buttons, chip cross, tabs, table helpers, pager).
+- Old screens' native buttons / `.btn` classes and legacy controls are untouched (they use the browser's own disabled cursor or their own CSS).
+
+---
+
+## 2026-12-02 — Button: not-allowed cursor when disabled (Feature: ui-button)
+**Agent:** frontend-agent · **Status:** Done (build + lint; checked in the playground in the browser) · **Handoffs:** none
+
+### What changed
+- `src/components/Button.jsx` — a disabled Button shows `cursor: not-allowed` (like the disabled Toggle). MUI switches pointer events off on disabled buttons, which hides any cursor, so they stay on (`pointer-events: auto`) and clicks are blocked in `Button`: native disabled buttons never fire them, and a disabled link (`component="a"` / `Link`, `href`) is stopped with `preventDefault`, so it does not navigate. A disabled link no longer underlines on hover.
+- `src/playground/ButtonsSection.jsx` — a disabled anchor example.
+
+### Why
+User request: show the cursor action on a disabled Button, as on the Toggle.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Disabled buttons now receive hover, so a `title` tooltip on a disabled Button shows (a small side effect); their look does not change on hover (checked for primary and link).
+- Other ButtonBase-based controls still use the default disabled cursor: Pager Previous / Next, DocumentPreview action buttons, the Chip remove cross, Table / Pager helpers. Not changed (only Button was asked).
+
+---
+
 ## 2026-12-02 — Toggle component (Feature: ui-toggle)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 49:8187 and the behaviour tested in the playground in the browser) · **Handoffs:** none
 

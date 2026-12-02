@@ -144,6 +144,14 @@ const TableSection = () => (
         <Table columns={STATE_COLUMNS} rows={[{ id: 1, a: 'value', b: '' }]} />
       </div>
     </Demo>
+    <Demo title="Disabled helpers: TableLink and TableActionButton (faded, not-allowed cursor, no clicks)">
+      <Row>
+        <TableLink disabled>Disabled link</TableLink>
+        <TableLink component="a" href="#table-disabled-link-must-not-navigate" disabled>Disabled anchor</TableLink>
+        <TableActionButton icon="edit" label="Edit" disabled />
+        <TableActionButton icon="delete" label="Delete" disabled />
+      </Row>
+    </Demo>
     <Demo title="StatusBadge tones (warning and info are the Figma ones; the rest are derived)">
       <Row>
         {['warning', 'info', 'success', 'danger', 'neutral'].map((tone) => <StatusBadge key={tone} tone={tone}>{tone}</StatusBadge>)}

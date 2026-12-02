@@ -113,8 +113,8 @@ const FileField = styled(InputBase, { shouldForwardProp: (prop) => prop !== 'not
   cursor: 'pointer',
   '&:hover': { borderColor: 'var(--field-placeholder)' },
   '&.Mui-focused': { borderColor: 'var(--field-focus)', boxShadow: '0 0 0 1px var(--field-focus)' },
-  '&.Mui-disabled': { cursor: 'default', color: 'var(--field-placeholder)' },
-  '& .MuiInputBase-input.Mui-disabled': { WebkitTextFillColor: 'var(--field-placeholder)' },
+  '&.Mui-disabled': { cursor: 'not-allowed', color: 'var(--field-placeholder)' },
+  '& .MuiInputBase-input.Mui-disabled': { cursor: 'not-allowed', WebkitTextFillColor: 'var(--field-placeholder)' },
   '& .MuiInputBase-input.MuiSelect-select': {
     display: 'flex',
     alignItems: 'center',
@@ -176,7 +176,8 @@ const ActionButton = styled(ButtonBase)({
   lineHeight: 1.5,
   '&:hover': { backgroundColor: 'var(--table-hover-bg)' },
   '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: 2 },
-  '&.Mui-disabled': { opacity: 0.5 },
+  // MUI turns pointer events off on disabled buttons, which would hide the cursor; native disabled buttons never fire a click
+  '&.Mui-disabled': { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'auto', backgroundColor: '#ffffff' },
   '& img': { display: 'block', width: 16, height: 16 },
 });
 

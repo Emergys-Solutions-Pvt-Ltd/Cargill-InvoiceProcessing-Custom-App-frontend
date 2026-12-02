@@ -50,6 +50,8 @@ const RemoveButton = styled(ButtonBase)({
   borderRadius: 4,
   '&:hover': { backgroundColor: 'var(--chip-remove-hover)' },
   '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: 0 },
+  // MUI turns pointer events off on disabled buttons, which would hide the cursor; a native disabled button never fires a click
+  '&.Mui-disabled': { cursor: 'not-allowed', pointerEvents: 'auto', backgroundColor: 'transparent' },
   '& img': { display: 'block', width: 12, height: 12 },
 });
 

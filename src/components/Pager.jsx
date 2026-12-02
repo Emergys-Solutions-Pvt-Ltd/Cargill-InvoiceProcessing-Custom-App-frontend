@@ -92,7 +92,8 @@ const NavButton = styled(ButtonBase)({
   color: 'var(--pager-text)',
   '&:hover': { backgroundColor: 'var(--table-hover-bg)' },
   '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: 2 },
-  '&.Mui-disabled': { opacity: 0.5 },
+  // MUI turns pointer events off on disabled buttons, which would hide the cursor; a native disabled button never fires a click
+  '&.Mui-disabled': { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'auto', backgroundColor: '#ffffff' },
 });
 
 const Current = styled('div')({ display: 'flex', alignItems: 'center' });

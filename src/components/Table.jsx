@@ -134,10 +134,23 @@ const LinkBase = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== 'str
   color: 'var(--table-link)',
   '&:hover': { textDecoration: 'underline' },
   '&.Mui-focusVisible': { outline: '2px solid var(--table-link)', outlineOffset: 2, borderRadius: 2 },
+  // disabled: half faded, "not allowed" cursor (MUI turns pointer events off on disabled buttons, which would hide it; clicks are blocked below)
+  '&.Mui-disabled': { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'auto', textDecoration: 'none' },
 }));
 
-/** Link in a cell: a button by default, or `component={Link} to=...` for a router link. `strong` = SemiBold. */
-export const TableLink = (props) => <LinkBase {...props} />;
+/** Link in a cell: a button by default, or `component={Link} to=...` for a router link. `strong` = SemiBold. A disabled one ignores clicks. */
+export const TableLink = ({ onClick, ...props }) => (
+  <LinkBase
+    {...props}
+    onClick={(event) => {
+      if (props.disabled) {
+        event.preventDefault();
+        return;
+      }
+      onClick?.(event);
+    }}
+  />
+);
 
 // 18px Figma icon in a 26px hit area; the negative margin keeps the icon where Figma draws it
 const ActionBase = styled(ButtonBase)({
@@ -148,6 +161,8 @@ const ActionBase = styled(ButtonBase)({
   borderRadius: 4,
   '&:hover': { backgroundColor: 'var(--menu-hover-bg)' },
   '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: -1 },
+  // disabled: half faded, "not allowed" cursor (MUI turns pointer events off on disabled buttons, which would hide it; a native disabled button never fires a click)
+  '&.Mui-disabled': { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'auto', backgroundColor: 'transparent' },
   '& img': { display: 'block', width: 18, height: 18 },
 });
 

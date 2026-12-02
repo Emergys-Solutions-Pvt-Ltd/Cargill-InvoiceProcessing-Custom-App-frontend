@@ -18,6 +18,7 @@ import { styled } from '@mui/material/styles';
  * size     xs | sm | md | lg. Default md; tertiary defaults to xs and link to md, the only sizes Figma draws for them.
  * startIcon / endIcon  an icon element (e.g. lucide-react); sized by the button (16 / 16 / 20 / 24 px).
  * Hover, Disabled (`disabled`) and keyboard focus (visible ring, not in Figma) come from the variant.
+ * A disabled button shows the "not allowed" cursor (derived, not in Figma) and ignores clicks, links included.
  * Everything else (onClick, type, aria-*, href, component, className, sx, ref) goes to MUI ButtonBase;
  * `type` defaults to "button", pass type="submit" in forms.
  * No icon-only variant: it needs an aria-label and is not in Figma.
@@ -67,6 +68,10 @@ const TEXT = {
 
 const FOCUS_RING = { default: 'var(--btn-primary)', neutral: 'var(--btn-neutral)', danger: 'var(--btn-danger)' };
 
+// A disabled button shows the "not allowed" cursor. MUI turns pointer events off on disabled buttons, which would hide the cursor,
+// so they stay on here; clicks are still blocked (native disabled buttons never fire them, links are stopped in Button below).
+const DISABLED_CURSOR = { cursor: 'not-allowed', pointerEvents: 'auto' };
+
 const rootStyles = ({ appearance, tone, scale }) => {
   const isText = appearance === 'tertiary' || appearance === 'link';
   const size = { ...SIZES[scale], ...TEXT_SCALES[appearance]?.[scale] };
@@ -100,7 +105,8 @@ const rootStyles = ({ appearance, tone, scale }) => {
       height: size.height,
       color: c.color,
       '&:hover': { color: c.hover, textDecoration: appearance === 'link' ? 'underline' : 'none' },
-      '&.Mui-disabled': { color: c.disabled },
+      // no underline on a disabled link (its hover underline would otherwise show now that the cursor is active)
+      '&.Mui-disabled': { ...DISABLED_CURSOR, color: c.disabled, textDecoration: 'none' },
     };
   }
 
@@ -114,7 +120,7 @@ const rootStyles = ({ appearance, tone, scale }) => {
       color: c.line,
       backgroundColor: c.bg,
       '&:hover': { backgroundColor: c.hover },
-      '&.Mui-disabled': { backgroundColor: c.bg, borderColor: c.disabled, color: c.disabled },
+      '&.Mui-disabled': { ...DISABLED_CURSOR, backgroundColor: c.bg, borderColor: c.disabled, color: c.disabled },
     };
   }
 
@@ -126,7 +132,7 @@ const rootStyles = ({ appearance, tone, scale }) => {
     color: '#ffffff',
     backgroundColor: c.bg,
     '&:hover': { backgroundColor: c.hover },
-    '&.Mui-disabled': { backgroundColor: c.disabled, color: '#ffffff' },
+    '&.Mui-disabled': { ...DISABLED_CURSOR, backgroundColor: c.disabled, color: '#ffffff' },
   };
 };
 
@@ -134,12 +140,21 @@ const rootStyles = ({ appearance, tone, scale }) => {
 const STYLE_PROPS = new Set(['appearance', 'tone', 'scale', 'ownerState', 'theme', 'sx', 'as']);
 const Root = styled(ButtonBase, { shouldForwardProp: (prop) => !STYLE_PROPS.has(prop) })(rootStyles);
 
-const Button = ({ variant = 'primary', color = 'default', size, startIcon, endIcon, children, ...rest }) => {
+const Button = ({ variant = 'primary', color = 'default', size, startIcon, endIcon, children, onClick, ...rest }) => {
   const appearance = DEFAULT_SIZE[variant] ? variant : 'primary';
   const scale = SIZES[size] ? size : DEFAULT_SIZE[appearance];
 
+  // a disabled link (component={Link}, href) must not navigate now that it receives pointer events
+  const handleClick = (event) => {
+    if (rest.disabled) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
+
   return (
-    <Root appearance={appearance} tone={color} scale={scale} disableRipple {...rest}>
+    <Root appearance={appearance} tone={color} scale={scale} disableRipple onClick={handleClick} {...rest}>
       {startIcon && <span className="button-icon" aria-hidden="true">{startIcon}</span>}
       {children}
       {endIcon && <span className="button-icon" aria-hidden="true">{endIcon}</span>}

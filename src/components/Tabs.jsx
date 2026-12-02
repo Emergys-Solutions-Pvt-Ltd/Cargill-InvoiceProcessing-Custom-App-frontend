@@ -70,14 +70,15 @@ const Tab = styled(MuiTab)({
   '& .MuiTab-iconWrapper': { margin: 0 },
   '&:hover': { color: 'var(--tabs-text-hover)' },
   '&.Mui-selected': { color: 'var(--tabs-active)', fontWeight: 600 },
-  '&.Mui-disabled': { opacity: 0.5 },
+  // MUI turns pointer events off on disabled tabs, which would hide the cursor; a disabled link tab is stopped in BaseTabs
+  '&.Mui-disabled': { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'auto' },
   '&.Mui-focusVisible': { outline: '2px solid var(--tabs-active)', outlineOffset: -2, borderRadius: 4 },
 });
 
 const BaseTabs = ({ items, value, onChange, actions, className, 'aria-label': ariaLabel, ...rest }) => {
   const handleChange = (_event, id) => {
     const item = items.find((entry) => entry.id === id);
-    if (item) onChange?.(id, item);
+    if (item && !item.disabled) onChange?.(id, item);
   };
 
   return (
@@ -104,6 +105,7 @@ const BaseTabs = ({ items, value, onChange, actions, className, 'aria-label': ar
               </>
             )}
             {...(item.to ? { component: Link, to: item.to, replace: item.replace } : {})}
+            onClick={item.disabled ? (event) => event.preventDefault() : undefined}
           />
         ))}
       </Bar>

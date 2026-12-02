@@ -83,7 +83,7 @@ const Field = styled(InputBase, { shouldForwardProp: keepProp })(({ look }) => {
     '&.Mui-error': { borderColor: 'var(--field-error)' },
     '&.Mui-error.Mui-focused': { boxShadow: '0 0 0 1px var(--field-error)' },
     '&.Mui-disabled': { backgroundColor: 'var(--field-disabled-bg)', cursor: 'not-allowed', color: 'var(--field-placeholder)' },
-    '& .MuiInputBase-input.Mui-disabled': { WebkitTextFillColor: 'var(--field-placeholder)' },
+    '& .MuiInputBase-input.Mui-disabled': { cursor: 'not-allowed', WebkitTextFillColor: 'var(--field-placeholder)' },
     // MUI keeps the text in a div with its own padding for the arrow: the arrow is placed by us, so only room for it is kept
     '& .MuiInputBase-input.MuiSelect-select': {
       boxSizing: 'border-box',
