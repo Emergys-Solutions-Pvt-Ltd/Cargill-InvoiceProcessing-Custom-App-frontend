@@ -18,6 +18,8 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 - `src/config/env.js` — environment layer; `src/theme/` — MUI theme + Emotion/CSP-nonce provider
 - `src/pages/app/` — invoice work per app (InvoiceList, InvoiceDetails, RospbuInvoiceCreate, TeamAssignment)
 - `src/pages/settings/` — admin (Users, Configuration, `integrations/`, `email/`)
+- `playground.html` + `src/playground/` — dev-only component playground: `npm run dev`, open `/playground.html` (no login, no API calls, not in the production build: Vite builds `index.html` only).
+  Every new design-system component gets a `<Name>Section.jsx` there (`<Demo>` blocks from `playgroundUi.jsx`) and one line in the `SECTIONS` list of `Playground.jsx`; the EN / ES switch in its header changes the components' own texts.
 
 ## Conventions
 - Components/pages: PascalCase `.jsx`, `const X = () => { … }; export default X;`

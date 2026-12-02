@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-016 — 2026-12-02 — Component playground: a standalone dev page, no Storybook
+- Decided by: user (chose the option in a multiple-choice question)
+- Decision: `playground.html` + `src/playground/` at the repo root, opened through the normal Vite dev server; one `<Name>Section.jsx` per component group, registered in `Playground.jsx`; same providers as the app; no new dependency, no route in `App.jsx`, not part of the production build.
+- Why: zero setup and upkeep per component, uses the real providers and CSS, and does not touch protected files (`package-lock.json`, `env.js`).
+- Rejected alternatives: Storybook (several dev dependencies, config files, a changed lockfile and slower CI installs); a `/playground` route inside the app (needs a production guard in the protected env layer and is easy to leave exposed).
+- Status: applied as chosen; sample text is not translated (developer tool).
+
+---
+
 ### D-FE-015 — 2026-12-02 — Chip: the component only, Dropdown untouched
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: new `src/components/Chip.jsx` from Figma node 32:8524 (default grey chip with an optional remove cross); `Dropdown` `multiple` is not changed and keeps its comma text until the Figma of the multi-select field is available.

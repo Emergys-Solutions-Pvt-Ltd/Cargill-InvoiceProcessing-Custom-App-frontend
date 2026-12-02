@@ -26,6 +26,30 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — Component playground (Feature: ui-playground)
+**Agent:** frontend-agent · **Status:** Done (build + lint; every section opened and exercised in the browser) · **Handoffs:** none
+
+### What changed
+- `playground.html` + `src/playground/` (new) — one page that shows every design-system component with its variants and states: Button, Tabs, Dropdown, SearchInput, Chip, Table, TableToolbar, StatusBadge, Pager, DocumentPreview (with a sample PDF), Toast, Loader, Modal, ConfirmDialog.
+  `main.jsx` mounts the same providers as `App.jsx` (theme, language, toasts, loader) plus a `MemoryRouter`; a header switch changes EN / ES; a side menu jumps between sections.
+- `CLAUDE.md` (Layout) — how to open it and the rule that each new component gets a section.
+
+### Why
+User question: how can I check the components developed so far, like a playground? Chosen: a standalone dev page (no Storybook).
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- Run `npm run dev` and open `http://localhost:<port>/playground.html` (the port Vite prints, usually 5173). No new dependency; no backend needed (the dev server's `/api` proxy is simply unused).
+
+### Still to do / known issues
+- Not in the production build (checked: the `dist` folder holds `index.html` and `assets` only, no playground text). It is copied into the Docker build stage with the rest of the repo but never reaches the final nginx image.
+- The sample text of the playground is English and not translated (developer tool); the components' own texts follow the EN / ES switch.
+- Dropdown `multiple` still shows comma text (chips are not wired in yet).
+
+---
+
 ## 2026-12-02 — Chip component (Feature: ui-chip)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 32:8524 and the behaviour tested in the browser with a temporary page, since removed) · **Handoffs:** none
 

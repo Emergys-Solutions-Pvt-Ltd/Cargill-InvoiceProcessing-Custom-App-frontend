@@ -1,0 +1,67 @@
+import React, { useContext } from 'react';
+import { LanguageContext } from '../context/LanguageContext';
+import { Section } from './playgroundUi';
+import ButtonsSection from './ButtonsSection';
+import TabsSection from './TabsSection';
+import InputsSection from './InputsSection';
+import TableSection from './TableSection';
+import DocumentPreviewSection from './DocumentPreviewSection';
+import FeedbackSection from './FeedbackSection';
+import DialogsSection from './DialogsSection';
+
+/*
+ * Component playground: every design-system component of src/components with its variants and states, on one page.
+ * Run `npm run dev` and open http://localhost:<port>/playground.html (developer tool, not in the production build, no API calls).
+ *
+ * To add a component: make a `<Name>Section.jsx` next to this file (use <Demo title="..."> blocks from playgroundUi.jsx),
+ * and add one line to SECTIONS below. Every new component from Figma gets a section here.
+ * The EN / ES switch in the header changes the language of the components' own texts (placeholders, Pager, aria labels ...).
+ */
+
+const SECTIONS = [
+  { id: 'buttons', title: 'Button', note: 'Primary / Secondary x colour x size, tertiary and text link, icons, disabled.', Content: ButtonsSection },
+  { id: 'tabs', title: 'Tabs', note: 'Button tabs, link tabs and the scrolling bar.', Content: TabsSection },
+  { id: 'inputs', title: 'Dropdown, SearchInput, Chip', note: 'Form fields and the toolbar filter, single and multiple, search box, chips.', Content: InputsSection },
+  { id: 'table', title: 'Table, TableToolbar, StatusBadge, Pager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
+  { id: 'document-preview', title: 'DocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
+  { id: 'feedback', title: 'Toast, Loader', note: 'Messages and loading indicators, including the global useToast() / useLoader().', Content: FeedbackSection },
+  { id: 'dialogs', title: 'Modal, ConfirmDialog', note: 'Dialogs with header, body and footer, and the delete confirmation.', Content: DialogsSection },
+];
+
+const Playground = () => {
+  const { language, toggleLanguage } = useContext(LanguageContext);
+
+  return (
+    <div className="min-h-screen bg-(--bg-color) text-(--text-primary)">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-(--border-color) bg-white px-6 py-3">
+        <div>
+          <h1 className="text-[16px] font-semibold">Component playground</h1>
+          <p className="text-[12px] text-(--text-secondary)">Developer tool: not part of the production build.</p>
+        </div>
+        <button
+          type="button"
+          className="rounded-[4px] border border-(--border-strong) bg-white px-3 py-1.5 text-[13px] font-medium"
+          onClick={toggleLanguage}
+        >
+          Language: {language.toUpperCase()} (switch)
+        </button>
+      </header>
+      <div className="mx-auto flex max-w-[1400px] gap-8 px-6">
+        <nav aria-label="Components" className="sticky top-[73px] hidden h-fit w-[200px] shrink-0 py-6 md:block">
+          <ul className="flex flex-col gap-1 text-[13px]">
+            {SECTIONS.map(({ id, title }) => (
+              <li key={id}><a href={`#${id}`} className="block rounded-[4px] px-2 py-1.5 hover:bg-white">{title}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <main className="min-w-0 flex-1 pb-16">
+          {SECTIONS.map(({ id, title, note, Content }) => (
+            <Section key={id} id={id} title={title} note={note}><Content /></Section>
+          ))}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default Playground;

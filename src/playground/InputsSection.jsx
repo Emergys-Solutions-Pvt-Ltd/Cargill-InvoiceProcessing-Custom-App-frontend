@@ -1,0 +1,63 @@
+import React, { useState } from 'react';
+import Dropdown from '../components/Dropdown';
+import SearchInput from '../components/SearchInput';
+import Chip from '../components/Chip';
+import { Demo, Row } from './playgroundUi';
+
+const STATIONS = ['ARG - Rosario Port', 'ARG - Bahia Blanca', 'BRA - Santos Terminal', 'URU - Nueva Palmira', 'PAR - Villeta Dock']
+  .map((name) => ({ value: name, label: name }));
+const COUNTRIES = ['Argentina', 'Brazil', 'Chile', 'Paraguay', 'Uruguay'].map((name) => ({ value: name, label: name }));
+const STATUSES = [{ value: 'ALL', label: 'All' }, { value: 'pending', label: 'Pending' }, { value: 'processed', label: 'Processed' }];
+
+const InputsSection = () => {
+  const [station, setStation] = useState('');
+  const [countries, setCountries] = useState(['Chile', 'Paraguay']);
+  const [status, setStatus] = useState('ALL');
+  const [query, setQuery] = useState('');
+  const [chips, setChips] = useState(['Argentina', 'Brazil', 'Chile', 'Paraguay', 'Uruguay']);
+
+  return (
+    <>
+      <Demo title="Dropdown, form field (label above): empty, single, multiple (checkbox rows)">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,288px))] items-start gap-6">
+          <Dropdown label="Vendor Name" options={STATIONS} value={station} onChange={setStation} />
+          <Dropdown label="Country Station" options={STATIONS} value="ARG - Bahia Blanca" onChange={() => {}} />
+          <Dropdown multiple label="Country" options={COUNTRIES} value={countries} onChange={setCountries} />
+        </div>
+        <p className="mt-3 text-[13px] text-(--text-secondary)">Vendor: {station || '(none)'} / Countries: {countries.join(', ') || '(none)'}</p>
+      </Demo>
+      <Demo title="Dropdown: start icon + helper text, error, disabled, no label (aria-label)">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,288px))] items-start gap-6">
+          <Dropdown label="With icon" startIcon={<span className="inline-block size-4 rounded-full bg-[#9ca3af]" />} helperText="Some helper text here" options={STATIONS} value="ARG - Rosario Port" onChange={() => {}} />
+          <Dropdown label="Error" error helperText="Pick a station" options={STATIONS} value="" onChange={() => {}} />
+          <Dropdown label="Disabled" disabled options={STATIONS} value="" onChange={() => {}} />
+          <Dropdown aria-label="No label" placeholder="Pick one" options={STATIONS} value="" onChange={() => {}} />
+        </div>
+      </Demo>
+      <Demo title="Dropdown, toolbar filter (labelPosition inline)">
+        <Dropdown labelPosition="inline" label="Status" options={STATUSES} value={status} onChange={setStatus} />
+      </Demo>
+      <Demo title="SearchInput (type, clear button, Escape clears)">
+        <Row>
+          <SearchInput value={query} onChange={setQuery} />
+          <span className="text-[13px] text-(--text-secondary)">Text: "{query}"</span>
+        </Row>
+      </Demo>
+      <Demo title="Chip: removable, read only, disabled, long label (narrow box)">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-1">
+            {chips.map((name) => <Chip key={name} onDelete={() => setChips((list) => list.filter((item) => item !== name))}>{name}</Chip>)}
+            {chips.length === 0 && <span className="text-[13px] text-(--text-secondary)">All removed: reload to reset</span>}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <Chip>Read only</Chip>
+            <Chip disabled onDelete={() => {}}>Disabled</Chip>
+          </div>
+          <div className="w-[110px]"><Chip onDelete={() => {}}>A very long country name that does not fit</Chip></div>
+        </div>
+      </Demo>
+    </>
+  );
+};
+
+export default InputsSection;
