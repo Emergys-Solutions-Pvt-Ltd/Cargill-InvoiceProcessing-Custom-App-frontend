@@ -10,7 +10,7 @@ import clearIcon from '../assets/icons/table/table-search-clear.svg';
  * Search box of the design system: Figma "LATAM Invoice Workflow" > Input with the search icon (node 10:9241, clear icon 10:9245).
  * Colours are the --field-* tokens of src/index.css; the icons are the Figma SVGs in src/assets/icons/table. Built on MUI InputBase.
  *
- *   <SearchInput value={query} onChange={(text) => { setQuery(text); setPage(1); }} placeholder={t('searchInvoicesPlaceholder')} />
+ *   <AppSearchInput value={query} onChange={(text) => { setQuery(text); setPage(1); }} placeholder={t('searchInvoicesPlaceholder')} />
  *
  * value        the text (controlled)
  * onChange     (text) => void
@@ -64,7 +64,7 @@ const ClearButton = styled(ButtonBase)({
   '& img': { display: 'block', width: 12, height: 12 },
 });
 
-const SearchInput = ({ value = '', onChange, onClear, placeholder, width, inputProps, onKeyDown, 'aria-label': ariaLabel, ...rest }) => {
+const AppSearchInput = ({ value = '', onChange, onClear, placeholder, width, inputProps, onKeyDown, 'aria-label': ariaLabel, ...rest }) => {
   const { t } = useContext(LanguageContext);
 
   const clear = () => (onClear ? onClear() : onChange?.(''));
@@ -91,4 +91,4 @@ const SearchInput = ({ value = '', onChange, onClear, placeholder, width, inputP
   );
 };
 
-export default SearchInput;
+export default AppSearchInput;

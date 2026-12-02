@@ -8,8 +8,8 @@ import ringSvg from '../assets/icons/loader-ring.svg';
  * Colours are the --loader-* tokens of src/index.css; the ring is Figma's SVG (src/assets/icons/loader-ring.svg).
  * To show a page-level loader from anywhere use useLoader() (src/context/LoaderContext.js); this is the visual.
  *
- *   <Loader open={saving} />                                        dimmed window and a centred card, as in Figma
- *   <Loader variant="inline" message={t('loading', 'Loading...')} /> only the ring (and text), in place: panels, table rows
+ *   <AppLoader open={saving} />                                        dimmed window and a centred card, as in Figma
+ *   <AppLoader variant="inline" message={t('loading', 'Loading...')} /> only the ring (and text), in place: panels, table rows
  *
  * variant  overlay (default) | inline
  * open     default true; false hides it. Mount it conditionally or toggle this.
@@ -75,7 +75,7 @@ const Text = styled('p')({
   overflowWrap: 'break-word',
 });
 
-const Loader = ({ variant = 'overlay', open = true, delay = 200, message, ...rest }) => {
+const AppLoader = ({ variant = 'overlay', open = true, delay = 200, message, ...rest }) => {
   const { t } = useContext(LanguageContext);
   const [visible, setVisible] = useState(false);
 
@@ -112,4 +112,4 @@ const Loader = ({ variant = 'overlay', open = true, delay = 200, message, ...res
   );
 };
 
-export default Loader;
+export default AppLoader;

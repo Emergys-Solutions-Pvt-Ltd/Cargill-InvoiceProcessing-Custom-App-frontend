@@ -9,10 +9,10 @@ import { LanguageContext } from '../context/LanguageContext';
  * Text input of the design system, on MUI InputBase: Figma "LATAM Invoice Workflow" > Input Field (node 49:10686), the text twin of the
  * "top" field of Dropdown (same label, box and tokens). Colours are the --field-* tokens of src/index.css.
  *
- *   <InputField label={t('cuit', 'CUIT')} value={cuit} onChange={setCuit} placeholder="30-50001234-9" />
- *   <InputField label={t('email', 'Email')} type="email" startIcon={<Mail size={16} />} helperText={hint} error={!!emailError} />
- *   <InputField label={t('password', 'Password')} type="password" value={pwd} onChange={setPwd} />
- *   <InputField label={t('notes', 'Notes')} multiline rows={4} value={notes} onChange={setNotes} />
+ *   <AppInputField label={t('cuit', 'CUIT')} value={cuit} onChange={setCuit} placeholder="30-50001234-9" />
+ *   <AppInputField label={t('email', 'Email')} type="email" startIcon={<Mail size={16} />} helperText={hint} error={!!emailError} />
+ *   <AppInputField label={t('password', 'Password')} type="password" value={pwd} onChange={setPwd} />
+ *   <AppInputField label={t('notes', 'Notes')} multiline rows={4} value={notes} onChange={setNotes} />
  *
  * label          text above the box (linked to it, so a click on it focuses the box)
  * value          the text (controlled; "" when missing)
@@ -110,7 +110,7 @@ const Caption = styled('span', { shouldForwardProp: (prop) => prop !== 'invalid'
   color: invalid ? 'var(--field-error)' : 'var(--field-caption)',
 }));
 
-const InputField = ({
+const AppInputField = ({
   label,
   value,
   onChange,
@@ -188,4 +188,4 @@ const InputField = ({
   );
 };
 
-export default InputField;
+export default AppInputField;

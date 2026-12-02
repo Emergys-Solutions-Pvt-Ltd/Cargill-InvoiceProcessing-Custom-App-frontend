@@ -7,9 +7,9 @@ import {
   ChevronUp, ChevronDown, ArrowUpDown
 } from 'lucide-react';
 import { APPS } from '../../utils/appHelper';
-import Modal from '../../components/Modal';
-import ConfirmDialog from '../../components/ConfirmDialog';
-import Pager from '../../components/Pager';
+import AppModal from '../../components/AppModal';
+import AppConfirmDialog from '../../components/AppConfirmDialog';
+import AppPager from '../../components/AppPager';
 
 const EMPTY_FORM = { name: '', email: '', role: 'User', status: 'Active', assignedApps: [] };
 
@@ -51,7 +51,7 @@ const UserFormModal = ({ user, onClose, onSaved }) => {
   };
 
   return (
-    <Modal title={isEdit ? t('editUser', 'Edit User') : t('addNewPlatformUser')} onClose={onClose} width={520}>
+    <AppModal title={isEdit ? t('editUser', 'Edit User') : t('addNewPlatformUser')} onClose={onClose} width={520}>
       {error && <div className="form-error"><AlertCircle size={15} /> {error}</div>}
       <form onSubmit={handleSubmit}>
         <div className="input-group">
@@ -109,7 +109,7 @@ const UserFormModal = ({ user, onClose, onSaved }) => {
           </button>
         </div>
       </form>
-    </Modal>
+    </AppModal>
   );
 };
 
@@ -334,7 +334,7 @@ const Users = () => {
           )}
         </div>
 
-        <Pager
+        <AppPager
           page={page}
           limit={limit}
           totalItems={totalItems}
@@ -350,7 +350,7 @@ const Users = () => {
       )}
 
       {deleting && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={t('deleteUser', 'Delete user')}
           message={t('confirmDeleteUser', 'Delete {name}? Invoices they created and their team history are kept.').replace('{name}', deleting.name)}
           confirmLabel={t('delete', 'Delete')}

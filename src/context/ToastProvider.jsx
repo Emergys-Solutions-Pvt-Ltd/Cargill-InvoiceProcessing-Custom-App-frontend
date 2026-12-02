@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
 import Slide from '@mui/material/Slide';
-import Toast from '../components/Toast';
+import AppToast from '../components/AppToast';
 import { ToastContext } from './ToastContext';
 
 /*
@@ -68,7 +68,7 @@ const ToastProvider = ({ children }) => {
             }}
             sx={SNACKBAR_SX}
           >
-            <Toast type={type} onClose={() => dismiss(id)}>{message}</Toast>
+            <AppToast type={type} onClose={() => dismiss(id)}>{message}</AppToast>
           </Snackbar>
         ))}
       </div>

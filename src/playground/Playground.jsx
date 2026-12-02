@@ -20,14 +20,14 @@ import DialogsSection from './DialogsSection';
  */
 
 const SECTIONS = [
-  { id: 'buttons', title: 'Button', note: 'Primary / Secondary x colour x size, tertiary and text link, icons, disabled.', Content: ButtonsSection },
-  { id: 'tabs', title: 'Tabs', note: 'Button tabs, link tabs and the scrolling bar.', Content: TabsSection },
-  { id: 'inputs', title: 'InputField, Dropdown, SearchInput, Chip', note: 'Text fields (password eye, multiline), form dropdowns and the toolbar filter (single, multiple, with search), the search box, chips.', Content: InputsSection },
-  { id: 'toggle', title: 'Toggle', note: 'ON / OFF switch with text on the right or OFF / ON around it, and the disabled (No Action) look.', Content: ToggleSection },
-  { id: 'table', title: 'Table, TableToolbar, StatusBadge, Pager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
-  { id: 'document-preview', title: 'DocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
-  { id: 'feedback', title: 'Toast, Loader', note: 'Messages and loading indicators, including the global useToast() / useLoader().', Content: FeedbackSection },
-  { id: 'dialogs', title: 'Modal, ConfirmDialog', note: 'Dialogs with header, body and footer, and the delete confirmation.', Content: DialogsSection },
+  { id: 'buttons', title: 'AppButton', note: 'Primary / Secondary x colour x size, tertiary and text link, icons, disabled.', Content: ButtonsSection },
+  { id: 'tabs', title: 'AppTabs', note: 'Button tabs, link tabs and the scrolling bar.', Content: TabsSection },
+  { id: 'inputs', title: 'AppInputField, AppDropdown, AppSearchInput, AppChip', note: 'Text fields (password eye, multiline), form dropdowns and the toolbar filter (single, multiple, with search), the search box, chips.', Content: InputsSection },
+  { id: 'toggle', title: 'AppToggle', note: 'ON / OFF switch with text on the right or OFF / ON around it, and the disabled (No Action) look.', Content: ToggleSection },
+  { id: 'table', title: 'AppTable, AppTableToolbar, AppStatusBadge, AppPager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
+  { id: 'document-preview', title: 'AppDocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
+  { id: 'feedback', title: 'AppToast, AppLoader', note: 'Messages and loading indicators, including the global useToast() / useLoader().', Content: FeedbackSection },
+  { id: 'dialogs', title: 'AppModal, AppConfirmDialog', note: 'Dialogs with header, body and footer, and the delete confirmation.', Content: DialogsSection },
 ];
 
 const Playground = () => {

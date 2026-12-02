@@ -12,7 +12,7 @@ import { useStatuses } from '../../services/statuses';
 import {
   isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SjoFlagBadges, SJO_FLAGS
 } from '../../components/SjoInvoiceFields';
-import { Field } from '../../components/FormField';
+import { AppField } from '../../components/AppFormField';
 import { formatDate, formatDateTime, todayLocal, toUtcIso } from '../../utils/dateTime';
 
 const VENDORS_LIST = [
@@ -809,7 +809,7 @@ const InvoiceList = () => {
               {sjo && (
                 <>
                   <div className="sjo-form-grid">
-                    <Field label={t('invoiceId')}>
+                    <AppField label={t('invoiceId')}>
                       <input
                         type="text"
                         className="input-field"
@@ -818,8 +818,8 @@ const InvoiceList = () => {
                         maxLength={60}
                         required
                       />
-                    </Field>
-                    <Field label={t('assignTo', 'Assign To')}>
+                    </AppField>
+                    <AppField label={t('assignTo', 'Assign To')}>
                       <select
                         className="input-field"
                         value={newInvoiceData.assignedUserId}
@@ -828,7 +828,7 @@ const InvoiceList = () => {
                         <option value="">--{t('none', 'None')}--</option>
                         {assignees.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
                       </select>
-                    </Field>
+                    </AppField>
                   </div>
                   <SjoFlagInputs form={newInvoiceData} onChange={setNewInvoiceData} />
                   <div className="sjo-form-grid">

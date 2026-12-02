@@ -4,7 +4,7 @@ import InputBase from '@mui/material/InputBase';
 import ButtonBase from '@mui/material/ButtonBase';
 import { styled } from '@mui/material/styles';
 import { LanguageContext } from '../context/LanguageContext';
-import Button from './Button';
+import AppButton from './AppButton';
 import { MENU_PROPS, MenuOption } from './dropdownParts';
 import uploadIcon from '../assets/icons/document/document-upload.svg';
 import closeIcon from '../assets/icons/document/document-close.svg';
@@ -21,7 +21,7 @@ import paperclipIcon from '../assets/icons/document/document-paperclip.svg';
  * Built on MUI Select (file list), ButtonBase and the shared Button; the file itself is shown in the browser's PDF viewer (an iframe).
  * Controlled and free of API calls: the page uploads, loads and opens the email (Invoice Details keeps using InvoicePdfViewer until it is migrated).
  *
- *   <DocumentPreview
+ *   <AppDocumentPreview
  *     files={invoice.attachments} selectedId={selectedId} onSelect={setSelectedId}
  *     onAddAttachment={() => fileInput.current?.click()} uploading={uploading}
  *     onEmail={() => setEmailOpen(true)} emailDisabled={!invoice.sourceEmail}
@@ -200,7 +200,7 @@ const Empty = styled('div')({
   backgroundColor: 'var(--field-bg)',
 });
 
-const DocumentPreview = ({
+const AppDocumentPreview = ({
   files = [],
   selectedId,
   onSelect,
@@ -232,9 +232,9 @@ const DocumentPreview = ({
         <Title id={titleId}>{title ?? t('documentPreview', 'Document Preview')}</Title>
         <HeaderActions>
           {onAddAttachment && (
-            <Button variant="tertiary" startIcon={<img src={uploadIcon} alt="" />} onClick={onAddAttachment} disabled={uploading}>
+            <AppButton variant="tertiary" startIcon={<img src={uploadIcon} alt="" />} onClick={onAddAttachment} disabled={uploading}>
               {t('addAttachment', 'Add Attachment')}
-            </Button>
+            </AppButton>
           )}
           {onClose && (
             <CloseButton aria-label={t('close', 'Close')} onClick={onClose}>
@@ -309,4 +309,4 @@ const DocumentPreview = ({
   );
 };
 
-export default DocumentPreview;
+export default AppDocumentPreview;

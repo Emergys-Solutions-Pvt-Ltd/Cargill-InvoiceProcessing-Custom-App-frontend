@@ -2,8 +2,8 @@ import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { AlertCircle, Ban, Loader2, Play, RefreshCw, RotateCw } from 'lucide-react';
 import { apiClient } from '../../../services/network.service';
 import { LanguageContext } from '../../../context/LanguageContext';
-import Modal from '../../../components/Modal';
-import Pager from '../../../components/Pager';
+import AppModal from '../../../components/AppModal';
+import AppPager from '../../../components/AppPager';
 import { StatusBadge, apiError, formatDateTime, formatDuration, formatNumber } from './integrationUi';
 
 /**
@@ -48,7 +48,7 @@ const JobDetailModal = ({ integrationId, jobId, onClose, onRetry, onCancel }) =>
   const profiles = Object.entries(job?.profileStats || {});
 
   return (
-    <Modal title={`${t('sapJob', 'Job')} #${jobId}`} onClose={onClose} width={960}>
+    <AppModal title={`${t('sapJob', 'Job')} #${jobId}`} onClose={onClose} width={960}>
       {message && <div className="form-error"><AlertCircle size={15} /> {message}</div>}
       {!job ? (
         <div className="sap-empty sap-empty-sm"><Loader2 size={18} className="spin" /></div>
@@ -122,7 +122,7 @@ const JobDetailModal = ({ integrationId, jobId, onClose, onRetry, onCancel }) =>
               </tbody>
             </table>
           </div>
-          <Pager page={page} limit={limit} totalItems={errors.totalItems} totalPages={errors.totalPages} loading={loading}
+          <AppPager page={page} limit={limit} totalItems={errors.totalItems} totalPages={errors.totalPages} loading={loading}
             onPageChange={setPage} onLimitChange={(n) => { setLimit(n); setPage(1); }} sizes={[10, 20, 50]} />
 
           <div className="modal-actions">
@@ -140,7 +140,7 @@ const JobDetailModal = ({ integrationId, jobId, onClose, onRetry, onCancel }) =>
           </div>
         </>
       )}
-    </Modal>
+    </AppModal>
   );
 };
 
@@ -336,7 +336,7 @@ const DashboardTab = ({ integration, onSyncNow, syncing, notify, onSummary }) =>
           </tbody>
         </table>
       </div>
-      <Pager page={page} limit={limit} totalItems={jobs.totalItems} totalPages={jobs.totalPages} loading={loading}
+      <AppPager page={page} limit={limit} totalItems={jobs.totalItems} totalPages={jobs.totalPages} loading={loading}
         onPageChange={setPage} onLimitChange={(n) => { setLimit(n); setPage(1); }} sizes={[10, 20, 50]} />
 
       {selected && <JobDetailModal integrationId={id} jobId={selected} onClose={() => setSelected(null)} onRetry={retry} onCancel={cancel} />}

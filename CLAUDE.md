@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Chip, Toggle, InputField, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
+- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview …) and the helper module `dropdownParts.js`
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -23,6 +23,9 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Conventions
 - Components/pages: PascalCase `.jsx`, `const X = () => { … }; export default X;`
+- **Generic reusable components** (design-system widgets in `src/components/`, no feature or business logic) are named with the `App` prefix: the file, the component and its extra named exports
+  (`AppButton.jsx` → `AppButton`; `AppModal.jsx` also exports `AppModalHeader` / `AppModalBody` / `AppModalFooter`). A new generic component starts with `App` and gets a section in the playground.
+  Feature, page, layout and provider files do not take the prefix (`CcppTab`, `InvoicePdfViewer`, `GlobalLayout`, `ToastProvider`, hooks like `useToast`); `AppLayout` is a feature layout that already had the prefix. Third-party components (MUI, lucide) keep their own names.
 - Services: `<name>.service.js`. Feature helpers: `<feature>Ui.jsx` (use this casing for new files; `emailUI.jsx` is an old exception).
 - camelCase functions/state (`handleSubmit`, `loadStatuses`); UPPER_SNAKE constants (`TABS`, `APPS`).
 - State: React Context + local `useState`. No Redux/Zustand. No form library — controlled inputs + manual checks.
@@ -36,7 +39,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
   `src/utils/dateTime.js` (`formatDate` -> MM/DD/YYYY, `formatDateTime` -> MM/DD/YYYY hh:mm AM in the user's time zone);
   send user-entered times with `toUtcIso`, and use `todayLocal()` (never `new Date().toISOString()` for a date).
 - **Disabled controls** show `cursor: not-allowed`. MUI turns pointer events off on disabled buttons, which hides any cursor, so a disabled MUI-ButtonBase control sets
-  `pointerEvents: 'auto'` with the cursor, and a disabled link-like control (`component="a"` / router `Link`) also blocks the click with `preventDefault` (see `Button`, `TableLink`, `Tabs`).
+  `pointerEvents: 'auto'` with the cursor, and a disabled link-like control (`component="a"` / router `Link`) also blocks the click with `preventDefault` (see `AppButton`, `AppTableLink`, `AppTabs`).
 - New page: file under the right `pages/` area → route in `App.jsx` → menu entry in `GlobalLayout.jsx`.
 - **Sidebar** (Figma node 10:6662): lives in `GlobalLayout.jsx` + the `.sidebar` / `.nav-*` rules of `index.css` (tokens `--sidebar-*`); 250 px, 58 px collapsed. Each item
   has a grey and a green (active) SVG in `src/assets/icons/sidebar/`; a new app or page item needs both icons.
@@ -51,32 +54,32 @@ App routes are generated from `APPS` with literal paths, so `useParams().appId` 
 Filters and paging are local state; sorting is client-side on the current page only. Pattern: debounced `useEffect` + `reloadKey`.
 
 ## Reuse first
-`Button` (Figma buttons: variant primary|secondary|tertiary|link, color default|neutral|danger, size xs|sm|md|lg; tokens `--btn-*` in `index.css`),
-`Modal` (Figma modal: props `title` / `subtitle` / `headerActions` / `footer`, children = body; or compose `ModalHeader` / `ModalBody` / `ModalFooter`;
-`width` px, `density` comfortable|compact, `radius`, `closeOnBackdrop`, `closeOnEscape`; tokens `--modal-*`), `ConfirmDialog` (Figma delete dialog: `title` / `message` / `confirmLabel`, optional `icon` in the red circle, red confirm button; tokens `--confirm-*`), `Pager`, `Field`/`ReadOnly` (FormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
-New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
-New tab bars use `Tabs` (built on MUI `Tabs`/`Tab`; `items` with `label` / `to` / `icon` / `badge`, `value` + `onChange`, `actions` slot; tokens `--tabs-*`; MUI 9 names the tab row `.MuiTabs-list`);
+`AppButton` (Figma buttons: variant primary|secondary|tertiary|link, color default|neutral|danger, size xs|sm|md|lg; tokens `--btn-*` in `index.css`),
+`AppModal` (Figma modal: props `title` / `subtitle` / `headerActions` / `footer`, children = body; or compose `AppModalHeader` / `AppModalBody` / `AppModalFooter`;
+`width` px, `density` comfortable|compact, `radius`, `closeOnBackdrop`, `closeOnEscape`; tokens `--modal-*`), `AppConfirmDialog` (Figma delete dialog: `title` / `message` / `confirmLabel`, optional `icon` in the red circle, red confirm button; tokens `--confirm-*`), `AppPager`, `AppField`/`AppReadOnly` (AppFormField), `formatDate*` (dateTime.js), `useStatuses`, `useSjoOptions`.
+New buttons use `AppButton`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
+New tab bars use `AppTabs` (built on MUI `Tabs`/`Tab`; `items` with `label` / `to` / `icon` / `badge`, `value` + `onChange`, `actions` slot; tokens `--tabs-*`; MUI 9 names the tab row `.MuiTabs-list`);
 the 5 older bars written directly with the `.tab-bar` / `.tab-link` classes share the same look through the tokens (not the same code) and stay until migrated.
-New text inputs use `InputField` (Figma Input Field, on MUI InputBase; `label`, `value` + `onChange(text)`, `type`, `placeholder` (default "Enter"), `startIcon` / `endAdornment`, `helperText`, `error`, `disabled` / `readOnly`, `multiline` + `rows`, a show / hide eye for `type="password"`, `inputProps`; same tokens as Dropdown, `--field-*`);
-the native `<input className="input-field">` / `<textarea>` in older screens (and `FormField`'s `Field` wrapper) are legacy until migrated.
-New dropdowns use `Dropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`, `searchable` = a Search box in the menu (built-in filter on `label` / `searchText`, off by default); tokens `--field-*` / `--menu-*`);
-new search boxes use `SearchInput` (`value` + `onChange(text)`; debounce in the page); the native `<select className="input-field">` and `.input-field` search boxes in older screens are legacy until migrated.
-New data tables use `Table` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<Pager />}`;
-helpers `TableLink`, `TableActionButton`; tokens `--table-*`) with `TableToolbar` (`search` / `filters` / `actions` slots) above and `StatusBadge` (`tone` warning|info|success|danger|neutral = `status.color`) for status pills.
-The global `table` / `th` / `td` rules and the `.badge-*` classes of `index.css` stay for the older tables until migrated. `Pager` is the Figma footer now (tokens `--pager-*`; MUI TablePagination is gone).
-Menu panel and option row shared by Dropdown and Pager live in `dropdownParts.js` (a `.js` file so the component files export only components).
-Values chosen in a multi-select input are shown with `Chip` (Figma chip; `children` label, `onDelete` shows the remove cross, `disabled`; tokens `--chip-*`; rows of chips use a 4px gap).
-`Dropdown` `multiple` still shows comma text until the Figma of the multi-select field arrives.
-New on / off switches use `Toggle` (Figma Toggle, on MUI Switch, role="switch"; `checked` + `onChange(checked)`, `label` text on the right, `onOffLabels` for OFF / ON around it, `disabled` = the pale "No Action" look; tokens `--toggle-*`);
+New text inputs use `AppInputField` (Figma Input Field, on MUI InputBase; `label`, `value` + `onChange(text)`, `type`, `placeholder` (default "Enter"), `startIcon` / `endAdornment`, `helperText`, `error`, `disabled` / `readOnly`, `multiline` + `rows`, a show / hide eye for `type="password"`, `inputProps`; same tokens as AppDropdown, `--field-*`);
+the native `<input className="input-field">` / `<textarea>` in older screens are legacy until migrated (`AppFormField`'s `AppField` is the label + control wrapper they use).
+New dropdowns use `AppDropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`, `searchable` = a Search box in the menu (built-in filter on `label` / `searchText`, off by default); tokens `--field-*` / `--menu-*`);
+new search boxes use `AppSearchInput` (`value` + `onChange(text)`; debounce in the page); the native `<select className="input-field">` and `.input-field` search boxes in older screens are legacy until migrated.
+New data tables use `AppTable` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<AppPager />}`;
+helpers `AppTableLink`, `AppTableActionButton`; tokens `--table-*`) with `AppTableToolbar` (`search` / `filters` / `actions` slots) above and `AppStatusBadge` (`tone` warning|info|success|danger|neutral = `status.color`) for status pills.
+The global `table` / `th` / `td` rules and the `.badge-*` classes of `index.css` stay for the older tables until migrated. `AppPager` is the Figma footer now (tokens `--pager-*`; MUI TablePagination is gone).
+Menu panel and option row shared by AppDropdown and AppPager live in `dropdownParts.js` (a `.js` file so the component files export only components).
+Values chosen in a multi-select input are shown with `AppChip` (Figma chip; `children` label, `onDelete` shows the remove cross, `disabled`; tokens `--chip-*`; rows of chips use a 4px gap).
+`AppDropdown` `multiple` still shows comma text until the Figma of the multi-select field arrives.
+New on / off switches use `AppToggle` (Figma Toggle, on MUI Switch, role="switch"; `checked` + `onChange(checked)`, `label` text on the right, `onOffLabels` for OFF / ON around it, `disabled` = the pale "No Action" look; tokens `--toggle-*`);
 the `.sap-toggle` / `.email-toggle` hand-written toggles (`ToggleSwitch` in `integrationUi.jsx` and `emailUI.jsx`) are legacy until migrated.
-New document / PDF panels use `DocumentPreview` (Figma "Document Preview"; controlled, no API calls: `files` `{ id, fileName, url }`, `selectedId` + `onSelect`, `onAddAttachment`, `onClose`, `onEmail` + `emailDisabled`, `attachmentCount` + `onAttachments`, `onExpand`, `error`, `children` instead of the PDF frame; tokens `--docpreview-*`);
+New document / PDF panels use `AppDocumentPreview` (Figma "Document Preview"; controlled, no API calls: `files` `{ id, fileName, url }`, `selectedId` + `onSelect`, `onAddAttachment`, `onClose`, `onEmail` + `emailDisabled`, `attachmentCount` + `onAttachments`, `onExpand`, `error`, `children` instead of the PDF frame; tokens `--docpreview-*`);
 Invoice Details still uses the older `InvoicePdfViewer` and `.pdf-panel*` classes until it is migrated.
-New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; they slide down at the top centre and stay 2.5 s; visual `Toast`, tokens `--toast-*`);
+New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; they slide down at the top centre and stay 2.5 s; visual `AppToast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
 Page-level loading uses `useLoader()` (`const id = loader.show(message?)`, then `loader.hide(id)` in a `finally`; the dimmed overlay shows only after 200 ms and blocks clicks;
-visual `Loader`, `variant="inline"` for in-place spinners; tokens `--loader-*`). Small spinners inside buttons (`Loader2` + `.spin`) and "Loading…" text rows in older screens stay until migrated.
-New modals use `Modal` and put their buttons in its `footer` prop (older callers keep their own `modal-actions` row inside the body;
-InvoiceList's hand-rolled overlays are legacy). Lists use `Pager`.
+visual `AppLoader`, `variant="inline"` for in-place spinners; tokens `--loader-*`). Small spinners inside buttons (`Loader2` + `.spin`) and "Loading…" text rows in older screens stay until migrated.
+New modals use `AppModal` and put their buttons in its `footer` prop (older callers keep their own `modal-actions` row inside the body;
+InvoiceList's hand-rolled overlays are legacy). Lists use `AppPager`.
 
 ## i18n (every visible string)
 `t('key', 'English fallback')` and add the key to BOTH `src/locales/en.json` and `src/locales/es.json`.

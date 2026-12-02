@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { History } from 'lucide-react';
-import Tabs from '../components/Tabs';
-import Button from '../components/Button';
+import AppTabs from '../components/AppTabs';
+import AppButton from '../components/AppButton';
 import { Demo } from './playgroundUi';
 
 const MANY = Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, label: `Configuration tab ${i + 1}` }));
@@ -13,7 +13,7 @@ const TabsSection = () => {
   return (
     <>
       <Demo title="Button tabs: icon, counter, disabled, actions slot">
-        <Tabs
+        <AppTabs
           aria-label="Button tabs"
           items={[
             { id: 'invoices', label: 'Invoices' },
@@ -23,12 +23,12 @@ const TabsSection = () => {
           ]}
           value={tab}
           onChange={setTab}
-          actions={<Button size="xs">Add New Entry</Button>}
+          actions={<AppButton size="xs">Add New Entry</AppButton>}
         />
         <p className="text-[13px] text-(--text-secondary)">Selected: {tab}</p>
       </Demo>
       <Demo title="Link tabs (the router decides which one is selected; click to navigate)">
-        <Tabs
+        <AppTabs
           aria-label="Link tabs"
           items={[
             { id: 'invoices', label: 'Invoices', to: '/app/GP/invoices' },
@@ -39,7 +39,7 @@ const TabsSection = () => {
         />
       </Demo>
       <Demo title="Many tabs in a narrow container (scroll buttons)" className="w-[420px]">
-        <Tabs aria-label="Many tabs" items={MANY} value={many} onChange={setMany} />
+        <AppTabs aria-label="Many tabs" items={MANY} value={many} onChange={setMany} />
       </Demo>
     </>
   );

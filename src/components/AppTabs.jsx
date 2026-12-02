@@ -10,13 +10,13 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
  * Colours are the --tabs-* tokens of src/index.css. The older tab bars written directly with the .tab-bar / .tab-link classes
  * share those tokens and look the same, but not this code.
  *
- *   <Tabs
+ *   <AppTabs
  *     items={[
  *       { id: 'invoices', label: t('invoicesMenu', 'Invoices'), to: `${basePath}/invoices` },
  *       { id: 'audit', label: t('auditHistory', 'Audit History'), icon: <History size={15} />, badge: 2 },
  *     ]}
  *     value={tab} onChange={setTab}
- *     actions={<Button size="sm">Add</Button>} />
+ *     actions={<AppButton size="sm">Add</AppButton>} />
  *
  * items    [{ id, label, to?, replace?, icon?, badge?, disabled? }]
  *            to: a router link; icon: an element before the label (not in Figma); badge: a counter after it, hidden when 0 or empty (not in Figma).
@@ -121,9 +121,9 @@ const RoutedTabs = (props) => {
   return <BaseTabs {...props} value={match ? match.id : false} />;
 };
 
-const Tabs = (props) => {
+const AppTabs = (props) => {
   const routed = props.value === undefined && props.items.some((item) => item.to);
   return routed ? <RoutedTabs {...props} /> : <BaseTabs {...props} />;
 };
 
-export default Tabs;
+export default AppTabs;

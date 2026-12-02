@@ -8,7 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import ButtonBase from '@mui/material/ButtonBase';
 import { styled } from '@mui/material/styles';
 import { LanguageContext } from '../context/LanguageContext';
-import Loader from './Loader';
+import AppLoader from './AppLoader';
 import sortIcon from '../assets/icons/table/table-sort.svg';
 import editIcon from '../assets/icons/table/table-edit.svg';
 import deleteIcon from '../assets/icons/table/table-delete.svg';
@@ -18,19 +18,19 @@ import deleteIcon from '../assets/icons/table/table-delete.svg';
  * Colours are the --table-* tokens of src/index.css; the sort and action icons are the Figma SVGs in src/assets/icons/table.
  * The global `table` / `th` / `td` rules of index.css are overridden here, so old tables are not affected.
  *
- *   <Table
+ *   <AppTable
  *     columns={[
  *       { key: 'id', label: t('invoiceId', 'Invoice ID'), sortKey: 'id', width: 119,
- *         render: (row) => <TableLink strong onClick={() => open(row)}>{row.id}</TableLink> },
+ *         render: (row) => <AppTableLink strong onClick={() => open(row)}>{row.id}</AppTableLink> },
  *       { key: 'amount', label: t('amount', 'Amount'), align: 'right', width: 184 },
- *       { key: 'status', label: t('status', 'Status'), render: (row) => <StatusBadge tone={row.tone}>{row.statusLabel}</StatusBadge> },
+ *       { key: 'status', label: t('status', 'Status'), render: (row) => <AppStatusBadge tone={row.tone}>{row.statusLabel}</AppStatusBadge> },
  *       { key: 'actions', label: t('actions', 'Actions'), align: 'center', width: 135,
- *         render: (row) => <div className="flex justify-center gap-3"><TableActionButton icon="edit" label={t('edit', 'Edit')} onClick={...} /></div> },
+ *         render: (row) => <div className="flex justify-center gap-3"><AppTableActionButton icon="edit" label={t('edit', 'Edit')} onClick={...} /></div> },
  *     ]}
  *     rows={invoices} rowKey="id"
  *     sortKey={sortKey} sortDirection={sortDirection} onSort={handleSort}
  *     loading={loading} error={errorText}
- *     footer={<Pager page={page} limit={limit} totalItems={total} totalPages={pages} onPageChange={setPage} onLimitChange={setLimit} />} />
+ *     footer={<AppPager page={page} limit={limit} totalItems={total} totalPages={pages} onPageChange={setPage} onLimitChange={setLimit} />} />
  *
  * columns       [{ key, label, render?, sortKey?, align?, width? }]
  *                 key      field of the row (dotted paths such as 'sjoFields.idFiscal' work); also the React key
@@ -44,7 +44,7 @@ import deleteIcon from '../assets/icons/table/table-delete.svg';
  *               controlled sorting: the table only draws it (sorting itself, on the page or on the server, is the caller's).
  *               The sorted header turns dark with one green arrow and gets aria-sort (derived: Figma draws no sorted state).
  * loading       replaces the rows with the inline loader; error: message text replaces them in red (role="alert"); emptyMessage: text when there are no rows
- * footer        element under the table, usually <Pager />
+ * footer        element under the table, usually <AppPager />
  * Everything else (className, aria-label ...) goes to the outer block.
  * Row hover is derived (not drawn in Figma). The last row has no bottom line: the frame's own border closes the table.
  */
@@ -139,7 +139,7 @@ const LinkBase = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== 'str
 }));
 
 /** Link in a cell: a button by default, or `component={Link} to=...` for a router link. `strong` = SemiBold. A disabled one ignores clicks. */
-export const TableLink = ({ onClick, ...props }) => (
+export const AppTableLink = ({ onClick, ...props }) => (
   <LinkBase
     {...props}
     onClick={(event) => {
@@ -169,7 +169,7 @@ const ActionBase = styled(ButtonBase)({
 const ACTION_ICONS = { edit: editIcon, delete: deleteIcon };
 
 /** Icon button for the Actions column: icon "edit" | "delete"; `label` is required (screen readers and the tooltip). */
-export const TableActionButton = ({ icon, label, ...rest }) => (
+export const AppTableActionButton = ({ icon, label, ...rest }) => (
   <ActionBase aria-label={label} title={label} {...rest}>
     <img src={ACTION_ICONS[icon]} alt="" />
   </ActionBase>
@@ -192,7 +192,7 @@ const pathValue = (row, path) => String(path).split('.').reduce((acc, part) => (
 
 const isEmpty = (value) => value === undefined || value === null || value === '';
 
-const Table = ({
+const AppTable = ({
   columns,
   rows = [],
   rowKey = 'id',
@@ -212,7 +212,7 @@ const Table = ({
 
   const renderBody = () => {
     if (loading) {
-      return <TableRow><StateCell colSpan={columns.length}><Loader variant="inline" message={t('loading', 'Loading...')} /></StateCell></TableRow>;
+      return <TableRow><StateCell colSpan={columns.length}><AppLoader variant="inline" message={t('loading', 'Loading...')} /></StateCell></TableRow>;
     }
     if (error) {
       return <TableRow><StateCell colSpan={columns.length}><ErrorText role="alert">{error}</ErrorText></StateCell></TableRow>;
@@ -264,4 +264,4 @@ const Table = ({
   );
 };
 
-export default Table;
+export default AppTable;

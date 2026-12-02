@@ -2,8 +2,8 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { apiClient } from '../../../services/network.service';
 import { LanguageContext } from '../../../context/LanguageContext';
-import ConfirmDialog from '../../../components/ConfirmDialog';
-import Pager from '../../../components/Pager';
+import AppConfirmDialog from '../../../components/AppConfirmDialog';
+import AppPager from '../../../components/AppPager';
 import { Field, Toggle, apiError, emptyMailbox, formatDateTime } from './emailUI';
 
 /** First message of one field in `details.fieldErrors` (values may be arrays). */
@@ -264,7 +264,7 @@ const EmailRegistrationTab = () => {
               )}
             </div>
 
-            <Pager
+            <AppPager
               page={page}
               limit={limit}
               totalItems={totalItems}
@@ -330,7 +330,7 @@ const EmailRegistrationTab = () => {
       </section>
 
       {deleting && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={t('emailDeleteMailbox', 'Delete mailbox')}
           message={t('emailConfirmDeleteMailbox', 'Delete {address}? This is only possible while it has not received any emails.').replace('{address}', deleting.address)}
           confirmLabel={t('delete', 'Delete')}

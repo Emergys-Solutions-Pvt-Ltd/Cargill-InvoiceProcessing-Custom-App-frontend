@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import DocumentPreview from '../components/DocumentPreview';
+import AppDocumentPreview from '../components/AppDocumentPreview';
 import samplePdf from './sample.pdf';
 import { Demo } from './playgroundUi';
 
@@ -14,7 +14,7 @@ const DocumentPreviewSection = () => {
     <>
       <Demo title="Figma size (520 x 728): 9 files, mail, download, expand (opens a tab), paperclip with count, add, close">
         <div className="h-[728px] w-[520px]">
-          <DocumentPreview
+          <AppDocumentPreview
             className="h-full"
             files={FILES}
             selectedId={selected}
@@ -30,7 +30,7 @@ const DocumentPreviewSection = () => {
       </Demo>
       <Demo title="One file, uploading, email disabled, error message (no list, no pill, no chevron)">
         <div className="h-[420px] w-[520px]">
-          <DocumentPreview
+          <AppDocumentPreview
             className="h-full"
             files={[FILES[0]]}
             onAddAttachment={() => {}}
@@ -44,11 +44,11 @@ const DocumentPreviewSection = () => {
       </Demo>
       <Demo title="No files, and custom content instead of the PDF frame">
         <div className="flex flex-wrap gap-4">
-          <div className="h-[300px] w-[420px]"><DocumentPreview className="h-full" files={[]} onAddAttachment={() => {}} onEmail={() => {}} emailDisabled /></div>
+          <div className="h-[300px] w-[420px]"><AppDocumentPreview className="h-full" files={[]} onAddAttachment={() => {}} onEmail={() => {}} emailDisabled /></div>
           <div className="h-[300px] w-[420px]">
-            <DocumentPreview className="h-full" files={FILES.slice(0, 2)} selectedId={1} onSelect={() => {}} title="Received email">
+            <AppDocumentPreview className="h-full" files={FILES.slice(0, 2)} selectedId={1} onSelect={() => {}} title="Received email">
               <div className="flex flex-1 items-center justify-center bg-(--field-bg) text-[14px] text-(--text-secondary)">Custom content (children)</div>
-            </DocumentPreview>
+            </AppDocumentPreview>
           </div>
         </div>
       </Demo>

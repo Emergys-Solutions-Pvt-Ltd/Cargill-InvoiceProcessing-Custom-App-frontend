@@ -5,13 +5,13 @@ import { styled } from '@mui/material/styles';
  * Bar above a table: Figma "LATAM Invoice Workflow" > Audit History - List (node 10:9239) and the CCPP list (10:11370).
  * Search on the left; filters and action buttons on the right, 16px apart. Layout only: the parts are their own components.
  *
- *   <TableToolbar
- *     search={<SearchInput value={query} onChange={setQuery} />}
- *     filters={<Dropdown labelPosition="inline" label={t('status', 'Status')} options={statusOptions} value={status} onChange={setStatus} />}
+ *   <AppTableToolbar
+ *     search={<AppSearchInput value={query} onChange={setQuery} />}
+ *     filters={<AppDropdown labelPosition="inline" label={t('status', 'Status')} options={statusOptions} value={status} onChange={setStatus} />}
  *     actions={(
  *       <>
- *         <Button variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />}>{t('bulkUpload', 'Bulk Upload')}</Button>
- *         <Button size="xs" startIcon={<img src={plusIcon} alt="" />}>{t('createInvoice', 'Create Invoice')}</Button>
+ *         <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />}>{t('bulkUpload', 'Bulk Upload')}</AppButton>
+ *         <AppButton size="xs" startIcon={<img src={plusIcon} alt="" />}>{t('createInvoice', 'Create Invoice')}</AppButton>
  *       </>
  *     )} />
  *
@@ -41,11 +41,11 @@ const Group = styled('div')({
   marginLeft: 'auto',
 });
 
-const TableToolbar = ({ search, filters, actions, ...rest }) => (
+const AppTableToolbar = ({ search, filters, actions, ...rest }) => (
   <Bar {...rest}>
     {search}
     {(filters || actions) && <Group>{filters}{actions}</Group>}
   </Bar>
 );
 
-export default TableToolbar;
+export default AppTableToolbar;

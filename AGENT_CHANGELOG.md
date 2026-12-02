@@ -26,6 +26,33 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-03 — App prefix for the generic reusable components (Feature: ui-naming)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, production build and a temporary playground build pass, every playground section exercised in the browser) · **Handoffs:** none
+
+### What changed
+- 17 files renamed with `git mv` (history kept), folders unchanged, extensions unchanged:
+  `Button` → `AppButton`, `Tabs` → `AppTabs`, `Dropdown` → `AppDropdown`, `InputField` → `AppInputField`, `SearchInput` → `AppSearchInput`, `Chip` → `AppChip`, `Toggle` → `AppToggle`, `Table` → `AppTable`, `TableToolbar` → `AppTableToolbar`, `StatusBadge` → `AppStatusBadge`, `Pager` → `AppPager`, `Toast` → `AppToast`, `Loader` → `AppLoader`, `Modal` → `AppModal`, `ConfirmDialog` → `AppConfirmDialog`, `DocumentPreview` → `AppDocumentPreview`, `FormField` → `AppFormField` (all `.jsx` in `src/components/`).
+- The component identifiers and extra named exports got the prefix too: `AppModalHeader` / `AppModalBody` / `AppModalFooter`, `AppTableLink` / `AppTableActionButton`, `AppField` / `AppReadOnly`.
+- 50 import statements and 439 identifier references updated in 40 files (components, `ToastProvider`, `LoaderProvider`, 9 pages, the playground), done with an AST-based codemod so strings, CSS classes and MUI imports (`@mui/material/Table`, `Tabs`, `Button`, ...) were not touched. Comments that name a renamed file or show a `<Component>` example follow the new names (`index.css`, component headers, `dropdownParts.js`).
+- `CLAUDE.md` (Layout, Conventions, Reuse first) uses the new names and states the naming rule; the playground section titles show the new names.
+- No behaviour, props, styling or business logic changed.
+
+### Why
+User request: one unique, consistent naming convention (`App` prefix) for the custom generic reusable components; it also removes the clash with the feature-local `Toggle`, `StatusBadge` and `Field` of `integrationUi.jsx` / `emailUI.jsx` and with MUI's own `Button`, `Table`, `Tabs`.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None. Older entries of this file and of `DECISIONS.md` keep the old names on purpose (history is not rewritten): use the mapping above.
+
+### Still to do / known issues
+- Not renamed (by design): feature / page / layout components (`AppLayout`, `GlobalLayout`, `AuthRoute`, `CcppTab`, `InvoiceAuditTab`, `InvoicePdfViewer`, `SjoInvoiceFields`, `SourceEmailPreview`), providers / contexts / hooks (`ToastProvider`, `LoaderProvider`, `useToast`, `useLoader`, ...), the helper module `dropdownParts.js` (`MENU_PROPS`, `MenuOption`), the feature-local helpers in `integrationUi.jsx` / `emailUI.jsx`, the playground's own files and all third-party components.
+- Validation gaps: the old screens (`InvoiceDetails`, `Users`, ...) need a backend to open, so they are covered by the build and lint (imports and JSX identifiers resolve) and not by a browser run. The only lint warnings are the 35 that were there before.
+- New generic components must start with `App` (rule in `CLAUDE.md`).
+
+---
+
 ## 2026-12-02 — InputField component (Feature: ui-input-field)
 **Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 49:10686 and the behaviour tested in the playground in the browser) · **Handoffs:** none
 

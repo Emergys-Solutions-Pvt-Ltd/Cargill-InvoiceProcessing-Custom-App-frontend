@@ -6,9 +6,9 @@ import { styled } from '@mui/material/styles';
  * Generic Button of the design system: Figma "LATAM Invoice Workflow" > Buttons (node 1:1465).
  * Colours are the --btn-* tokens of src/index.css (Figma palette, kept apart from the app palette).
  *
- *   <Button startIcon={<Plus />} endIcon={<ChevronDown />}>{t('add', 'Add')}</Button>
- *   <Button variant="secondary" color="danger" size="sm" onClick={remove}>{t('delete', 'Delete')}</Button>
- *   <Button variant="link" component={Link} to="/settings/users">{t('usersMenu', 'Users')}</Button>
+ *   <AppButton startIcon={<Plus />} endIcon={<ChevronDown />}>{t('add', 'Add')}</AppButton>
+ *   <AppButton variant="secondary" color="danger" size="sm" onClick={remove}>{t('delete', 'Delete')}</AppButton>
+ *   <AppButton variant="link" component={Link} to="/settings/users">{t('usersMenu', 'Users')}</AppButton>
  *
  * variant  primary (default) | secondary | tertiary | link
  * color    default | neutral | danger
@@ -140,7 +140,7 @@ const rootStyles = ({ appearance, tone, scale }) => {
 const STYLE_PROPS = new Set(['appearance', 'tone', 'scale', 'ownerState', 'theme', 'sx', 'as']);
 const Root = styled(ButtonBase, { shouldForwardProp: (prop) => !STYLE_PROPS.has(prop) })(rootStyles);
 
-const Button = ({ variant = 'primary', color = 'default', size, startIcon, endIcon, children, onClick, ...rest }) => {
+const AppButton = ({ variant = 'primary', color = 'default', size, startIcon, endIcon, children, onClick, ...rest }) => {
   const appearance = DEFAULT_SIZE[variant] ? variant : 'primary';
   const scale = SIZES[size] ? size : DEFAULT_SIZE[appearance];
 
@@ -162,4 +162,4 @@ const Button = ({ variant = 'primary', color = 'default', size, startIcon, endIc
   );
 };
 
-export default Button;
+export default AppButton;

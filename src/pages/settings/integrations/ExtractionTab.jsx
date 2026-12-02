@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Copy, Info, Plus, RotateCcw, Trash2 } from '
 import { LanguageContext } from '../../../context/LanguageContext';
 import { useStatuses } from '../../../services/statuses';
 import { APPS } from '../../../utils/appHelper';
-import ConfirmDialog from '../../../components/ConfirmDialog';
+import AppConfirmDialog from '../../../components/AppConfirmDialog';
 import { Field, ListInput, Toggle, blankProfile, errorsFor, formatDateTime, profileFromTemplate } from './integrationUi';
 
 /**
@@ -415,7 +415,7 @@ const ExtractionTab = ({ form, update, fieldErrors, catalog, onResetCursor }) =>
         />
       ))}
       {resetting && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={t('sapResetCursor', 'Full re-sync')}
           message={t('sapResetCursorConfirm', 'The next run of "{name}" re-reads SAP from its initial date. Existing invoices are not duplicated; unchanged ones are skipped.').replace('{name}', resetting.name)}
           confirmLabel={t('sapResetCursor', 'Full re-sync')}

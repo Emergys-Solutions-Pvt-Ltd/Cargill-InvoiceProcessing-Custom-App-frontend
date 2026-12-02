@@ -8,8 +8,8 @@ import removeIcon from '../assets/icons/chip-remove.svg';
  * Chip of the design system: Figma "LATAM Invoice Workflow" > Chip (node 32:8524), the pill that shows one chosen value in a multi-select input.
  * Colours are the --chip-* tokens of src/index.css; the cross is the Figma SVG src/assets/icons/chip-remove.svg.
  *
- *   <Chip onDelete={() => removeCountry('Paraguay')}>Paraguay</Chip>
- *   <Chip>Read only</Chip>
+ *   <AppChip onDelete={() => removeCountry('Paraguay')}>Paraguay</AppChip>
+ *   <AppChip>Read only</AppChip>
  *
  * children   the label (a string is best: it also names the remove button for screen readers)
  * onDelete   shows the remove cross (Figma) and is called when it is clicked; without it the chip has no cross
@@ -55,7 +55,7 @@ const RemoveButton = styled(ButtonBase)({
   '& img': { display: 'block', width: 12, height: 12 },
 });
 
-const Chip = ({ children, onDelete, disabled = false, ...rest }) => {
+const AppChip = ({ children, onDelete, disabled = false, ...rest }) => {
   const { t } = useContext(LanguageContext);
   const label = typeof children === 'string' ? children : '';
 
@@ -75,4 +75,4 @@ const Chip = ({ children, onDelete, disabled = false, ...rest }) => {
   );
 };
 
-export default Chip;
+export default AppChip;

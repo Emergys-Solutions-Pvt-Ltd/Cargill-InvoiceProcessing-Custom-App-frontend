@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import Loader from '../components/Loader';
+import AppLoader from '../components/AppLoader';
 import { LoaderContext } from './LoaderContext';
 
 /*
@@ -28,7 +28,7 @@ const LoaderProvider = ({ children }) => {
   return (
     <LoaderContext.Provider value={api}>
       {children}
-      <Loader open={requests.length > 0} message={latest?.message} />
+      <AppLoader open={requests.length > 0} message={latest?.message} />
     </LoaderContext.Provider>
   );
 };

@@ -18,9 +18,9 @@ import clearIcon from '../assets/icons/table/table-search-clear.svg';
  * Colours are the --field-* / --menu-* tokens of src/index.css; the chevrons and the check mark are the Figma SVGs in src/assets/icons/table.
  * MUI gives the listbox roles, arrow-key / Home / End / type-ahead movement and Escape.
  *
- *   <Dropdown label={t('vendorName', 'Vendor Name')} options={vendors} value={vendor} onChange={setVendor} />
- *   <Dropdown labelPosition="inline" label={t('status', 'Status')} options={statusOptions} value={status} onChange={setStatus} />
- *   <Dropdown multiple label={t('country', 'Country')} options={countries} value={picked} onChange={setPicked} />
+ *   <AppDropdown label={t('vendorName', 'Vendor Name')} options={vendors} value={vendor} onChange={setVendor} />
+ *   <AppDropdown labelPosition="inline" label={t('status', 'Status')} options={statusOptions} value={status} onChange={setStatus} />
+ *   <AppDropdown multiple label={t('country', 'Country')} options={countries} value={picked} onChange={setPicked} />
  *
  * options        [{ value, label, disabled?, searchText? }]
  * value          the chosen option value; an array when `multiple`
@@ -233,7 +233,7 @@ const SearchableList = ({ searchValue, onSearchChange, searchPlaceholder, clearL
   </div>
 );
 
-const Dropdown = ({
+const AppDropdown = ({
   label,
   labelPosition = 'top',
   options = [],
@@ -340,4 +340,4 @@ const Dropdown = ({
   );
 };
 
-export default Dropdown;
+export default AppDropdown;

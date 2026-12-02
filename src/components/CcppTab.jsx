@@ -2,8 +2,8 @@ import React, { useCallback, useContext, useEffect, useImperativeHandle, useStat
 import { ChevronDown, ChevronRight, Edit2, Save, X, CheckCircle, AlertCircle } from 'lucide-react';
 import { apiClient } from '../services/network.service';
 import { LanguageContext } from '../context/LanguageContext';
-import { Field, ReadOnly } from './FormField';
-import Modal from './Modal';
+import { AppField, AppReadOnly } from './AppFormField';
+import AppModal from './AppModal';
 
 // Numeric fields render with type="number" inputs; everything else in CCPP_GROUPS is text.
 // closedAmount/matchedAmount are SF "Text" fields despite the name - kept as text on purpose.
@@ -136,7 +136,7 @@ const GroupFields = ({ group, editing, data, form, onChange }) => (
     <div className="su-section-title">{group.title}</div>
     <div className="su-grid">
       {group.fields.map(([key, label]) => (
-        <Field key={key} label={label}>
+        <AppField key={key} label={label}>
           {editing ? (
             <input
               type={NUMBER_FIELDS.has(key) ? 'number' : 'text'}
@@ -146,9 +146,9 @@ const GroupFields = ({ group, editing, data, form, onChange }) => (
               onChange={(e) => onChange(key, e.target.value)}
             />
           ) : (
-            <ReadOnly value={data?.[key]} />
+            <AppReadOnly value={data?.[key]} />
           )}
-        </Field>
+        </AppField>
       ))}
     </div>
   </React.Fragment>
@@ -167,8 +167,8 @@ const CcppDetailPanel = ({ detail, editing, form, onChange, onEdit, onCancel, on
 
       <div className="su-section-title">Audit</div>
       <div className="su-grid">
-        <Field label="Created By"><ReadOnly value={detail.createdBy?.name} /></Field>
-        <Field label="Last Modified By"><ReadOnly value={detail.updatedBy?.name} /></Field>
+        <AppField label="Created By"><AppReadOnly value={detail.createdBy?.name} /></AppField>
+        <AppField label="Last Modified By"><AppReadOnly value={detail.updatedBy?.name} /></AppField>
       </div>
 
       <div className="flex gap-2 mt-3">
@@ -374,7 +374,7 @@ const CcppTab = React.forwardRef(({ appId, invoiceId }, ref) => {
       </div>
 
       {showAddModal && (
-        <Modal title={t('addCcppEntry', 'Add New Entry')} onClose={() => setShowAddModal(false)} width={720}>
+        <AppModal title={t('addCcppEntry', 'Add New Entry')} onClose={() => setShowAddModal(false)} width={720}>
           <div className="p-4 max-h-[70vh] overflow-y-auto">
             {CCPP_GROUPS.map((group) => (
               <GroupFields
@@ -394,7 +394,7 @@ const CcppTab = React.forwardRef(({ appId, invoiceId }, ref) => {
               <X size={15} /> {t('cancel', 'Cancel')}
             </button>
           </div>
-        </Modal>
+        </AppModal>
       )}
     </div>
   );

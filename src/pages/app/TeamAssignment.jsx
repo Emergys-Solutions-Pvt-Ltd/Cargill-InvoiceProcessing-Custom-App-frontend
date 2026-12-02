@@ -6,8 +6,8 @@ import {
   Search, UserPlus, UserMinus, AlertCircle, CheckCircle,
   ChevronUp, ChevronDown, ArrowUpDown
 } from 'lucide-react';
-import ConfirmDialog from '../../components/ConfirmDialog';
-import Pager from '../../components/Pager';
+import AppConfirmDialog from '../../components/AppConfirmDialog';
+import AppPager from '../../components/AppPager';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -277,7 +277,7 @@ const TeamAssignment = ({ appId: appIdProp }) => {
         )}
       </div>
 
-      <Pager
+      <AppPager
         page={page}
         limit={limit}
         totalItems={totalItems}
@@ -289,7 +289,7 @@ const TeamAssignment = ({ appId: appIdProp }) => {
       />
 
       {showRemove && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={t('removeMember')}
           message={`${t('confirmRemoveMembers', { count: selectedIds.length })} (${team})`}
           confirmLabel={t('removeMember')}

@@ -12,7 +12,7 @@ import chevronIcon from '../assets/icons/table/pager-chevron.svg';
  * "1 - 8 of 40 items . Rows per page [8] . Previous [1] of 5 Next". Colours are the --pager-* tokens of src/index.css.
  * Props keep the 1-based `page` of the old MUI version, so every screen that uses it changed look without code changes.
  *
- *   <Pager page={page} limit={limit} totalItems={total} totalPages={pages} loading={loading}
+ *   <AppPager page={page} limit={limit} totalItems={total} totalPages={pages} loading={loading}
  *          onPageChange={setPage} onLimitChange={(n) => { setLimit(n); setPage(1); }} sizes={[5, 10, 20]} />
  *
  * page / limit / totalItems / totalPages   server paging numbers (page starts at 1)
@@ -116,7 +116,7 @@ const PageBox = styled('span')({
 
 const Of = styled('span')({ paddingLeft: 12, whiteSpace: 'nowrap' });
 
-const Pager = ({ page, limit, totalItems, totalPages, loading, onPageChange, onLimitChange, sizes = [5, 10, 20], ...rest }) => {
+const AppPager = ({ page, limit, totalItems, totalPages, loading, onPageChange, onLimitChange, sizes = [5, 10, 20], ...rest }) => {
   const { t } = useContext(LanguageContext);
   const labelId = useId();
   const pages = Math.max(totalPages || 1, 1);
@@ -154,4 +154,4 @@ const Pager = ({ page, limit, totalItems, totalPages, loading, onPageChange, onL
   );
 };
 
-export default Pager;
+export default AppPager;

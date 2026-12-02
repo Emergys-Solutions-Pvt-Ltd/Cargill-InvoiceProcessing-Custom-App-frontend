@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import Table, { TableLink, TableActionButton } from '../components/Table';
-import TableToolbar from '../components/TableToolbar';
-import SearchInput from '../components/SearchInput';
-import Dropdown from '../components/Dropdown';
-import StatusBadge from '../components/StatusBadge';
-import Pager from '../components/Pager';
-import Button from '../components/Button';
+import AppTable, { AppTableLink, AppTableActionButton } from '../components/AppTable';
+import AppTableToolbar from '../components/AppTableToolbar';
+import AppSearchInput from '../components/AppSearchInput';
+import AppDropdown from '../components/AppDropdown';
+import AppStatusBadge from '../components/AppStatusBadge';
+import AppPager from '../components/AppPager';
+import AppButton from '../components/AppButton';
 import uploadIcon from '../assets/icons/table/table-upload.svg';
 import plusIcon from '../assets/icons/table/table-plus.svg';
 import { Demo, Row } from './playgroundUi';
@@ -48,7 +48,7 @@ const InvoiceTable = () => {
   };
 
   const columns = [
-    { key: 'id', label: 'INVOICE ID', sortKey: 'id', width: 119, render: (row) => <TableLink strong>{row.id}</TableLink> },
+    { key: 'id', label: 'INVOICE ID', sortKey: 'id', width: 119, render: (row) => <AppTableLink strong>{row.id}</AppTableLink> },
     { key: 'receptionDate', label: 'RECEPTION DATE', sortKey: 'receptionDate', width: 151 },
     { key: 'emailDate', label: 'EMAIL RECEPTION DATE', sortKey: 'emailDate', width: 188 },
     { key: 'invoice1a', label: '1A Invoice', sortKey: 'invoice1a', width: 155 },
@@ -57,29 +57,29 @@ const InvoiceTable = () => {
     { key: 'station', label: 'Country Station', width: 147 },
     { key: 'vendor', label: 'Vendor', width: 109 },
     { key: 'cuit', label: 'CUIT', width: 150 },
-    { key: 'status', label: 'Status', width: 150, render: (row) => <StatusBadge tone={row.tone}>{row.statusLabel}</StatusBadge> },
+    { key: 'status', label: 'Status', width: 150, render: (row) => <AppStatusBadge tone={row.tone}>{row.statusLabel}</AppStatusBadge> },
   ];
 
   return (
     <div className="flex flex-col gap-4">
-      <TableToolbar
-        search={<SearchInput value={query} onChange={setQuery} />}
-        filters={<Dropdown labelPosition="inline" label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />}
+      <AppTableToolbar
+        search={<AppSearchInput value={query} onChange={setQuery} />}
+        filters={<AppDropdown labelPosition="inline" label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />}
         actions={(
           <>
-            <Button variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />}>Bulk Upload</Button>
-            <Button size="xs" startIcon={<img src={plusIcon} alt="" />}>Create Invoice</Button>
+            <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />}>Bulk Upload</AppButton>
+            <AppButton size="xs" startIcon={<img src={plusIcon} alt="" />}>Create Invoice</AppButton>
           </>
         )}
       />
-      <Table
+      <AppTable
         columns={columns}
         rows={rows}
         sortKey={sortKey}
         sortDirection={direction}
         onSort={handleSort}
         footer={(
-          <Pager
+          <AppPager
             page={page}
             limit={limit}
             totalItems={40}
@@ -95,7 +95,7 @@ const InvoiceTable = () => {
 
 const CcppTable = () => {
   const columns = [
-    { key: 'name', label: 'GP CCPP Name', sortKey: 'name', width: 193, render: (row) => <TableLink>{row.name}</TableLink> },
+    { key: 'name', label: 'GP CCPP Name', sortKey: 'name', width: 193, render: (row) => <AppTableLink>{row.name}</AppTableLink> },
     { key: 'cuit', label: 'CUIT', sortKey: 'cuit', width: 162 },
     { key: 'currency', label: 'Currency', sortKey: 'currency', width: 117 },
     { key: 'total', label: 'Order total amount', width: 184, align: 'right' },
@@ -108,8 +108,8 @@ const CcppTable = () => {
       align: 'center',
       render: () => (
         <div className="flex items-center justify-center gap-3">
-          <TableActionButton icon="edit" label="Edit" />
-          <TableActionButton icon="delete" label="Delete" />
+          <AppTableActionButton icon="edit" label="Edit" />
+          <AppTableActionButton icon="delete" label="Delete" />
         </div>
       ),
     },
@@ -117,11 +117,11 @@ const CcppTable = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <TableToolbar
-        search={<SearchInput value="" onChange={() => {}} />}
-        actions={<Button size="xs" startIcon={<img src={plusIcon} alt="" />}>Add New Entry</Button>}
+      <AppTableToolbar
+        search={<AppSearchInput value="" onChange={() => {}} />}
+        actions={<AppButton size="xs" startIcon={<img src={plusIcon} alt="" />}>Add New Entry</AppButton>}
       />
-      <Table columns={columns} rows={CCPP_ROWS} footer={<Pager page={1} limit={8} totalItems={40} totalPages={5} onPageChange={() => {}} onLimitChange={() => {}} />} />
+      <AppTable columns={columns} rows={CCPP_ROWS} footer={<AppPager page={1} limit={8} totalItems={40} totalPages={5} onPageChange={() => {}} onLimitChange={() => {}} />} />
     </div>
   );
 };
@@ -138,23 +138,23 @@ const TableSection = () => (
     </Demo>
     <Demo title="States: loading, error, empty, empty value">
       <div className="grid gap-4">
-        <Table columns={STATE_COLUMNS} rows={[]} loading />
-        <Table columns={STATE_COLUMNS} rows={[]} error="Could not load the data." />
-        <Table columns={STATE_COLUMNS} rows={[]} />
-        <Table columns={STATE_COLUMNS} rows={[{ id: 1, a: 'value', b: '' }]} />
+        <AppTable columns={STATE_COLUMNS} rows={[]} loading />
+        <AppTable columns={STATE_COLUMNS} rows={[]} error="Could not load the data." />
+        <AppTable columns={STATE_COLUMNS} rows={[]} />
+        <AppTable columns={STATE_COLUMNS} rows={[{ id: 1, a: 'value', b: '' }]} />
       </div>
     </Demo>
     <Demo title="Disabled helpers: TableLink and TableActionButton (faded, not-allowed cursor, no clicks)">
       <Row>
-        <TableLink disabled>Disabled link</TableLink>
-        <TableLink component="a" href="#table-disabled-link-must-not-navigate" disabled>Disabled anchor</TableLink>
-        <TableActionButton icon="edit" label="Edit" disabled />
-        <TableActionButton icon="delete" label="Delete" disabled />
+        <AppTableLink disabled>Disabled link</AppTableLink>
+        <AppTableLink component="a" href="#table-disabled-link-must-not-navigate" disabled>Disabled anchor</AppTableLink>
+        <AppTableActionButton icon="edit" label="Edit" disabled />
+        <AppTableActionButton icon="delete" label="Delete" disabled />
       </Row>
     </Demo>
     <Demo title="StatusBadge tones (warning and info are the Figma ones; the rest are derived)">
       <Row>
-        {['warning', 'info', 'success', 'danger', 'neutral'].map((tone) => <StatusBadge key={tone} tone={tone}>{tone}</StatusBadge>)}
+        {['warning', 'info', 'success', 'danger', 'neutral'].map((tone) => <AppStatusBadge key={tone} tone={tone}>{tone}</AppStatusBadge>)}
       </Row>
     </Demo>
   </>

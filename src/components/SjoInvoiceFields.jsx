@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { apiClient } from '../services/network.service';
 import { LanguageContext } from '../context/LanguageContext';
-import { Field } from './FormField';
+import { AppField } from './AppFormField';
 
 /**
  * SJO Invoice Processing fields (Add / Create / Details page):
@@ -82,27 +82,27 @@ export const SjoFieldInputs = ({ form, onChange, options, current = null }) => {
   const { t } = useContext(LanguageContext);
   const set = (key) => (e) => onChange({ ...form, [key]: e.target.value });
   const select = (key, tKey, label, list) => (
-    <Field label={`${t(tKey, label)} *`}>
+    <AppField label={`${t(tKey, label)} *`}>
       <select className="input-field" value={form[key]} onChange={set(key)} required>
         <option value="">--{t('select', 'Select')}--</option>
         {list.map((o) => <option key={o.id} value={o.id}>{o.code && o.code !== o.name ? `${o.name} (${o.code})` : o.name}</option>)}
       </select>
-    </Field>
+    </AppField>
   );
   return (
     <>
       {select('countryId', 'country', 'Country', withCurrent(options.countries, current?.country))}
       {select('businessUnitId', 'businessUnit', 'BU', withCurrent(options.businessUnits, current?.businessUnit))}
       {select('erpSystemId', 'erp', 'ERP', withCurrent(options.erpSystems, current?.erpSystem))}
-      <Field label={`${t('idFiscal', 'ID Fiscal')} *`}>
+      <AppField label={`${t('idFiscal', 'ID Fiscal')} *`}>
         <input className="input-field" value={form.idFiscal} onChange={set('idFiscal')} maxLength={30} required />
-      </Field>
-      <Field label={t('abNumber', 'A.B. Number')}>
+      </AppField>
+      <AppField label={t('abNumber', 'A.B. Number')}>
         <input className="input-field" value={form.abNumber} onChange={set('abNumber')} maxLength={30} />
-      </Field>
-      <Field label={t('abName', 'A.B. Name')}>
+      </AppField>
+      <AppField label={t('abName', 'A.B. Name')}>
         <input className="input-field" value={form.abName} onChange={set('abName')} maxLength={255} />
-      </Field>
+      </AppField>
     </>
   );
 };

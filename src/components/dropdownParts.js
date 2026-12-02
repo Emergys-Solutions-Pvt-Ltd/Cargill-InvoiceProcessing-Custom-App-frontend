@@ -2,7 +2,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { styled } from '@mui/material/styles';
 
 /*
- * Menu panel and option row shared by Dropdown.jsx and Pager.jsx (rows per page): Figma "Dropdown Menu" (nodes 10:10061 / 10:10049).
+ * Menu panel and option row shared by AppDropdown.jsx and AppPager.jsx (rows per page): Figma "Dropdown Menu" (nodes 10:10061 / 10:10049).
  * Colours are the --menu-* tokens of src/index.css. Kept in a .js file so the components files only export components.
  */
 

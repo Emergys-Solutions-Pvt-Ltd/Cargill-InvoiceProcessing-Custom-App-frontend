@@ -3,9 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Pencil, Trash2, Search, AlertCircle, CheckCircle } from 'lucide-react';
 import { apiClient } from '../../services/network.service';
 import { LanguageContext } from '../../context/LanguageContext';
-import Modal from '../../components/Modal';
-import ConfirmDialog from '../../components/ConfirmDialog';
-import Pager from '../../components/Pager';
+import AppModal from '../../components/AppModal';
+import AppConfirmDialog from '../../components/AppConfirmDialog';
+import AppPager from '../../components/AppPager';
 import { loadStatuses } from '../../services/statuses';
 
 // Tab titles (the API returns singular labels for messages)
@@ -67,7 +67,7 @@ const ItemFormModal = ({ def, parentDef, item, parentOptions, onClose, onSaved }
   };
 
   return (
-    <Modal title={`${item ? t('edit', 'Edit') : t('add', 'Add')} ${def.label.toLowerCase()}`} onClose={onClose} width={520}>
+    <AppModal title={`${item ? t('edit', 'Edit') : t('add', 'Add')} ${def.label.toLowerCase()}`} onClose={onClose} width={520}>
       {error && <div className="form-error"><AlertCircle size={15} /> {error}</div>}
       <form onSubmit={handleSubmit}>
         {parentDef && (
@@ -129,7 +129,7 @@ const ItemFormModal = ({ def, parentDef, item, parentOptions, onClose, onSaved }
           </button>
         </div>
       </form>
-    </Modal>
+    </AppModal>
   );
 };
 
@@ -325,7 +325,7 @@ const Configuration = () => {
             )}
           </div>
 
-          <Pager
+          <AppPager
             page={page}
             limit={limit}
             totalItems={totalItems}
@@ -350,7 +350,7 @@ const Configuration = () => {
       )}
 
       {deleting && def && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={`${t('delete', 'Delete')} ${def.label.toLowerCase()}`}
           message={t('confirmDeleteItem', 'Delete "{name}"? Items that are still in use cannot be deleted; deactivate them instead.').replace('{name}', deleting.name)}
           onConfirm={handleDelete}

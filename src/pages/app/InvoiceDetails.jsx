@@ -6,8 +6,8 @@ import { AuthContext } from '../../context/AuthContext';
 import { LanguageContext } from '../../context/LanguageContext';
 import { useStatuses } from '../../services/statuses';
 import InvoicePdfViewer from '../../components/InvoicePdfViewer';
-import ConfirmDialog from '../../components/ConfirmDialog';
-import { Field, ReadOnly } from '../../components/FormField';
+import AppConfirmDialog from '../../components/AppConfirmDialog';
+import { AppField, AppReadOnly } from '../../components/AppFormField';
 import CcppTab from '../../components/CcppTab';
 import InvoiceAuditTab from '../../components/InvoiceAuditTab';
 import {
@@ -395,13 +395,13 @@ const InvoiceDetails = () => {
           {sjo ? (
             <div className="su-body">
               <div className="su-grid">
-                <Field label={t('invoiceId', 'Invoice ID')}><ReadOnly value={invoice.id} /></Field>
-                <Field label={t('assignTo', 'Assign To')}>
+                <AppField label={t('invoiceId', 'Invoice ID')}><AppReadOnly value={invoice.id} /></AppField>
+                <AppField label={t('assignTo', 'Assign To')}>
                   <select className="input-field" value={form.assignedUserId} onChange={set('assignedUserId')}>
                     <option value="">--{t('none', 'None')}--</option>
                     {assigneeOptions.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
                   </select>
-                </Field>
+                </AppField>
               </div>
               <div className="py-0 px-5">
                 <SjoFlagInputs form={form} onChange={setForm} />
@@ -413,58 +413,58 @@ const InvoiceDetails = () => {
           ) : (
           <div className="su-body">
             <div className="su-grid">
-              <Field label={t('origin', 'Origin')}>
+              <AppField label={t('origin', 'Origin')}>
                 <select className="input-field" value={form.originCityId} onChange={set('originCityId')}>
                   <option value="">--{t('none', 'None')}--</option>
                   {cities.map((c) => <option key={c.id} value={c.id}>{cityLabel(c)}</option>)}
                 </select>
-              </Field>
-              <Field label={t('destination', 'Destination')}>
+              </AppField>
+              <AppField label={t('destination', 'Destination')}>
                 <select className="input-field" value={form.destinationCityId} onChange={set('destinationCityId')}>
                   <option value="">--{t('none', 'None')}--</option>
                   {cities.map((c) => <option key={c.id} value={c.id}>{cityLabel(c)}</option>)}
                 </select>
-              </Field>
+              </AppField>
 
-              <Field label={t('status', 'Status')}><ReadOnly value={statusLabel} /></Field>
-              <Field label={t('stage', 'Stage')}><ReadOnly value={invoice.stage?.name} /></Field>
+              <AppField label={t('status', 'Status')}><AppReadOnly value={statusLabel} /></AppField>
+              <AppField label={t('stage', 'Stage')}><AppReadOnly value={invoice.stage?.name} /></AppField>
 
-              <Field label={t('claimNumber', 'Claim Number')}>
+              <AppField label={t('claimNumber', 'Claim Number')}>
                 <input type="number" min="0" step="0.01" className="input-field" value={form.claimNumber} onChange={set('claimNumber')} />
-              </Field>
-              <Field label={t('additionalInfo', 'Additional Info.')}>
+              </AppField>
+              <AppField label={t('additionalInfo', 'Additional Info.')}>
                 <textarea className="input-field resize-y" rows={3} maxLength={1000} value={form.additionalInfo} onChange={set('additionalInfo')} />
-              </Field>
+              </AppField>
 
-              <Field label={t('emailReceptionDate', 'Email Reception Date')}><ReadOnly value={formatDateTime(invoice.emailReceptionDateTime, null)} /></Field>
-              <Field label={t('changeProcess', 'Change Process')}>
+              <AppField label={t('emailReceptionDate', 'Email Reception Date')}><AppReadOnly value={formatDateTime(invoice.emailReceptionDateTime, null)} /></AppField>
+              <AppField label={t('changeProcess', 'Change Process')}>
                 <select className="input-field" value={form.processId} onChange={set('processId')}>
                   <option value="">--{t('none', 'None')}--</option>
                   {processOptions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-              </Field>
+              </AppField>
 
-              <Field label={t('filenetId', 'ID FileNet')}><ReadOnly value={invoice.filenetId} /></Field>
-              <Field label={t('assignedUser', 'Assigned User')}>
+              <AppField label={t('filenetId', 'ID FileNet')}><AppReadOnly value={invoice.filenetId} /></AppField>
+              <AppField label={t('assignedUser', 'Assigned User')}>
                 <select className="input-field" value={form.assignedUserId} onChange={set('assignedUserId')}>
                   <option value="">--{t('none', 'None')}--</option>
                   {assigneeOptions.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
                 </select>
-              </Field>
+              </AppField>
             </div>
 
             <div className="su-section-title">{t('invoiceInformation', 'Invoice information')}</div>
             <div className="su-grid">
-              <Field label={t('vendorName', 'Vendor')}><ReadOnly value={invoice.vendorLegalName} /></Field>
-              <Field label={t('cuit', 'CUIT')}><ReadOnly value={invoice.cuit} /></Field>
-              <Field label={t('firstInvoice', '1a Invoice')}><ReadOnly value={invoice.invoice1a} /></Field>
-              <Field label={t('secondInvoice', '2a Invoice')}><ReadOnly value={invoice.invoice2a} /></Field>
-              <Field label={t('invoiceDate', 'Invoice Date')}><ReadOnly value={formatDate(invoice.invoiceDate, null)} /></Field>
-              <Field label={t('receptionDate', 'Reception Date')}><ReadOnly value={formatDate(invoice.receptionDate, null)} /></Field>
-              <Field label={t('countryStation', 'Country Station')}><ReadOnly value={invoice.countryStation} /></Field>
-              <Field label={t('invoiceSubtotalWithTax', 'Subtotal with Tax')}>
-                <ReadOnly value={invoice.invoiceSubtotalWithTax ? `$${invoice.invoiceSubtotalWithTax}` : null} />
-              </Field>
+              <AppField label={t('vendorName', 'Vendor')}><AppReadOnly value={invoice.vendorLegalName} /></AppField>
+              <AppField label={t('cuit', 'CUIT')}><AppReadOnly value={invoice.cuit} /></AppField>
+              <AppField label={t('firstInvoice', '1a Invoice')}><AppReadOnly value={invoice.invoice1a} /></AppField>
+              <AppField label={t('secondInvoice', '2a Invoice')}><AppReadOnly value={invoice.invoice2a} /></AppField>
+              <AppField label={t('invoiceDate', 'Invoice Date')}><AppReadOnly value={formatDate(invoice.invoiceDate, null)} /></AppField>
+              <AppField label={t('receptionDate', 'Reception Date')}><AppReadOnly value={formatDate(invoice.receptionDate, null)} /></AppField>
+              <AppField label={t('countryStation', 'Country Station')}><AppReadOnly value={invoice.countryStation} /></AppField>
+              <AppField label={t('invoiceSubtotalWithTax', 'Subtotal with Tax')}>
+                <AppReadOnly value={invoice.invoiceSubtotalWithTax ? `$${invoice.invoiceSubtotalWithTax}` : null} />
+              </AppField>
             </div>
 
             {/* ROSPBU Invoice Edit fields (entered on the ROSPBU Create Invoice page), read-only here */}
@@ -473,7 +473,7 @@ const InvoiceDetails = () => {
                 <div className="su-section-title">{t('rospbuInformation', 'ROSPBU Information')}</div>
                 <div className="su-grid">
                   {ROSPBU_FIELDS.map(([label, value]) => (
-                    <Field key={label} label={label}><ReadOnly value={value(invoice.rospbuFields)} /></Field>
+                    <AppField key={label} label={label}><AppReadOnly value={value(invoice.rospbuFields)} /></AppField>
                   ))}
                 </div>
               </>
@@ -485,8 +485,8 @@ const InvoiceDetails = () => {
                 <div className="su-section-title">{group.title}</div>
                 <div className="su-grid">
                   {group.fields.map(([key, label]) => (
-                    <Field key={key} label={label}>
-                      <ReadOnly
+                    <AppField key={key} label={label}>
+                      <AppReadOnly
                         value={
                           group.boolean
                             ? (sfFields[key] ? 'Yes' : 'No')
@@ -495,7 +495,7 @@ const InvoiceDetails = () => {
                               : sfFields[key]
                         }
                       />
-                    </Field>
+                    </AppField>
                   ))}
                 </div>
               </React.Fragment>
@@ -505,43 +505,43 @@ const InvoiceDetails = () => {
                 invoice response (resolved 2026-11-02, see ../shared/handoffs/frontend.md) */}
             <div className="su-section-title">Invoice Numbers &amp; Totals</div>
             <div className="su-grid">
-              <Field label="1° Invoice Number"><ReadOnly value={invoice.firstInvoiceNumber} /></Field>
-              <Field label="2° Invoice Number"><ReadOnly value={invoice.secondInvoiceNumber} /></Field>
-              <Field label="GP Invoice Number"><ReadOnly value={invoice.formattedInvoiceId} /></Field>
-              <Field label="Invoice Id"><ReadOnly value={invoice.id} /></Field>
-              <Field label="Credit Note"><ReadOnly value={invoice.creditNote ? 'Yes' : 'No'} /></Field>
-              <Field label="Invoice Currency"><ReadOnly value={invoice.currencyCode} /></Field>
-              <Field label="Invoice Total">
-                <ReadOnly value={invoice.amount ? `$${invoice.amount}` : null} />
-              </Field>
+              <AppField label="1° Invoice Number"><AppReadOnly value={invoice.firstInvoiceNumber} /></AppField>
+              <AppField label="2° Invoice Number"><AppReadOnly value={invoice.secondInvoiceNumber} /></AppField>
+              <AppField label="GP Invoice Number"><AppReadOnly value={invoice.formattedInvoiceId} /></AppField>
+              <AppField label="Invoice Id"><AppReadOnly value={invoice.id} /></AppField>
+              <AppField label="Credit Note"><AppReadOnly value={invoice.creditNote ? 'Yes' : 'No'} /></AppField>
+              <AppField label="Invoice Currency"><AppReadOnly value={invoice.currencyCode} /></AppField>
+              <AppField label="Invoice Total">
+                <AppReadOnly value={invoice.amount ? `$${invoice.amount}` : null} />
+              </AppField>
             </div>
 
             <div className="su-section-title">Source Email Details</div>
             <div className="su-grid">
-              <Field label="ccAddress"><ReadOnly value={invoice.sourceEmail?.cc?.join(', ')} /></Field>
-              <Field label="EmailDescription"><ReadOnly value={invoice.sourceEmail?.body} /></Field>
-              <Field label="EmailSubject"><ReadOnly value={invoice.sourceEmail?.subject} /></Field>
-              <Field label="toEmailAddress"><ReadOnly value={invoice.sourceEmail?.to?.join(', ')} /></Field>
+              <AppField label="ccAddress"><AppReadOnly value={invoice.sourceEmail?.cc?.join(', ')} /></AppField>
+              <AppField label="EmailDescription"><AppReadOnly value={invoice.sourceEmail?.body} /></AppField>
+              <AppField label="EmailSubject"><AppReadOnly value={invoice.sourceEmail?.subject} /></AppField>
+              <AppField label="toEmailAddress"><AppReadOnly value={invoice.sourceEmail?.to?.join(', ')} /></AppField>
             </div>
 
             <div className="su-section-title">Ownership &amp; Audit</div>
             <div className="su-grid">
-              <Field label="Created By"><ReadOnly value={invoice.createdBy?.name} /></Field>
-              <Field label="CreatedBy Name"><ReadOnly value={invoice.createdBy?.name} /></Field>
-              <Field label="Last Modified By"><ReadOnly value={invoice.updatedBy?.name} /></Field>
-              <Field label="Last ModifiedBy Name"><ReadOnly value={invoice.updatedBy?.name} /></Field>
-              <Field label="Current Owner">
-                <ReadOnly value={invoice.assignedUser?.name || invoice.stage?.name} />
-              </Field>
-              <Field label="IsManual"><ReadOnly value={invoice.isManual ? 'Yes' : 'No'} /></Field>
+              <AppField label="Created By"><AppReadOnly value={invoice.createdBy?.name} /></AppField>
+              <AppField label="CreatedBy Name"><AppReadOnly value={invoice.createdBy?.name} /></AppField>
+              <AppField label="Last Modified By"><AppReadOnly value={invoice.updatedBy?.name} /></AppField>
+              <AppField label="Last ModifiedBy Name"><AppReadOnly value={invoice.updatedBy?.name} /></AppField>
+              <AppField label="Current Owner">
+                <AppReadOnly value={invoice.assignedUser?.name || invoice.stage?.name} />
+              </AppField>
+              <AppField label="IsManual"><AppReadOnly value={invoice.isManual ? 'Yes' : 'No'} /></AppField>
             </div>
 
             <div className="su-section-title">Linked Records</div>
             <div className="su-grid">
-              <Field label="Attachment ID"><ReadOnly value={invoice.attachments?.[0]?.id} /></Field>
-              <Field label="is CCPP Linked">
-                <ReadOnly value={invoice.ccpps?.length > 0 ? 'Yes' : 'No'} />
-              </Field>
+              <AppField label="Attachment ID"><AppReadOnly value={invoice.attachments?.[0]?.id} /></AppField>
+              <AppField label="is CCPP Linked">
+                <AppReadOnly value={invoice.ccpps?.length > 0 ? 'Yes' : 'No'} />
+              </AppField>
             </div>
           </div>
           )}
@@ -571,7 +571,7 @@ const InvoiceDetails = () => {
       )}
 
       {confirmSendBack && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={t('sendToPreviousTeam', 'Send to previous team')}
           message={t('confirmSendBack', 'Send {invoice} back from {team} to the previous team? The assigned user will be cleared.')
             .replace('{invoice}', invoice.invoiceNumber)

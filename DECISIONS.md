@@ -14,6 +14,17 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-020 — 2026-12-03 — Generic reusable components take the `App` prefix
+- Decided by: user (asked for the convention, approved the proposed list and my recommended answers to the six flagged points)
+- Decision: every custom, generic, reusable UI component in `src/components/` is named `App<Name>` (file, component, extra named exports): the 17 listed in `AGENT_CHANGELOG.md` (2026-12-03).
+  Not prefixed: feature, page and layout components (including the existing `AppLayout`), providers / contexts / hooks (`ToastProvider`, `useToast`, ...), helper modules (`dropdownParts.js`), feature-local helpers in `integrationUi.jsx` / `emailUI.jsx`, playground files and third-party components.
+  `AppFormField` exports `AppField` / `AppReadOnly`; `AppModal` exports `AppModalHeader` / `AppModalBody` / `AppModalFooter`; `AppTable` exports `AppTableLink` / `AppTableActionButton`. No re-export shims for the old paths (all references are internal). Older changelog / decision entries keep the old names.
+- Why: unique names (no clash with MUI's `Button` / `Table` / `Tabs` or with the feature-local `Toggle` / `StatusBadge` / `Field`) and an obvious line between the design system and feature code.
+- Rejected alternatives: renaming the files only (the component names in React DevTools and imports would not match the files); renaming the providers / hooks (public API used by many screens); renaming `AppLayout` or leaving `FormField` out; keeping the old paths as shims.
+- Status: applied. Note that "App" also means the invoice application (GP / SJO / ROSPBU: `appId`, `APPS`, `AppLayout`); the convention applies to generic UI only.
+
+---
+
 ### D-FE-019 — 2026-12-02 — InputField: onChange(text), green focus border without a ring, password eye and multiline
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: new `src/components/InputField.jsx` from Figma node 49:10686 (label above, 32px box, optional icon slots and caption). `onChange` gives the text, as Dropdown and SearchInput do. Focus: green border, no ring. Extras beyond Figma: a show / hide eye for password fields (lucide Eye / EyeOff, no Figma icon exists) and `multiline` + `rows`.

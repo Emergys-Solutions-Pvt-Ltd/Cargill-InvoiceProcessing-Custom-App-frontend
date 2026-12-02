@@ -12,22 +12,22 @@ import closeSvg from '../assets/icons/modal-close.svg';
  *
  * Simple use: give any of title / subtitle / headerActions / footer; children are the body.
  *
- *   <Modal title={t('bulkUpload', 'Bulk Upload')} subtitle={t('bulkHint', '...')} width={700} onClose={close}
- *     headerActions={<Button variant="secondary" color="neutral" size="xs" startIcon={<Download />}>Template</Button>}
+ *   <AppModal title={t('bulkUpload', 'Bulk Upload')} subtitle={t('bulkHint', '...')} width={700} onClose={close}
+ *     headerActions={<AppButton variant="secondary" color="neutral" size="xs" startIcon={<Download />}>Template</AppButton>}
  *     footer={<>
- *       <Button color="neutral" size="sm" onClick={close}>{t('cancel', 'Cancel')}</Button>
- *       <Button size="sm" disabled={!ready} onClick={upload}>{t('upload', 'Upload')}</Button>
+ *       <AppButton color="neutral" size="sm" onClick={close}>{t('cancel', 'Cancel')}</AppButton>
+ *       <AppButton size="sm" disabled={!ready} onClick={upload}>{t('upload', 'Upload')}</AppButton>
  *     </>}>
  *     ...body...
- *   </Modal>
+ *   </AppModal>
  *
  * Custom layout: give none of those four props and compose the parts by hand (children are then rendered as they are):
  *
- *   <Modal width={640} onClose={close}>
- *     <ModalHeader title="..." />
- *     <ModalBody>...</ModalBody>
- *     <ModalFooter>...</ModalFooter>
- *   </Modal>
+ *   <AppModal width={640} onClose={close}>
+ *     <AppModalHeader title="..." />
+ *     <AppModalBody>...</AppModalBody>
+ *     <AppModalFooter>...</AppModalFooter>
+ *   </AppModal>
  *
  * open                 default true (callers can keep mounting it conditionally)
  * onClose              (event, reason) with reason 'closeButton' | 'backdropClick' | 'escapeKeyDown'
@@ -42,7 +42,7 @@ import closeSvg from '../assets/icons/modal-close.svg';
  * Tall content: header and footer stay in place and only the body scrolls.
  * The body is a plain padded block (Figma's 20 px gap between several body children is not applied, so existing
  * callers' content keeps its spacing); add your own spacing between blocks.
- * ModalHeader also takes title / subtitle / actions / closeIcon (false hides the X); ModalFooter and ModalBody take children.
+ * AppModalHeader also takes title / subtitle / actions / closeIcon (false hides the X); AppModalFooter and AppModalBody take children.
  */
 
 const ModalContext = createContext({ titleId: undefined, subtitleId: undefined, onClose: undefined, density: 'comfortable' });
@@ -129,7 +129,7 @@ const FooterRoot = styled('div', { shouldForwardProp: keepProp })(({ density }) 
   borderTop: '1px solid var(--modal-border)',
 }));
 
-export const ModalHeader = ({ title, subtitle, actions, closeIcon = true, ...rest }) => {
+export const AppModalHeader = ({ title, subtitle, actions, closeIcon = true, ...rest }) => {
   const { t } = useContext(LanguageContext);
   const { titleId, subtitleId, onClose } = useContext(ModalContext);
 
@@ -151,9 +151,9 @@ export const ModalHeader = ({ title, subtitle, actions, closeIcon = true, ...res
   );
 };
 
-export const ModalBody = ({ children, ...rest }) => <BodyRoot {...rest}>{children}</BodyRoot>;
+export const AppModalBody = ({ children, ...rest }) => <BodyRoot {...rest}>{children}</BodyRoot>;
 
-export const ModalFooter = ({ children, ...rest }) => {
+export const AppModalFooter = ({ children, ...rest }) => {
   const { density } = useContext(ModalContext);
   return <FooterRoot density={density} {...rest}>{children}</FooterRoot>;
 };
@@ -176,7 +176,7 @@ const paperSx = (width, radius) => ({
   boxShadow: 'none',
 });
 
-const Modal = ({
+const AppModal = ({
   open = true,
   onClose,
   title,
@@ -218,9 +218,9 @@ const Modal = ({
       <ModalContext.Provider value={context}>
         {simple ? (
           <>
-            <ModalHeader title={title} subtitle={subtitle} actions={headerActions} />
-            <ModalBody>{children}</ModalBody>
-            {footer && <ModalFooter>{footer}</ModalFooter>}
+            <AppModalHeader title={title} subtitle={subtitle} actions={headerActions} />
+            <AppModalBody>{children}</AppModalBody>
+            {footer && <AppModalFooter>{footer}</AppModalFooter>}
           </>
         ) : (
           children
@@ -230,4 +230,4 @@ const Modal = ({
   );
 };
 
-export default Modal;
+export default AppModal;

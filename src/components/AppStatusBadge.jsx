@@ -5,7 +5,7 @@ import { styled } from '@mui/material/styles';
  * Status pill of the design system: Figma "LATAM Invoice Workflow" > Invoice Status (Pending / Processed, nodes 10:9313 / 10:9357).
  * Colours are the --badge-* tokens of src/index.css.
  *
- *   <StatusBadge tone="warning">{t('pending', 'Pending')}</StatusBadge>
+ *   <AppStatusBadge tone="warning">{t('pending', 'Pending')}</AppStatusBadge>
  *
  * tone      warning (Figma "Pending") | info (Figma "Processed") | success | danger | neutral (default).
  *           These are the colour names the /lookups statuses already carry (`status.color`), so `tone={status.color}` works.
@@ -35,8 +35,8 @@ const Pill = styled('span', { shouldForwardProp: (prop) => prop !== 'tone' })(({
   whiteSpace: 'nowrap',
 }));
 
-const StatusBadge = ({ tone = 'neutral', children, ...rest }) => (
+const AppStatusBadge = ({ tone = 'neutral', children, ...rest }) => (
   <Pill tone={TONES.includes(tone) ? tone : 'neutral'} {...rest}>{children}</Pill>
 );
 
-export default StatusBadge;
+export default AppStatusBadge;

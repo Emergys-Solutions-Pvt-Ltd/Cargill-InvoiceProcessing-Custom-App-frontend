@@ -1,8 +1,8 @@
 import React, { useContext, useId, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import { styled } from '@mui/material/styles';
-import Button from './Button';
-import Modal, { ModalBody } from './Modal';
+import AppButton from './AppButton';
+import AppModal, { AppModalBody } from './AppModal';
 import { LanguageContext } from '../context/LanguageContext';
 
 /*
@@ -10,7 +10,7 @@ import { LanguageContext } from '../context/LanguageContext';
  * Colours are the --confirm-* tokens of src/index.css. `onConfirm` may be async; an error it throws (axios error or Error)
  * is shown inside the dialog instead of closing it, and while it runs the dialog cannot be closed.
  *
- *   <ConfirmDialog title={t('removeMember', 'Remove Member')} message={t('confirmRemoveMembers', '...')}
+ *   <AppConfirmDialog title={t('removeMember', 'Remove Member')} message={t('confirmRemoveMembers', '...')}
  *     confirmLabel={t('removeMember')} icon={<img src={removeMemberIcon} alt="" />} onConfirm={remove} onClose={close} />
  *
  * title, message  centred text
@@ -56,7 +56,7 @@ const Message = styled('p')({
 const BACKDROP_PROPS = { backdrop: { sx: { backgroundColor: 'var(--confirm-scrim)' } } };
 const noop = () => {};
 
-const ConfirmDialog = ({ title, message, confirmLabel, icon, onConfirm, onClose }) => {
+const AppConfirmDialog = ({ title, message, confirmLabel, icon, onConfirm, onClose }) => {
   const { t } = useContext(LanguageContext);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -77,7 +77,7 @@ const ConfirmDialog = ({ title, message, confirmLabel, icon, onConfirm, onClose 
   };
 
   return (
-    <Modal
+    <AppModal
       width={343}
       radius={8}
       onClose={busy ? noop : onClose}
@@ -85,7 +85,7 @@ const ConfirmDialog = ({ title, message, confirmLabel, icon, onConfirm, onClose 
       aria-labelledby={titleId}
       aria-describedby={messageId}
     >
-      <ModalBody className="flex flex-col items-center gap-7">
+      <AppModalBody className="flex flex-col items-center gap-7">
         {icon && <IconCircle>{icon}</IconCircle>}
         <div className="flex w-full flex-col items-center gap-2">
           <Title id={titleId}>{title}</Title>
@@ -97,16 +97,16 @@ const ConfirmDialog = ({ title, message, confirmLabel, icon, onConfirm, onClose 
           </Alert>
         )}
         <div className="flex items-center justify-center gap-4">
-          <Button variant="secondary" color="neutral" size="xs" onClick={onClose} disabled={busy}>
+          <AppButton variant="secondary" color="neutral" size="xs" onClick={onClose} disabled={busy}>
             {t('cancel', 'Cancel')}
-          </Button>
-          <Button color="danger" size="xs" onClick={handleConfirm} disabled={busy}>
+          </AppButton>
+          <AppButton color="danger" size="xs" onClick={handleConfirm} disabled={busy}>
             {busy ? t('working', 'Working...') : confirmLabel || t('delete', 'Delete')}
-          </Button>
+          </AppButton>
         </div>
-      </ModalBody>
-    </Modal>
+      </AppModalBody>
+    </AppModal>
   );
 };
 
-export default ConfirmDialog;
+export default AppConfirmDialog;

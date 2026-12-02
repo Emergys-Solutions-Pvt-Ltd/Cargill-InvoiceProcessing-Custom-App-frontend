@@ -8,8 +8,8 @@ import { LanguageContext } from '../context/LanguageContext';
  * Colours are the --toggle-* tokens of src/index.css. It is a real switch for assistive technology (role="switch", Space toggles it,
  * a click on the text toggles it too).
  *
- *   <Toggle checked={active} onChange={setActive} label={t('active', 'Active')} />
- *   <Toggle checked={on} onChange={setOn} onOffLabels aria-label={t('notifications', 'Notifications')} />
+ *   <AppToggle checked={active} onChange={setActive} label={t('active', 'Active')} />
+ *   <AppToggle checked={on} onChange={setOn} onOffLabels aria-label={t('notifications', 'Notifications')} />
  *
  * checked      true = ON (green track, thumb on the right), false = OFF (grey track, thumb on the left)
  * onChange     (checked) => void
@@ -66,7 +66,7 @@ const Control = styled(MuiSwitch)({
   '& .MuiSwitch-track': { borderRadius: 33.333, backgroundColor: 'var(--toggle-off)', opacity: 1 },
 });
 
-const Toggle = ({ checked = false, onChange, disabled = false, label, onOffLabels = false, id, name, 'aria-label': ariaLabel, ...rest }) => {
+const AppToggle = ({ checked = false, onChange, disabled = false, label, onOffLabels = false, id, name, 'aria-label': ariaLabel, ...rest }) => {
   const { t } = useContext(LanguageContext);
 
   return (
@@ -86,4 +86,4 @@ const Toggle = ({ checked = false, onChange, disabled = false, label, onOffLabel
   );
 };
 
-export default Toggle;
+export default AppToggle;

@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../../../services/network.service';
 import { LanguageContext } from '../../../context/LanguageContext';
-import Modal from '../../../components/Modal';
-import ConfirmDialog from '../../../components/ConfirmDialog';
+import AppModal from '../../../components/AppModal';
+import AppConfirmDialog from '../../../components/AppConfirmDialog';
 import ConnectionTab from './ConnectionTab';
 import AuthenticationTab, { buildSecret } from './AuthenticationTab';
 import ExtractionTab from './ExtractionTab';
@@ -33,7 +33,7 @@ const TestResultModal = ({ result, onClose }) => {
   const { t } = useContext(LanguageContext);
   const missing = Object.entries(result.details?.missingFields || {}).filter(([, list]) => list.length);
   return (
-    <Modal title={t('sapTestResult', 'Connection test')} onClose={onClose} width={640}>
+    <AppModal title={t('sapTestResult', 'Connection test')} onClose={onClose} width={640}>
       <div className={`sap-test-banner ${result.ok ? 'ok' : 'fail'}`}>
         {result.ok ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
         {result.ok ? t('sapTestOk', 'Connection successful') : t('sapTestFailed', 'Connection test failed')}
@@ -74,7 +74,7 @@ const TestResultModal = ({ result, onClose }) => {
         </details>
       ))}
       <div className="modal-actions"><button type="button" className="btn btn-outline" onClick={onClose}>{t('close', 'Close')}</button></div>
-    </Modal>
+    </AppModal>
   );
 };
 
@@ -334,7 +334,7 @@ const IntegrationDetail = ({ providerType = 'sap-odata' }) => {
 
       {testResult && <TestResultModal result={testResult} onClose={() => setTestResult(null)} />}
       {deleting && (
-        <ConfirmDialog
+        <AppConfirmDialog
           title={t('sapDeleteIntegration', 'Delete integration')}
           message={t('sapDeleteConfirm', 'Delete "{name}" with its profiles and history? Invoices already imported stay in their applications.').replace('{name}', integration.name)}
           confirmLabel={t('delete', 'Delete')}

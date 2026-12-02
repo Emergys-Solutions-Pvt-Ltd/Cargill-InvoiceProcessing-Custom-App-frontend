@@ -68,7 +68,7 @@ button, input, select, textarea {
   box-shadow: var(--shadow-sm);
 }
 
-/* Button tokens: Figma "LATAM Invoice Workflow" > Buttons (node 1:1465), used by src/components/Button.jsx.
+/* Button tokens: Figma "LATAM Invoice Workflow" > Buttons (node 1:1465), used by src/components/AppButton.jsx.
    Kept apart from the app palette above on purpose (the Figma greens differ from --primary-color).
    Tokens marked "derived" are not in Figma (Cancel / Delete have no Hover or Disabled there): confirm with the designer. */
 :root {
@@ -93,7 +93,7 @@ button, input, select, textarea {
   --btn-danger-disabled: color-mix(in srgb, var(--btn-danger) 50%, white);
 }
 
-/* Toast tokens: Figma "LATAM Invoice Workflow" > Toast component (node 1:1978), used by src/components/Toast.jsx. */
+/* Toast tokens: Figma "LATAM Invoice Workflow" > Toast component (node 1:1978), used by src/components/AppToast.jsx. */
 :root {
   --toast-text: #1f2a37;               /* Gray/800 */
   --toast-info-bg: #ebf5ff;            /* Blue/50 */
@@ -106,7 +106,7 @@ button, input, select, textarea {
   --toast-success-border: #0e9f6e;     /* Green/500 */
 }
 
-/* Modal tokens: Figma "LATAM Invoice Workflow" > Modal (nodes 1:4249 Create Invoice, 1:2422 Bulk Upload), used by src/components/Modal.jsx. */
+/* Modal tokens: Figma "LATAM Invoice Workflow" > Modal (nodes 1:4249 Create Invoice, 1:2422 Bulk Upload), used by src/components/AppModal.jsx. */
 :root {
   --modal-bg: #ffffff;
   --modal-border: #e5e7eb;             /* Gray/200: panel border and the dividers between header, body and footer */
@@ -114,7 +114,7 @@ button, input, select, textarea {
   --modal-subtitle: #6a7282;           /* as drawn in Figma: close to Gray/500 but not the palette value */
 }
 
-/* Loader tokens: Figma "LATAM Invoice Workflow" > Loader (node 10:8243), used by src/components/Loader.jsx.
+/* Loader tokens: Figma "LATAM Invoice Workflow" > Loader (node 10:8243), used by src/components/AppLoader.jsx.
    The green of the ring lives in the Figma SVG itself (src/assets/icons/loader-ring.svg). */
 :root {
   --loader-scrim: rgba(0, 0, 0, 0.25);  /* the dimmed window behind the card */
@@ -122,7 +122,7 @@ button, input, select, textarea {
   --loader-text: #1f2a37;               /* Gray/800 */
 }
 
-/* Confirm dialog tokens: Figma "LATAM Invoice Workflow" > Delete dialog (nodes 10:12300 / 10:12301), used by src/components/ConfirmDialog.jsx. */
+/* Confirm dialog tokens: Figma "LATAM Invoice Workflow" > Delete dialog (nodes 10:12300 / 10:12301), used by src/components/AppConfirmDialog.jsx. */
 :root {
   --confirm-scrim: rgba(0, 0, 0, 0.25); /* the dimmed window behind the dialog */
   --confirm-icon-bg: #fdf2f2;           /* Red/50: circle behind the icon */
@@ -149,7 +149,7 @@ button, input, select, textarea {
 }
 
 /* Field + menu tokens: Figma "LATAM Invoice Workflow" > Input Field (node 10:9731), toolbar filter (10:9247), Dropdown Menu (10:10061 / 10:10049)
-   and Search input (10:9241), used by Dropdown.jsx and SearchInput.jsx. Tokens marked "derived" are not drawn in Figma: confirm with the designer. */
+   and Search input (10:9241), used by AppDropdown.jsx and AppSearchInput.jsx. Tokens marked "derived" are not drawn in Figma: confirm with the designer. */
 :root {
   --field-label: #374151;               /* Gray/700: label above the field */
   --field-label-inline: #1f2a37;        /* Gray/800: label beside the toolbar filter */
@@ -173,7 +173,7 @@ button, input, select, textarea {
   --menu-selected-text: #00843d;
 }
 
-/* Table, status pill and pager tokens: Figma > Tables (nodes 10:10119 / 10:11369 / 10:9238 / 10:10366), used by Table.jsx, StatusBadge.jsx and Pager.jsx. */
+/* Table, status pill and pager tokens: Figma > Tables (nodes 10:10119 / 10:11369 / 10:9238 / 10:10366), used by AppTable.jsx, AppStatusBadge.jsx and AppPager.jsx. */
 :root {
   --table-border: #d1d5db;              /* Gray/300: 0.5px lines */
   --table-head-text: #6b7280;           /* Gray/500: column headers */
@@ -203,7 +203,7 @@ button, input, select, textarea {
   --badge-neutral-text: #374151;        /* Gray/700 */
 }
 
-/* Document preview tokens: Figma "LATAM Invoice Workflow" > Document Preview (node 10:11074), used by DocumentPreview.jsx. */
+/* Document preview tokens: Figma "LATAM Invoice Workflow" > Document Preview (node 10:11074), used by AppDocumentPreview.jsx. */
 :root {
   --docpreview-border: #e5e7eb;         /* Gray/200: panel border */
   --docpreview-title: #4e4e4e;          /* Navigation Grey: "DOCUMENT PREVIEW" */
@@ -215,7 +215,7 @@ button, input, select, textarea {
   --docpreview-frame-bg: #3c3c3c;       /* behind the PDF while it loads (the browser's viewer is dark; the old panel used it too) */
 }
 
-/* Chip tokens: Figma "LATAM Invoice Workflow" > Chip (node 32:8524), used by Chip.jsx. */
+/* Chip tokens: Figma "LATAM Invoice Workflow" > Chip (node 32:8524), used by AppChip.jsx. */
 :root {
   --chip-bg: #f3f4f6;                   /* Gray/100 */
   --chip-text: #111928;                 /* Gray/900 */
@@ -223,7 +223,7 @@ button, input, select, textarea {
   --chip-remove-hover: #e5e7eb;         /* Gray/200: the remove cross has no hover in Figma */
 }
 
-/* Toggle tokens: Figma "LATAM Invoice Workflow" > Toggle (node 49:8187), used by Toggle.jsx. */
+/* Toggle tokens: Figma "LATAM Invoice Workflow" > Toggle (node 49:8187), used by AppToggle.jsx. */
 :root {
   --toggle-on: #00843d;                 /* Primary: ON track */
   --toggle-off: #9ca3af;                /* Gray/400: OFF track */
@@ -1231,7 +1231,7 @@ tbody tr:hover td {
 }
 
 /* Tabs: Figma "LATAM Invoice Workflow" > Tabs (nodes 10:9233 / 10:11903); tokens --tabs-* above.
-   Used by the older tab bars written directly with .tab-bar / .tab-link; src/components/Tabs.jsx (MUI) has the same look from the same tokens. */
+   Used by the older tab bars written directly with .tab-bar / .tab-link; src/components/AppTabs.jsx (MUI) has the same look from the same tokens. */
 .tab-bar {
   display: flex;
   align-items: flex-end;
@@ -1291,7 +1291,7 @@ tbody tr:hover td {
   cursor: not-allowed;
 }
 
-/* counter next to a tab label (Tabs.jsx and the older bars; for example the SAP / OnBase error count): not drawn in Figma */
+/* counter next to a tab label (AppTabs.jsx and the older bars; for example the SAP / OnBase error count): not drawn in Figma */
 .tab-badge {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { ExternalLink, Paperclip } from 'lucide-react';
-import Modal from './Modal';
+import AppModal from './AppModal';
 import { LanguageContext } from '../context/LanguageContext';
 import { formatDateTime } from '../utils/dateTime';
 
@@ -26,7 +26,7 @@ const SourceEmailPreview = ({ email, onClose, onSelectAttachment }) => {
   const { t } = useContext(LanguageContext);
 
   return (
-    <Modal title={t('sourceEmail', 'Received Email')} onClose={onClose} width={760}>
+    <AppModal title={t('sourceEmail', 'Received Email')} onClose={onClose} width={760}>
       <div className="email-preview">
         <h4 className="email-subject">{email.subject || t('noSubject', '(no subject)')}</h4>
 
@@ -82,7 +82,7 @@ const SourceEmailPreview = ({ email, onClose, onSelectAttachment }) => {
           </div>
         )}
       </div>
-    </Modal>
+    </AppModal>
   );
 };
 

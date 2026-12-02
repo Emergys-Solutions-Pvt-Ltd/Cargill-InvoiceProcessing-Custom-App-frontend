@@ -13,7 +13,7 @@ import closeSvg from '../assets/icons/toast-close.svg';
  * Colours are the --toast-* tokens of src/index.css; the icons are the Figma SVGs in src/assets/icons.
  * To show toasts from a screen use useToast() (src/context/ToastContext.js); this component is the visual only.
  *
- *   <Toast type="success" onClose={close}>{t('saved', 'Saved')}</Toast>
+ *   <AppToast type="success" onClose={close}>{t('saved', 'Saved')}</AppToast>
  *
  * type       info (default) | warning | danger | success
  * children   the message (usually a string)
@@ -101,7 +101,7 @@ const showFullText = (event) => {
   el.title = el.scrollHeight > el.clientHeight + 1 ? el.textContent : '';
 };
 
-const Toast = ({ type = 'info', closeIcon = true, onClose, children, ...rest }) => {
+const AppToast = ({ type = 'info', closeIcon = true, onClose, children, ...rest }) => {
   const { t } = useContext(LanguageContext);
   const kind = TYPES[type] ? type : 'info';
   const { icon, flip, role } = TYPES[kind];
@@ -121,4 +121,4 @@ const Toast = ({ type = 'info', closeIcon = true, onClose, children, ...rest }) 
   );
 };
 
-export default Toast;
+export default AppToast;
