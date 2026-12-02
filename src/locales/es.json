@@ -551,5 +551,7 @@
   "downloadFile": "Descargar",
   "documentFileOf": "{current} de {total}",
   "attachmentsTitle": "Adjuntos",
-  "chipRemove": "Quitar {label}"
+  "chipRemove": "Quitar {label}",
+  "toggleOff": "OFF",
+  "toggleOn": "ON"
 }

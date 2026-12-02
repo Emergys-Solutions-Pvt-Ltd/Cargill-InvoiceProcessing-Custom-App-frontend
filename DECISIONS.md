@@ -14,6 +14,17 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-017 — 2026-12-02 — Toggle: new component only, "No Action" = disabled look
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: new `src/components/Toggle.jsx` (named as in Figma) on MUI Switch from node 49:8187. Two values (`checked` true / false); Figma's third state "No Action" (pale Gray/200 track, grey text) is the `disabled` look, not a value.
+  Text: `label` (any text on the right, passed translated by the page) and `onOffLabels` (OFF on the left, ON on the right, replacing `label`); no automatic "Enabled" / "Disabled" words.
+  The two hand-written toggles (`sap-toggle`, `email-toggle`) are not replaced in this task.
+- Why: MUI Switch gives the switch role and keyboard handling; the page knows what its on / off means, so it supplies the words; screens migrate when we reach them (as with the table and the dropdown).
+- Rejected alternatives: a tri-state value (true / false / null); skipping "No Action"; built-in state words (`stateLabel`); the name `Switch`; replacing the two old toggles now.
+- Status: applied without being asked, to confirm: a disabled ON toggle is drawn with a pale green track and the thumb on the right; hover and the focus ring are derived; OFF / ON stay untranslated in Spanish.
+
+---
+
 ### D-FE-016 — 2026-12-02 — Component playground: a standalone dev page, no Storybook
 - Decided by: user (chose the option in a multiple-choice question)
 - Decision: `playground.html` + `src/playground/` at the repo root, opened through the normal Vite dev server; one `<Name>Section.jsx` per component group, registered in `Playground.jsx`; same providers as the app; no new dependency, no route in `App.jsx`, not part of the production build.

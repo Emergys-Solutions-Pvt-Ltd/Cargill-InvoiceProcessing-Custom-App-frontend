@@ -551,5 +551,7 @@
   "downloadFile": "Download",
   "documentFileOf": "{current} of {total}",
   "attachmentsTitle": "Attachments",
-  "chipRemove": "Remove {label}"
+  "chipRemove": "Remove {label}",
+  "toggleOff": "OFF",
+  "toggleOn": "ON"
 }

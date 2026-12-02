@@ -26,6 +26,33 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — Toggle component (Feature: ui-toggle)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 49:8187 and the behaviour tested in the playground in the browser) · **Handoffs:** none
+
+### What changed
+- `src/components/Toggle.jsx` (new, on MUI Switch) — the Figma toggle: 36.667 x 20 track, 16.667 thumb, ON green / OFF grey, text right (`label`) or OFF / ON around it (`onOffLabels`), `disabled` = the pale "No Action" look. Real `role="switch"`; click on the switch or its text and Space toggle it.
+- `src/playground/ToggleSection.jsx` (new) + a line in `Playground.jsx` — interactive examples and the Figma grid.
+- `src/index.css` — `--toggle-*` tokens; `src/locales/en.json`, `es.json` — `toggleOff`, `toggleOn`.
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-017). No icons or other assets (the toggle is plain shapes).
+
+### Why
+User request: implement the Toggle / Switch component from the Figma file.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- The two hand-written toggles (`.sap-toggle` in `integrationUi.jsx`, `.email-toggle` in `emailUI.jsx`) are untouched: they move to `Toggle` when we go through those screens.
+- Figma draws "No Action" as a pale variant; here it is the disabled look (`disabled`), as chosen. A disabled toggle that is ON is not drawn in Figma: derived (pale green track, thumb on the right).
+- Derived (confirm with the designer): hover (none), the keyboard focus ring (green outline), the cursor. The right text in Figma changes with the state ("Enabled" / "Disabled" / "No Action"): here the page passes the `label` it wants.
+- "OFF" / "ON" are the same words in English and Spanish (new keys `toggleOff` / `toggleOn`); change the Spanish values if a translation is wanted.
+- With `onOffLabels` the visible words alone do not say what the switch controls: pass an `aria-label`.
+
+---
+
 ## 2026-12-02 — Component playground (Feature: ui-playground)
 **Agent:** frontend-agent · **Status:** Done (build + lint; every section opened and exercised in the browser) · **Handoffs:** none
 

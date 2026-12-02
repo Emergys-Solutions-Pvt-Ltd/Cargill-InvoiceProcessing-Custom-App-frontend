@@ -222,6 +222,17 @@ button, input, select, textarea {
   --chip-remove-hover: #e5e7eb;         /* Gray/200: the remove cross has no hover in Figma */
 }
 
+/* Toggle tokens: Figma "LATAM Invoice Workflow" > Toggle (node 49:8187), used by Toggle.jsx. */
+:root {
+  --toggle-on: #00843d;                 /* Primary: ON track */
+  --toggle-off: #9ca3af;                /* Gray/400: OFF track */
+  --toggle-none: #e5e7eb;               /* Gray/200: the pale "No Action" track, used for the disabled look */
+  --toggle-text: #1f2a37;               /* Gray/800 */
+  --toggle-text-disabled: #6b7280;      /* Gray/500: text of the "No Action" variants */
+  /* derived */
+  --toggle-on-disabled: #78c596;        /* Primary/300: a disabled toggle that is ON (Figma draws no such variant) */
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

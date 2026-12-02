@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Chip, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
+- `src/components/` — shared widgets (Button, Tabs, Dropdown, SearchInput, Table, TableToolbar, StatusBadge, Chip, Toggle, DocumentPreview, Toast, Loader, Modal, ConfirmDialog, Pager, FormField, CcppTab, SjoInvoiceFields, InvoicePdfViewer …)
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -63,6 +63,8 @@ The global `table` / `th` / `td` rules and the `.badge-*` classes of `index.css`
 Menu panel and option row shared by Dropdown and Pager live in `dropdownParts.js` (a `.js` file so the component files export only components).
 Values chosen in a multi-select input are shown with `Chip` (Figma chip; `children` label, `onDelete` shows the remove cross, `disabled`; tokens `--chip-*`; rows of chips use a 4px gap).
 `Dropdown` `multiple` still shows comma text until the Figma of the multi-select field arrives.
+New on / off switches use `Toggle` (Figma Toggle, on MUI Switch, role="switch"; `checked` + `onChange(checked)`, `label` text on the right, `onOffLabels` for OFF / ON around it, `disabled` = the pale "No Action" look; tokens `--toggle-*`);
+the `.sap-toggle` / `.email-toggle` hand-written toggles (`ToggleSwitch` in `integrationUi.jsx` and `emailUI.jsx`) are legacy until migrated.
 New document / PDF panels use `DocumentPreview` (Figma "Document Preview"; controlled, no API calls: `files` `{ id, fileName, url }`, `selectedId` + `onSelect`, `onAddAttachment`, `onClose`, `onEmail` + `emailDisabled`, `attachmentCount` + `onAttachments`, `onExpand`, `error`, `children` instead of the PDF frame; tokens `--docpreview-*`);
 Invoice Details still uses the older `InvoicePdfViewer` and `.pdf-panel*` classes until it is migrated.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);
