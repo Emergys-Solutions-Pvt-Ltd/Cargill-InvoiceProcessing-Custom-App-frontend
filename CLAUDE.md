@@ -57,7 +57,7 @@ Filters and paging are local state; sorting is client-side on the current page o
 New buttons use `Button`; the `.btn*` classes and MUI `<Button>` in older screens are legacy until migrated.
 New tab bars use `Tabs` (built on MUI `Tabs`/`Tab`; `items` with `label` / `to` / `icon` / `badge`, `value` + `onChange`, `actions` slot; tokens `--tabs-*`; MUI 9 names the tab row `.MuiTabs-list`);
 the 5 older bars written directly with the `.tab-bar` / `.tab-link` classes share the same look through the tokens (not the same code) and stay until migrated.
-New dropdowns use `Dropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`; tokens `--field-*` / `--menu-*`);
+New dropdowns use `Dropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`, `searchable` = a Search box in the menu (built-in filter on `label` / `searchText`, off by default); tokens `--field-*` / `--menu-*`);
 new search boxes use `SearchInput` (`value` + `onChange(text)`; debounce in the page); the native `<select className="input-field">` and `.input-field` search boxes in older screens are legacy until migrated.
 New data tables use `Table` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<Pager />}`;
 helpers `TableLink`, `TableActionButton`; tokens `--table-*`) with `TableToolbar` (`search` / `filters` / `actions` slots) above and `StatusBadge` (`tone` warning|info|success|danger|neutral = `status.color`) for status pills.
@@ -69,7 +69,7 @@ New on / off switches use `Toggle` (Figma Toggle, on MUI Switch, role="switch"; 
 the `.sap-toggle` / `.email-toggle` hand-written toggles (`ToggleSwitch` in `integrationUi.jsx` and `emailUI.jsx`) are legacy until migrated.
 New document / PDF panels use `DocumentPreview` (Figma "Document Preview"; controlled, no API calls: `files` `{ id, fileName, url }`, `selectedId` + `onSelect`, `onAddAttachment`, `onClose`, `onEmail` + `emailDisabled`, `attachmentCount` + `onAttachments`, `onExpand`, `error`, `children` instead of the PDF frame; tokens `--docpreview-*`);
 Invoice Details still uses the older `InvoicePdfViewer` and `.pdf-panel*` classes until it is migrated.
-New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; visual `Toast`, tokens `--toast-*`);
+New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; they slide down at the top centre and stay 2.5 s; visual `Toast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
 Page-level loading uses `useLoader()` (`const id = loader.show(message?)`, then `loader.hide(id)` in a `finally`; the dimmed overlay shows only after 200 ms and blocks clicks;
 visual `Loader`, `variant="inline"` for in-place spinners; tokens `--loader-*`). Small spinners inside buttons (`Loader2` + `.spin`) and "Loading…" text rows in older screens stay until migrated.

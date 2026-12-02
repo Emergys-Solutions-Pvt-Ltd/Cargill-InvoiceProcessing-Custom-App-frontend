@@ -26,6 +26,57 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-02 — Dropdown: optional Search box in the menu (Feature: ui-dropdown-search)
+**Agent:** frontend-agent · **Status:** Done (build + lint; compared with Figma node 49:8239 and the behaviour tested in the playground in the browser) · **Handoffs:** none
+
+### What changed
+- `src/components/Dropdown.jsx` — new `searchable` prop (default `false`: nothing changes without it) and `searchPlaceholder`. The menu gets the Figma Search row (36px row, 29px box, grey fill, search icon, "Search" placeholder) as its first row. Typing filters the options (contains, ignoring case and accents) by `label` or an option's `searchText`; chosen options stay chosen while hidden; the text clears after the menu has closed; ArrowDown goes from the box to the list; Enter picks the first match (closes in single mode, toggles in multiple mode); Escape closes; a clear (x) shows while there is text; "No records found" shows when nothing matches. Works for single and multiple. The box stays at the top while a long list scrolls; it sits outside the `listbox`, so screen readers still hear a plain list of options.
+  Built through MUI Menu's `slots.list` (a `SearchableList` wrapper around `MenuList`); hidden options stay in the list, disabled, so MUI keeps the chosen value and its keyboard movement skips them.
+- `src/components/dropdownParts.js` — `MenuOption` takes `filteredOut` (hides a row).
+- `src/assets/icons/table/dropdown-search.svg` (new) — the Figma search icon, downloaded and scanned clean; it differs from `table-search.svg` (stroke 1.3 and #9CA3AF against 1.5 and #6B7280), so both stay. The clear cross is the existing `table-search-clear.svg`.
+- `src/index.css` — `--menu-search-bg` token (Gray/50); `src/playground/InputsSection.jsx` — searchable examples (single, multiple with accents, a 40-item list). No new locale keys (`search`, `clearSearch`, `noRecords` already exist in both languages).
+- `CLAUDE.md`, `DECISIONS.md` (D-FE-018).
+
+### Why
+User request: add a search box to the dropdown component, configurable (show or hide), from the Figma node.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Figma draws the Search row only in the checkbox menu; single mode with search is derived (confirm with the designer), as are the clear cross, the "No records found" line and the 4px / 3.5px spacing around the row.
+- The box shows exactly the Figma look (1px Gray/300 border, Gray/50 fill) in every state: it has no focus border or ring, because it takes focus as soon as the menu opens and the ring looked like a second border. The text cursor marks the focus.
+- The filter is client-side only (no `onSearch` callback): a page that loads options from the server needs a follow-up.
+- A `label` that is not a string needs a `searchText`, otherwise it cannot be matched.
+
+---
+
+## 2026-12-02 — Toasts slide down from the top centre, 2.5 s (Feature: ui-toast)
+**Agent:** frontend-agent · **Status:** Done (build + lint; timing, position, stacking, X, hover pause checked in the playground in the browser) · **Handoffs:** none
+
+### What changed
+- `src/context/ToastProvider.jsx` — toasts are centred horizontally at the top of the window (were top-right), slide down from the top edge (0.3 s), stay fully visible for 2.5 s for every type (were Success / Info 4 s, Warning / Danger 6 s) and slide back up (0.3 s); the X closes with the same slide-out. Several toasts stack downwards in the centre. MUI Snackbar's timer is 2.8 s because it starts while the toast slides in. Hover or keyboard focus still pauses the timer (it restarts for half the time when it ends). With "reduce motion" set in the system there is no slide.
+  A closed toast now stays in the list until its slide-out ends, so `toast.dismiss(id)` also slides out.
+- `src/playground/FeedbackSection.jsx` — caption updated; the "danger" button called a method that does not exist (`toast.danger`, the API is `toast.error`): fixed.
+
+### Why
+User request: the toast should slide down from the top for 2.5 s and be centred horizontally.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- 2.5 s is short for long error messages (chosen: all four types). Hover or focus pauses the timer, and the X closes earlier.
+- Toast width is still 400 px (max the window minus 48 px).
+
+---
+
 ## 2026-12-02 — Not-allowed cursor on every disabled control (Feature: ui-disabled-cursor)
 **Agent:** frontend-agent · **Status:** Done (build + lint; every control checked in the playground in the browser) · **Handoffs:** none
 

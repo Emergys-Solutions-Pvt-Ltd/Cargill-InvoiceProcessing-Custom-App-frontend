@@ -27,10 +27,12 @@ export const MENU_PROPS = {
 
 // 36px row, 16px sides, 14px label. `checkable` rows (multi-select) show their state with the box, so they get no selected tint.
 // (fixed `height`: MUI's own `min-height: auto` from the sm breakpoint would beat a min-height here)
-export const MenuOption = styled(MenuItem, { shouldForwardProp: (prop) => prop !== 'checkable' })(({ checkable }) => ({
+// `filteredOut` (hidden by the menu's search) is kept in the list, disabled, so MUI's keyboard movement skips it and a selected option stays selected
+export const MenuOption = styled(MenuItem, { shouldForwardProp: (prop) => prop !== 'checkable' && prop !== 'filteredOut' })(({ checkable, filteredOut }) => ({
   boxSizing: 'border-box',
   height: 36,
   minHeight: 36,
+  ...(filteredOut && { display: 'none' }),
   padding: '0 16px',
   gap: 6,
   fontFamily: 'inherit',

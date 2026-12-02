@@ -25,10 +25,10 @@ const FeedbackSection = () => {
           <Toast type="info">A long message wraps up to three lines and then ends with an ellipsis. A long message wraps up to three lines and then ends with an ellipsis. A long message wraps up to three lines and then ends with an ellipsis.</Toast>
         </div>
       </Demo>
-      <Demo title="useToast(): shows a toast in the corner of the window">
+      <Demo title="useToast(): slides a toast down from the top centre of the window (2.5 s)">
         <Row>
           {TYPES.map((type) => (
-            <Button key={type} variant="secondary" color={type === 'danger' ? 'danger' : 'default'} size="xs" onClick={() => toast[type](`Example ${type} toast`)}>{type}</Button>
+            <Button key={type} variant="secondary" color={type === 'danger' ? 'danger' : 'default'} size="xs" onClick={() => toast[type === 'danger' ? 'error' : type](`Example ${type} toast`)}>{type}</Button>
           ))}
         </Row>
       </Demo>

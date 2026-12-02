@@ -1,12 +1,16 @@
-import React, { useContext, useId } from 'react';
+import React, { useContext, useId, useState } from 'react';
 import Select from '@mui/material/Select';
+import MenuList from '@mui/material/MenuList';
 import InputBase from '@mui/material/InputBase';
+import ButtonBase from '@mui/material/ButtonBase';
 import { styled } from '@mui/material/styles';
 import { LanguageContext } from '../context/LanguageContext';
 import { MENU_PROPS, MenuOption } from './dropdownParts';
 import chevronIcon from '../assets/icons/table/dropdown-chevron.svg';
 import inlineChevronIcon from '../assets/icons/table/dropdown-chevron-inline.svg';
 import checkIcon from '../assets/icons/table/dropdown-check.svg';
+import searchIcon from '../assets/icons/table/dropdown-search.svg';
+import clearIcon from '../assets/icons/table/table-search-clear.svg';
 
 /*
  * Dropdown of the design system, on MUI Select: Figma "LATAM Invoice Workflow" > Input Field (node 10:9731), the toolbar
@@ -18,10 +22,16 @@ import checkIcon from '../assets/icons/table/dropdown-check.svg';
  *   <Dropdown labelPosition="inline" label={t('status', 'Status')} options={statusOptions} value={status} onChange={setStatus} />
  *   <Dropdown multiple label={t('country', 'Country')} options={countries} value={picked} onChange={setPicked} />
  *
- * options        [{ value, label, disabled? }]
+ * options        [{ value, label, disabled?, searchText? }]
  * value          the chosen option value; an array when `multiple`
  * onChange       (value) => void; an array when `multiple`
  * multiple       rows show a checkbox (Figma "Country" menu) and the menu stays open; the field lists the chosen labels
+ * searchable     shows a Search box as the first row of the menu (Figma node 49:8239; default false, so nothing changes without it).
+ *                Typing filters the options (contains, ignoring case and accents) by `label`, or by `searchText` when the label is not a plain
+ *                string; chosen options stay chosen while hidden. The text clears when the menu closes, ArrowDown moves from the box to the
+ *                list, Enter picks the first match, a clear (x) button shows while there is text, and "No records found" shows when nothing matches.
+ *                Works for single and multiple; the box stays at the top while the list scrolls (single mode is derived: Figma draws it for multiple).
+ * searchPlaceholder  text of the Search box (default "Search")
  * label          text of the field. labelPosition "top" (default, the form field: 32px, grey fill) or "inline" (the toolbar
  *                filter: label beside a 34px white field, as Status in the invoice list)
  * placeholder    shown while nothing is chosen (default "Select")
@@ -137,6 +147,92 @@ const Checked14 = styled('img')({ display: 'block', flexShrink: 0, width: 14, he
 const TopChevron = ({ className }) => <img src={chevronIcon} alt="" aria-hidden="true" className={className} />;
 const InlineChevron = ({ className }) => <img src={inlineChevronIcon} alt="" aria-hidden="true" className={className} />;
 
+// Search row of the menu. Figma: a 36px row (16px at the sides) holding a 29px box with 8px inside, grey fill, 4px radius;
+// 4px of the menu's own padding sit above it. It stays at the top while a long list scrolls.
+const SearchRow = styled('div')({
+  position: 'sticky',
+  top: 0,
+  zIndex: 1,
+  padding: '7.5px 16px 3.5px',
+  backgroundColor: 'var(--menu-bg)',
+});
+
+const SearchField = styled(InputBase)({
+  boxSizing: 'border-box',
+  width: '100%',
+  height: 29,
+  // the 1px border sits inside the Figma frame: 8px drawn = 7px + border
+  padding: '0 7px',
+  gap: 8,
+  border: '1px solid var(--field-border)',
+  borderRadius: 4,
+  backgroundColor: 'var(--menu-search-bg)',
+  fontFamily: 'inherit',
+  fontSize: 12,
+  fontWeight: 400,
+  lineHeight: 1.5,
+  color: 'var(--field-text)',
+  // Figma draws one plain box (1px Gray/300 border). The box takes the keyboard focus the moment the menu opens, so it shows no
+  // focus border or ring (the text cursor marks it); a ring here would look like a second border around it.
+  '& input': { height: 'auto', padding: 0, '&::placeholder': { color: 'var(--field-caption)', opacity: 1 } },
+  // the browser draws its own clear cross in search fields: ours replaces it
+  '& input::-webkit-search-cancel-button, & input::-webkit-search-decoration': { WebkitAppearance: 'none', display: 'none' },
+});
+
+const SearchImage = styled('img')({ display: 'block', flexShrink: 0, width: 16, height: 16 });
+
+// 12px cross in a 16px hit area (as in SearchInput)
+const SearchClear = styled(ButtonBase)({
+  flexShrink: 0,
+  width: 16,
+  height: 16,
+  margin: '0 -2px',
+  borderRadius: 4,
+  '&:hover': { backgroundColor: 'var(--menu-hover-bg)' },
+  '&.Mui-focusVisible': { outline: '2px solid var(--field-focus)', outlineOffset: 0 },
+  '& img': { display: 'block', width: 12, height: 12 },
+});
+
+const NoMatches = styled('div')({ padding: '8px 16px 12px', fontSize: 14, lineHeight: 1.5, color: 'var(--field-caption)' });
+
+const normalize = (text) => String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const firstOption = (from) => from.closest('[data-dropdown-search]')?.querySelector('[role="option"]:not([aria-disabled="true"])');
+
+// The menu's list when `searchable`: MUI's MenuList with the Search row above it (outside the listbox, so screen readers
+// still hear a plain list of options). It receives the search state through `slotProps.list` of the Menu.
+const SearchableList = ({ searchValue, onSearchChange, searchPlaceholder, clearLabel, emptyText, noMatches, children, ref, ...listProps }) => (
+  <div data-dropdown-search="">
+    <SearchRow>
+      <SearchField
+        autoFocus
+        value={searchValue}
+        placeholder={searchPlaceholder}
+        onChange={(event) => onSearchChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            firstOption(event.currentTarget)?.focus();
+          } else if (event.key === 'Enter') {
+            event.preventDefault();
+            firstOption(event.currentTarget)?.click();
+          }
+        }}
+        inputProps={{ type: 'search', 'aria-label': searchPlaceholder }}
+        startAdornment={<SearchImage src={searchIcon} alt="" />}
+        endAdornment={searchValue ? (
+          <SearchClear aria-label={clearLabel} onClick={() => onSearchChange('')}>
+            <img src={clearIcon} alt="" />
+          </SearchClear>
+        ) : undefined}
+      />
+    </SearchRow>
+    {/* focus starts in the Search box, not on an option */}
+    <MenuList ref={ref} {...listProps} autoFocus={false} autoFocusItem={false}>{children}</MenuList>
+    {noMatches && <NoMatches role="status">{emptyText}</NoMatches>}
+  </div>
+);
+
 const Dropdown = ({
   label,
   labelPosition = 'top',
@@ -144,6 +240,8 @@ const Dropdown = ({
   value,
   onChange,
   multiple = false,
+  searchable = false,
+  searchPlaceholder,
   placeholder,
   startIcon,
   helperText,
@@ -163,6 +261,34 @@ const Dropdown = ({
   const look = labelPosition === 'inline' ? 'inline' : 'top';
   const current = multiple ? (Array.isArray(value) ? value : []) : (value ?? '');
   const emptyText = placeholder ?? t('select', 'Select');
+
+  // search: the options are all kept (hidden ones are disabled), so MUI keeps knowing the chosen value
+  const [query, setQuery] = useState('');
+  const needle = searchable ? normalize(query.trim()) : '';
+  const isMatch = (option) => needle === '' || normalize(option.searchText ?? option.label).includes(needle);
+  const noMatches = needle !== '' && !options.some(isMatch);
+  const placeholderText = searchPlaceholder ?? t('search', 'Search');
+  const menuProps = searchable
+    ? {
+      ...MENU_PROPS,
+      slots: { list: SearchableList },
+      slotProps: {
+        ...MENU_PROPS.slotProps,
+        // the 4px above the options is the Search row's; the list keeps 4px at the bottom
+        list: {
+          sx: { padding: '0 0 4px' },
+          searchValue: query,
+          onSearchChange: setQuery,
+          searchPlaceholder: placeholderText,
+          clearLabel: t('clearSearch', 'Clear search'),
+          emptyText: t('noRecords', 'No records found'),
+          noMatches,
+        },
+        // clear the text once the menu has faded out, not while it closes
+        transition: { onExited: () => setQuery('') },
+      },
+    }
+    : MENU_PROPS;
 
   const labelOf = (item) => options.find((option) => option.value === item)?.label ?? String(item);
   const renderValue = (selected) => {
@@ -191,7 +317,7 @@ const Dropdown = ({
         error={error}
         renderValue={renderValue}
         IconComponent={look === 'inline' ? InlineChevron : TopChevron}
-        MenuProps={MENU_PROPS}
+        MenuProps={menuProps}
         SelectDisplayProps={{
           'aria-label': label ? undefined : ariaLabel,
           'aria-describedby': helperText ? captionId : undefined,
@@ -200,8 +326,9 @@ const Dropdown = ({
       >
         {options.map((option) => {
           const checked = multiple && current.includes(option.value);
+          const filteredOut = !isMatch(option);
           return (
-            <MenuOption key={option.value} value={option.value} disabled={option.disabled} checkable={multiple}>
+            <MenuOption key={option.value} value={option.value} disabled={option.disabled || filteredOut} filteredOut={filteredOut} checkable={multiple}>
               {multiple && (checked ? <Checked14 src={checkIcon} alt="" /> : <Box14 />)}
               {option.label}
             </MenuOption>

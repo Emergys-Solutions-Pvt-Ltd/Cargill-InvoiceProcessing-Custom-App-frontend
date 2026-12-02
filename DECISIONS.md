@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-018 — 2026-12-02 — Dropdown search: optional `searchable` prop, built-in filter only
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: `Dropdown` gets a `searchable` boolean (default off, so existing dropdowns look exactly as before) that shows the Figma Search row (node 49:8239) at the top of the menu, for both single and multiple selection. The filter is built in (contains, ignoring case and accents, on `label` or `searchText`); there is no `onSearch` callback. The Figma search icon was downloaded, scanned and used unchanged.
+- Why: no change for the 3-option filters and forms that do not need search; the Figma shows the box only on a long checkbox list; a built-in filter covers the lists we have, and a server-side search can be added when a screen needs it.
+- Rejected alternatives: search shown by default; `searchable="auto"` (shown from 8 options); search only for `multiple`; a built-in filter plus an `onSearch` callback.
+- Status: applied without being asked, to confirm: the single-select search row and the clear cross, empty line and spacing of the box are derived (Figma draws only the multiple menu with the box idle). The box has no focus border or ring (user: it looked like an extra border): it keeps the Figma look in every state.
+
+---
+
 ### D-FE-017 — 2026-12-02 — Toggle: new component only, "No Action" = disabled look
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: new `src/components/Toggle.jsx` (named as in Figma) on MUI Switch from node 49:8187. Two values (`checked` true / false); Figma's third state "No Action" (pale Gray/200 track, grey text) is the `disabled` look, not a value.

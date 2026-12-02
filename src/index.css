@@ -160,6 +160,7 @@ button, input, select, textarea {
   --menu-bg: #ffffff;
   --menu-text: #374151;                 /* Gray/700: option labels */
   --menu-shadow: 0 6px 9.7px 4px rgba(0, 0, 0, 0.1);
+  --menu-search-bg: #f9fafb;            /* Gray/50: the Search box at the top of a menu (node 49:8239) */
   --checkbox-bg: #f1f6fc;               /* Secondary/50: unchecked box */
   --checkbox-border: #9ca3af;           /* Gray/400 */
   /* derived */

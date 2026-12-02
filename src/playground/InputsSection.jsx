@@ -7,12 +7,17 @@ import { Demo, Row } from './playgroundUi';
 const STATIONS = ['ARG - Rosario Port', 'ARG - Bahia Blanca', 'BRA - Santos Terminal', 'URU - Nueva Palmira', 'PAR - Villeta Dock']
   .map((name) => ({ value: name, label: name }));
 const COUNTRIES = ['Argentina', 'Brazil', 'Chile', 'Paraguay', 'Uruguay'].map((name) => ({ value: name, label: name }));
+const COUNTRIES_ACCENTS = ['Argentina', 'Brasil', 'Chile', 'Paraguay', 'Perú', 'Uruguay', 'México', 'Panamá'].map((name) => ({ value: name, label: name }));
+const CITIES = Array.from({ length: 40 }, (_, i) => `City ${String(i + 1).padStart(2, '0')}`).map((name) => ({ value: name, label: name }));
 const STATUSES = [{ value: 'ALL', label: 'All' }, { value: 'pending', label: 'Pending' }, { value: 'processed', label: 'Processed' }];
 
 const InputsSection = () => {
   const [station, setStation] = useState('');
   const [countries, setCountries] = useState(['Chile', 'Paraguay']);
   const [status, setStatus] = useState('ALL');
+  const [searchStation, setSearchStation] = useState('');
+  const [searchCountries, setSearchCountries] = useState(['Chile', 'Paraguay']);
+  const [city, setCity] = useState('');
   const [query, setQuery] = useState('');
   const [chips, setChips] = useState(['Argentina', 'Brazil', 'Chile', 'Paraguay', 'Uruguay']);
 
@@ -25,6 +30,14 @@ const InputsSection = () => {
           <Dropdown multiple label="Country" options={COUNTRIES} value={countries} onChange={setCountries} />
         </div>
         <p className="mt-3 text-[13px] text-(--text-secondary)">Vendor: {station || '(none)'} / Countries: {countries.join(', ') || '(none)'}</p>
+      </Demo>
+      <Demo title="Dropdown with a Search box in the menu (searchable): single, multiple, a long list (the box stays at the top)">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,288px))] items-start gap-6">
+          <Dropdown searchable label="Vendor Name (single)" options={STATIONS} value={searchStation} onChange={setSearchStation} />
+          <Dropdown searchable multiple label="Country (multiple)" options={COUNTRIES_ACCENTS} value={searchCountries} onChange={setSearchCountries} />
+          <Dropdown searchable searchPlaceholder="Type a city" label="Long list (40 cities)" options={CITIES} value={city} onChange={setCity} />
+        </div>
+        <p className="mt-3 text-[13px] text-(--text-secondary)">Vendor: {searchStation || '(none)'} / Countries: {searchCountries.join(', ') || '(none)'} / City: {city || '(none)'}</p>
       </Demo>
       <Demo title="Dropdown: start icon + helper text, error, disabled, no label (aria-label)">
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,288px))] items-start gap-6">
