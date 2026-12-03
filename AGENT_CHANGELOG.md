@@ -26,6 +26,29 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-03 — Logout moved into a profile menu (Feature: top-header)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; menu opened, closed with Escape and Logout clicked in the browser on a temporary page with a mock session, no console errors) · **Handoffs:** none
+
+### What changed
+- `src/components/GlobalLayout.jsx` — the separate Logout icon button is gone; the profile (avatar, name, role) at the top right is now a button with a chevron that opens a MUI `Menu` with one row, Logout. The menu reuses `MENU_PROPS` / `MenuOption` of `dropdownParts.js` (same 8px radius, shadow, 36px rows as `AppDropdown`), anchored under the profile and aligned to its right edge, min width 160px. Escape, a click outside and the arrow keys come from MUI; focus returns to the profile on close. Logout closes the menu, signs out and goes to `/login` as before. The menu sets `disableScrollLock`: MUI otherwise puts `overflow: hidden` on `<body>` while a menu is open, which made the page's vertical scrollbar disappear (the document is the scroller here); the profile sits in the sticky header, so the open menu stays attached while the page scrolls. `AppDropdown` / `AppPager` menus still lock scroll (their anchors move with the page).
+- `src/index.css` — `.user-chip-btn` (button reset, hover / open tint, focus ring) and `.user-chip-chevron` (turns 180 degrees while open).
+- `src/locales/en.json`, `es.json` — new key `profileMenu` (aria-label of the profile button); `logout` already existed.
+
+### Why
+User request: logout inside a dropdown opened by clicking the profile, with the same dropdown look as the design-system component.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- The real app was not opened (it needs a backend); the check used the real `GlobalLayout` with a mock `AuthContext` and a memory router, then the temporary page was deleted.
+- The menu has one item. Other items (profile, language) can be added as more `MenuOption` rows.
+
+---
+
 ## 2026-12-02 — Responsive audit of the generic components (Feature: ui-responsive)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, production build passes; measured in the browser at 360x800, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x800 and 1920x1080; no console errors from the final code) · **Handoffs:** none
 

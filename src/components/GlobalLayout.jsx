@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Globe } from 'lucide-react';
+import Menu from '@mui/material/Menu';
+import { LogOut, Globe, ChevronDown } from 'lucide-react';
 import cargillLogo from '../assets/cargill_logo.svg';
 import toggleIcon from '../assets/icons/sidebar/sidebar-toggle.svg';
 import creditCardIcon from '../assets/icons/sidebar/sidebar-credit-card.svg';
@@ -17,6 +18,7 @@ import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
 import { storageService } from '../services/storage.service';
 import { APPS } from '../utils/appHelper';
+import { MENU_PROPS, MenuOption } from './dropdownParts';
 
 // Figma sidebar icons: a grey and a green (active item) SVG for each
 const APP_ICONS = {
@@ -26,6 +28,18 @@ const APP_ICONS = {
 };
 const FALLBACK_APP_ICON = APP_ICONS.sjo;
 const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
+
+// Profile menu = the AppDropdown menu panel (same radius, shadow and rows), opening under the profile and aligned to its right edge
+const PROFILE_MENU_ID = 'profile-menu';
+const PROFILE_MENU_PROPS = {
+  ...MENU_PROPS,
+  anchorOrigin: { vertical: 'bottom', horizontal: 'right' },
+  transformOrigin: { vertical: 'top', horizontal: 'right' },
+  slotProps: {
+    ...MENU_PROPS.slotProps,
+    paper: { sx: { ...MENU_PROPS.slotProps.paper.sx, minWidth: 160 } },
+  },
+};
 
 const getInitials = (name = '') =>
   name
@@ -102,7 +116,12 @@ const GlobalLayout = () => {
   };
   const toggleLabel = collapsed ? t('expandMenu', 'Expand menu') : t('collapseMenu', 'Collapse menu');
 
+  // Profile menu (top right): the element it hangs from, or null when closed
+  const [profileAnchor, setProfileAnchor] = useState(null);
+  const closeProfileMenu = () => setProfileAnchor(null);
+
   const handleLogout = () => {
+    closeProfileMenu();
     logout();
     navigate('/login');
   };
@@ -127,17 +146,38 @@ const GlobalLayout = () => {
             <Globe size={15} />
             {language === 'en' ? 'ES' : 'EN'}
           </button>
-          <button type="button" className="icon-btn" onClick={handleLogout} title={t('logout')}>
-            <LogOut size={15} />
-          </button>
 
-          <div className="user-chip">
+          {/* Profile: opens the same menu panel as AppDropdown, with Logout inside */}
+          <button
+            type="button"
+            className={`user-chip user-chip-btn ${profileAnchor ? 'open' : ''}`}
+            onClick={(event) => setProfileAnchor(event.currentTarget)}
+            aria-haspopup="menu"
+            aria-expanded={!!profileAnchor}
+            aria-controls={profileAnchor ? PROFILE_MENU_ID : undefined}
+            aria-label={t('profileMenu', 'Profile menu')}
+          >
             <span className="avatar">{getInitials(user?.name)}</span>
             <div>
               <div className="user-chip-name">{user?.name}</div>
               <div className="user-chip-role">{roleLabel}</div>
             </div>
-          </div>
+            <ChevronDown className="user-chip-chevron" size={16} aria-hidden="true" />
+          </button>
+          <Menu
+            id={PROFILE_MENU_ID}
+            anchorEl={profileAnchor}
+            open={!!profileAnchor}
+            onClose={closeProfileMenu}
+            // keep the page scrollbar: the profile sits in the sticky header, so the open menu stays attached while the page scrolls
+            disableScrollLock
+            {...PROFILE_MENU_PROPS}
+          >
+            <MenuOption onClick={handleLogout}>
+              <LogOut size={16} aria-hidden="true" />
+              {t('logout', 'Logout')}
+            </MenuOption>
+          </Menu>
         </div>
       </header>
 

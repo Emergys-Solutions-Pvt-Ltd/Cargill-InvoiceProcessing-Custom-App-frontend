@@ -898,6 +898,22 @@ select.input-field option {
   padding-left: 0.5rem;
 }
 
+/* The profile is a button that opens the profile menu (Logout) */
+.user-chip-btn {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.user-chip-btn:hover,
+.user-chip-btn.open { background: #f7f5f1; }
+.user-chip-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.user-chip-chevron { flex-shrink: 0; color: var(--text-secondary); transition: transform 0.15s ease; }
+.user-chip-btn.open .user-chip-chevron { transform: rotate(180deg); }
+
 .avatar {
   width: 34px;
   height: 34px;
