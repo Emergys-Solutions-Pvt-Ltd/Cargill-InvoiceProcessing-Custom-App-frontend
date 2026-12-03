@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview …) and the helper module `dropdownParts.js`
+- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview …) and the helper module `dropdownParts.js`
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -74,6 +74,8 @@ New on / off switches use `AppToggle` (Figma Toggle, on MUI Switch, role="switch
 the `.sap-toggle` / `.email-toggle` hand-written toggles (`ToggleSwitch` in `integrationUi.jsx` and `emailUI.jsx`) are legacy until migrated.
 New document / PDF panels use `AppDocumentPreview` (Figma "Document Preview"; controlled, no API calls: `files` `{ id, fileName, url }`, `selectedId` + `onSelect`, `onAddAttachment`, `onClose`, `onEmail` + `emailDisabled`, `attachmentCount` + `onAttachments`, `onExpand`, `error`, `children` instead of the PDF frame; tokens `--docpreview-*`);
 Invoice Details still uses the older `InvoicePdfViewer` and `.pdf-panel*` classes until it is migrated.
+New page shells use `AppPageHeader` (Figma General Payments, node 49:11050: `title`, `subtitle`, optional `actions`; 20px / 13px, tokens `--pageheader-*`; no outer margin, space it with `gap-5` on the parent) and `AppTabbedCard` (the 12px card with the grey `AppTabs` strip and a white body with 20px padding: `items` / `value` / `onChange` / `actions` as AppTabs, `children` = the page; token `--card-border`).
+Which apps already use the new Figma screens is one list: `usesNewDesign(appId)` in `src/utils/appHelper.js` (`NEW_DESIGN_APPS`, now `GP`). `AppLayout` (shell: AppPageHeader + AppTabbedCard) and `InvoiceList` (AppTableToolbar + AppTable + AppPager) branch on it; SJO and ROSPBU keep the old screens until their Figma frames arrive: add the id to the list to move an app over.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; they slide down at the top centre and stay 2.5 s; visual `AppToast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
 Page-level loading uses `useLoader()` (`const id = loader.show(message?)`, then `loader.hide(id)` in a `finally`; the dimmed overlay shows only after 200 ms and blocks clicks;

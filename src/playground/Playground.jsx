@@ -3,6 +3,7 @@ import { LanguageContext } from '../context/LanguageContext';
 import { Section } from './playgroundUi';
 import ButtonsSection from './ButtonsSection';
 import TabsSection from './TabsSection';
+import PageSection from './PageSection';
 import InputsSection from './InputsSection';
 import ToggleSection from './ToggleSection';
 import TableSection from './TableSection';
@@ -22,6 +23,7 @@ import DialogsSection from './DialogsSection';
 const SECTIONS = [
   { id: 'buttons', title: 'AppButton', note: 'Primary / Secondary x colour x size, tertiary and text link, icons, disabled.', Content: ButtonsSection },
   { id: 'tabs', title: 'AppTabs', note: 'Button tabs, link tabs and the scrolling bar.', Content: TabsSection },
+  { id: 'page', title: 'AppPageHeader, AppTabbedCard', note: 'The page shell of the new screens: title and subtitle, then the rounded card with the tab strip and the page content.', Content: PageSection },
   { id: 'inputs', title: 'AppInputField, AppDropdown, AppSearchInput, AppChip', note: 'Text fields (password eye, multiline), form dropdowns and the toolbar filter (single, multiple, with search), the search box, chips.', Content: InputsSection },
   { id: 'toggle', title: 'AppToggle', note: 'ON / OFF switch with text on the right or OFF / ON around it, and the disabled (No Action) look.', Content: ToggleSection },
   { id: 'table', title: 'AppTable, AppTableToolbar, AppStatusBadge, AppPager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },

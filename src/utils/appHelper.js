@@ -9,6 +9,13 @@ export const APPS = [
 ];
 
 /**
+ * Apps whose screens already follow the new Figma design (AppPageHeader + AppTabbedCard shell, AppTable list).
+ * The others keep the old screens until their Figma frames arrive: add an id here to move an app over.
+ */
+const NEW_DESIGN_APPS = ['GP'];
+export const usesNewDesign = (appId) => NEW_DESIGN_APPS.includes(appId);
+
+/**
  * Helper to get human-readable app name from appId slug or location pathname
  */
 export const getAppName = (appId, pathname = '') => {

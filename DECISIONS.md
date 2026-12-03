@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-022 — 2026-12-03 — New Figma screens roll out per app: GP first, one switch
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: the General Payments screen (Figma node 49:11050) is built for GP only. `usesNewDesign(appId)` in `appHelper.js` is the single list of apps on the new design; `AppLayout` and `InvoiceList` branch on it, SJO and ROSPBU keep their old screens. Two generic components came out of the frame: `AppPageHeader` and `AppTabbedCard`. Dates keep the repo rule (MM/DD/YYYY via `dateTime.js`) although the Figma sample reads like DD/MM/YYYY. Columns follow Figma without its unlabeled numeric column and without a View column; Reports tab left out until it has a design; the inline success banner became `useToast()`, the Create and Bulk Upload modals are unchanged.
+- Why: SJO and ROSPBU have no Figma yet; a switch keeps the rollout reversible and cheap (one id per app), and the generic pieces are reusable by the next screens.
+- Rejected alternatives: new design for all three apps at once (changes SJO / ROSPBU without a design); DD/MM/YYYY app-wide or only in this list; a disabled or placeholder Reports tab; wrapping the legacy modals in AppModal without a Figma.
+- Status: applied.
+
+---
+
 ### D-FE-021 — 2026-12-02 — Responsive: wrap or ellipsis inside the component, no API or desktop change
 - Decided by: inferred from the task spec (confirm)
 - Decision: the generic components stay inside their container at any width. Labels of Primary / Secondary buttons, Toggle, Dropdown (top) and InputField wrap; option labels in menus get an ellipsis; DocumentPreview header and file row wrap. Tertiary / Link buttons keep one line (fixed Figma height). The inline Dropdown keeps its 129px minimum width. No new props, no breakpoints: the fixes are `flex-wrap`, `maxWidth` and `overflowWrap`, so the 1440x800 design is unchanged.

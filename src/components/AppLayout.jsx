@@ -3,7 +3,9 @@ import { Outlet, NavLink, useParams, useLocation } from 'react-router-dom';
 import { FileText, Users } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
-import { APPS, getAppName } from '../utils/appHelper';
+import { APPS, getAppName, usesNewDesign } from '../utils/appHelper';
+import AppPageHeader from './AppPageHeader';
+import AppTabbedCard from './AppTabbedCard';
 
 /** Shell of one invoice app: title + tabs (Invoices / Team Assignment) + the current page. */
 const AppLayout = () => {
@@ -16,6 +18,22 @@ const AppLayout = () => {
   const app = APPS.find((a) => a.id === appId);
   const appName = app ? t(app.nameKey, app.name) : getAppName(appId, location.pathname);
   const basePath = `/app/${appId}`;
+
+  // New Figma design (General Payments so far): header + tab card; the other apps keep the old shell below
+  if (usesNewDesign(appId)) {
+    const tabs = [
+      { id: 'invoices', label: t('invoicesMenu', 'Invoices'), to: `${basePath}/invoices` },
+      ...(isAdmin() ? [{ id: 'team', label: t('teamAssignment', 'Team Assignment'), to: `${basePath}/team` }] : []),
+    ];
+    return (
+      <div className="flex flex-col gap-5">
+        <AppPageHeader title={appName} subtitle={t('appSubtitle', 'Search, review, and assign invoices for this application.')} />
+        <AppTabbedCard aria-label={appName} items={tabs}>
+          <Outlet context={{ appName, appId }} />
+        </AppTabbedCard>
+      </div>
+    );
+  }
 
   return (
     <div>

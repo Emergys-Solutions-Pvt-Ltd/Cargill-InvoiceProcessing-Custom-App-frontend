@@ -26,6 +26,74 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-03 — Copyright line at the end of every signed-in page (Feature: app-shell)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page at 1440x800: text width 286px as in Figma, 12px Inter Medium, Gray/600, centred in the content area; on a short page it sits 8px above the window edge, on a long page it follows the content) · **Handoffs:** none
+
+### What changed
+- `src/components/GlobalLayout.jsx` — the `<Outlet />` is wrapped in `.main-page` and followed by `<footer className="app-copyright">` with `t('copyright', { year })`; the year is `new Date().getFullYear()`.
+- `src/index.css` — `.main-content` is a flex column (page grows, footer after it) with bottom padding 8px (was 2rem; the footer now gives the space); `.main-page`, `.app-copyright`, token `--copyright-text` (#4b5563).
+- `src/locales/en.json`, `es.json` — `copyright` with a `{year}` placeholder ("Todos los derechos reservados." in ES).
+
+### Why
+Figma node 49:11294 (the text was missing from the app). The user chose: after the scrolling content (not fixed), all signed-in pages, current year automatically.
+
+### Cross-repo impact
+- None.
+
+### Still to do / known issues
+- Figma centres the text on the whole 1440px screen; here it is centred in the content area (845px at 1440), 125px to the right of the Figma position. Not on the login page (not asked).
+
+---
+
+## 2026-12-03 — App shell aligned with the Figma frame: 58px header, 30px content padding (Feature: gp-invoice-list)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; measured in the browser at 1440x800 on a temporary page: header 58px, content at x=280 / y=88, 1130px wide, 30px right margin, no page overflow) · **Handoffs:** none
+
+### What changed
+- `src/index.css` — `--header-height` 56px -> 58px (Figma "Navbar White", node 49:11049); `.main-content` padding `1.5rem 1.75rem 2rem` -> `30px 30px 2rem` (frame 49:11050 sits 30px from the navbar, sidebar and right edge).
+
+### Why
+The user asked to align the shell with the Figma frame (answer to the question left open by the General Payments entry below, which noted the 2px / 8px difference).
+
+### Cross-repo impact
+- None.
+
+### Still to do / known issues
+- The shell is shared, so every page (SJO, ROSPBU, Settings) moves by 6px down/right and the header is 2px taller; only the GP screens were checked against Figma. Look at the other pages once.
+- The sidebar still does not collapse on phones (see the entry below).
+
+---
+
+## 2026-12-03 — General Payments invoices screen from Figma (Feature: gp-invoice-list)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mock session and a mocked API at 1440x800 against the Figma frame, then 1920x1080, 1366x768, 1024x768, 768x1024 and 390x844 for overflow) · **Handoffs:** none
+
+### What changed
+- `src/components/AppPageHeader.jsx` (new) — page title (20px SemiBold) + subtitle (13px) with an optional actions slot; tokens `--pageheader-title` / `--pageheader-subtitle` in `index.css`.
+- `src/components/AppTabbedCard.jsx` (new) — the 12px card from the frame: the grey `AppTabs` strip on top, a white 20px-padded body below; token `--card-border`.
+- `src/components/AppLayout.jsx` — for apps in `usesNewDesign()` the shell is `AppPageHeader` + `AppTabbedCard` (tabs Invoices and, for admins, Team Assignment, as link tabs) around the `<Outlet>`; other apps keep the old shell.
+- `src/pages/app/InvoiceList.jsx` — for those apps the list is `AppTableToolbar` (`AppSearchInput`, inline Status `AppDropdown`, secondary `AppButton` Bulk Upload, primary Create Invoice) + `AppTable` + `AppPager`. Columns: Invoice ID (SemiBold link that opens the invoice), Reception Date, Email Reception Date, 1a / 2a Invoice, Country Station, Vendor Name, CUIT, Status (`AppStatusBadge`, tone = the status colour of /lookups); no View column (as in Figma); sorting stays client-side on the current page. Load errors now show in the table (new `loadInvoicesFailed` key). The inline green success banner became `useToast().success()` for every app. The old toolbar / table / pager JSX stays for SJO and ROSPBU. Create and Bulk Upload modals are untouched.
+- `src/utils/appHelper.js` — `usesNewDesign(appId)` (list `NEW_DESIGN_APPS`, now `GP`).
+- `src/locales/en.json`, `es.json` — `loadInvoicesFailed`; EN `appSubtitle` now has Figma's comma ("Search, review, and assign ...", shown on all three apps).
+- `src/playground/PageSection.jsx` + `Playground.jsx` — playground section for the two new components. `CLAUDE.md` — layout list, reuse-first paragraph, `usesNewDesign`.
+
+### Why
+User request: build the whole General Payments screen from Figma node 49:11050, reusing the existing components and suggesting new reusable ones. Choices made with the user: GP only, repo date format kept, Figma columns without the unknown numeric column, no Reports tab, two generic components, banner to toast with the modals untouched.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Dates stay MM/DD/YYYY (repo rule) although the Figma sample reads like DD/MM/YYYY; the email date has no semicolon (`formatDateTime`).
+- The Figma frame sits 30px from the navbar and sidebar and the navbar is 58px; the app shell uses 24px / 28px padding and a 56px header (sidebar / header work, not this frame): the content is 2px left and 8px higher than the design.
+- Figma's sixth column ("2A Invoice" twice, values 2 to 5) has no known API field and was left out; Figma's header typos (Country STation, VenDOR, last column "CUIT") were not copied.
+- Team Assignment and Invoice Details (still old screens) now sit inside the white tab card with 20px padding for GP; they were not opened with a real backend.
+- The shell's 250px sidebar does not collapse on phones, so the GP content gets very narrow at 390px (no page overflow); the shell is outside this task.
+- Reports tab, modals and SJO / ROSPBU screens wait for their Figma frames.
+
+---
+
 ## 2026-12-03 — Logout moved into a profile menu (Feature: top-header)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; menu opened, closed with Escape and Logout clicked in the browser on a temporary page with a mock session, no console errors) · **Handoffs:** none
 

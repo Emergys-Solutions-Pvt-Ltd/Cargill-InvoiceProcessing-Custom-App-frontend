@@ -4,16 +4,26 @@ import { apiClient } from '../../services/network.service';
 import { LanguageContext } from '../../context/LanguageContext';
 import {
   Eye, Search, Filter, ChevronUp, ChevronDown, ArrowUpDown,
-  ChevronLeft, ChevronRight, Plus, X, CheckCircle, Upload, FileSpreadsheet,
+  ChevronLeft, ChevronRight, Plus, X, Upload, FileSpreadsheet,
   Download, Trash2, AlertCircle, FileUp
 } from 'lucide-react';
-import { getAppName } from '../../utils/appHelper';
+import { getAppName, usesNewDesign } from '../../utils/appHelper';
 import { useStatuses } from '../../services/statuses';
 import {
   isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SjoFlagBadges, SJO_FLAGS
 } from '../../components/SjoInvoiceFields';
 import { AppField } from '../../components/AppFormField';
 import { formatDate, formatDateTime, todayLocal, toUtcIso } from '../../utils/dateTime';
+import { useToast } from '../../context/ToastContext';
+import AppButton from '../../components/AppButton';
+import AppTable, { AppTableLink } from '../../components/AppTable';
+import AppTableToolbar from '../../components/AppTableToolbar';
+import AppSearchInput from '../../components/AppSearchInput';
+import AppDropdown from '../../components/AppDropdown';
+import AppStatusBadge from '../../components/AppStatusBadge';
+import AppPager from '../../components/AppPager';
+import uploadIcon from '../../assets/icons/table/table-upload.svg';
+import plusIcon from '../../assets/icons/table/table-plus.svg';
 
 const VENDORS_LIST = [
   { name: 'Molinos Agro S.A.', cuit: '30-50001234-9' },
@@ -74,6 +84,8 @@ const InvoiceList = () => {
   const { t } = useContext(LanguageContext);
   const statuses = useStatuses();
   const sjo = isSjoApp(appId);
+  // New Figma list (toolbar, AppTable, AppPager) for the apps that moved over; the others keep the old list below
+  const modern = usesNewDesign(appId);
   const sjoOptions = useSjoOptions(sjo);
   const [assignees, setAssignees] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
@@ -104,6 +116,7 @@ const InvoiceList = () => {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
   // 4. Column Sorting (Local) State
   const [sortColumn, setSortColumn] = useState('');
@@ -111,7 +124,6 @@ const InvoiceList = () => {
 
   // Single Create Invoice Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
   const [newInvoiceData, setNewInvoiceData] = useState({
     id: '',
     invoice1a: '',
@@ -132,10 +144,9 @@ const InvoiceList = () => {
   const [bulkUploading, setBulkUploading] = useState(false);
   const [bulkError, setBulkError] = useState(null);
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 4000);
-  };
+  // Success messages use the global toast (top centre), not an inline banner
+  const toast = useToast();
+  const showToast = (msg) => toast.success(msg);
 
   // --- Single Invoice Handlers ---
   const handleOpenCreateModal = () => {
@@ -469,6 +480,7 @@ const InvoiceList = () => {
   useEffect(() => {
     const fetchInvoices = async () => {
       setLoading(true);
+      setLoadError(null);
       try {
         const response = await apiClient.get(`/apps/${appId}/invoices`, {
           params: {
@@ -490,6 +502,8 @@ const InvoiceList = () => {
         }
       } catch (error) {
         console.error('Failed to fetch invoices', error);
+        // the text is chosen when drawn (the translation is not a dependency of this effect)
+        setLoadError({ detail: apiErrorText(error, '') });
       } finally {
         setLoading(false);
       }
@@ -566,6 +580,26 @@ const InvoiceList = () => {
     { key: 'cuit', label: t('cuit'), sortKey: 'cuit' }
   ];
 
+  // Columns of the new list (Figma node 49:11050; `width` = its column width, a minimum). The id opens the invoice, so there is no View column.
+  const openInvoice = (inv) => navigate(`/app/${appId}/invoices/${inv.id}`, { state: { appName } });
+  const gpColumns = [
+    { key: 'id', label: t('invoiceId'), sortKey: 'id', width: 119, render: (inv) => <AppTableLink strong onClick={() => openInvoice(inv)}>{inv.id}</AppTableLink> },
+    { key: 'receptionDate', label: t('receptionDate'), sortKey: 'receptionDate', width: 151, render: (inv) => formatDate(inv.receptionDate || inv.date, '-') },
+    { key: 'emailReceptionDate', label: t('emailReceptionDate'), sortKey: 'emailReceptionDate', width: 188, render: (inv) => formatDateTime(inv.emailReceptionDate, '-') },
+    { key: 'invoice1a', label: t('firstInvoice'), sortKey: 'invoice1a', width: 155 },
+    { key: 'invoice2a', label: t('secondInvoice'), sortKey: 'invoice2a', width: 155 },
+    { key: 'countryStation', label: t('countryStation'), sortKey: 'countryStation', width: 147 },
+    { key: 'vendorName', label: t('vendorName'), sortKey: 'vendorName', width: 109, render: (inv) => inv.vendorName || inv.customer || '-' },
+    { key: 'cuit', label: t('cuit'), sortKey: 'cuit', width: 150 },
+    {
+      key: 'status',
+      label: t('status'),
+      sortKey: 'status',
+      width: 150,
+      render: (inv) => <AppStatusBadge tone={statuses.find((s) => s.code === inv.status)?.color || 'neutral'}>{getStatusLabel(inv.status)}</AppStatusBadge>
+    }
+  ];
+
   const cellInput = 'p-[0.3rem_0.5rem] text-[0.82rem]';
 
   /** Bulk upload row for SJO; list cells keep a value from a file that is not a known option, marked "?". */
@@ -619,13 +653,72 @@ const InvoiceList = () => {
 
   return (
     <div>
-      {/* Toast Notification Banner */}
-      {toastMessage && (
-        <div className="bg-[rgba(34,197,94,0.15)] border border-[#22c55e] text-[#22c55e] p-[0.6rem_1rem] rounded-[8px] text-[0.85rem] flex items-center gap-2 mb-5">
-          <CheckCircle size={18} /> {toastMessage}
-        </div>
-      )}
-
+      {modern ? (
+        <>
+          {/* Figma General Payments (node 49:11050): search, Status filter and the two actions, then the table with its footer */}
+          <AppTableToolbar
+            className="mb-4"
+            search={(
+              <AppSearchInput
+                value={searchQuery}
+                placeholder={t('searchInvoicesPlaceholder')}
+                onChange={(text) => {
+                  setSearchQuery(text);
+                  setPage(1);
+                }}
+              />
+            )}
+            filters={(
+              <AppDropdown
+                labelPosition="inline"
+                label={t('status', 'Status')}
+                options={[{ value: 'ALL', label: t('all', 'All') }, ...statuses.map((s) => ({ value: s.code, label: getStatusLabel(s.code) }))]}
+                value={statusFilter}
+                onChange={(value) => {
+                  setStatusFilter(value);
+                  setPage(1);
+                }}
+              />
+            )}
+            actions={(
+              <>
+                <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={handleOpenBulkModal}>
+                  {t('bulkUpload', 'Bulk Upload')}
+                </AppButton>
+                <AppButton size="xs" startIcon={<img src={plusIcon} alt="" />} onClick={handleOpenCreateModal}>
+                  {t('createInvoice', 'Create Invoice')}
+                </AppButton>
+              </>
+            )}
+          />
+          <AppTable
+            columns={gpColumns}
+            rows={sortedInvoices}
+            rowKey="id"
+            sortKey={sortColumn}
+            sortDirection={sortDirection}
+            onSort={handleSort}
+            loading={loading}
+            error={loadError ? (loadError.detail || t('loadInvoicesFailed', 'Failed to load the invoices.')) : undefined}
+            emptyMessage={t('noInvoicesFound')}
+            footer={(
+              <AppPager
+                page={page}
+                limit={limit}
+                totalItems={totalItems}
+                totalPages={totalPages}
+                loading={loading}
+                onPageChange={setPage}
+                onLimitChange={(value) => {
+                  setLimit(value);
+                  setPage(1);
+                }}
+              />
+            )}
+          />
+        </>
+      ) : (
+      <>
       {/* Toolbar: Search Box, Filter & Actions (Single Create & Bulk Upload) */}
       <div className="flex-between mb-5 gap-4 flex-wrap">
         {/* Search Box */}
@@ -790,6 +883,9 @@ const InvoiceList = () => {
           </button>
         </div>
       </div>
+
+      </>
+      )}
 
       {/* Single Create Invoice Modal */}
       {showCreateModal && (

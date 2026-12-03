@@ -238,7 +238,11 @@ const GlobalLayout = () => {
         </aside>
 
         <main className="main-content">
-          <Outlet />
+          <div className="main-page">
+            <Outlet />
+          </div>
+          {/* Figma copyright line (node 49:11294): after the page content, at the bottom when the page is short */}
+          <footer className="app-copyright">{t('copyright', { year: new Date().getFullYear() })}</footer>
         </main>
       </div>
     </div>

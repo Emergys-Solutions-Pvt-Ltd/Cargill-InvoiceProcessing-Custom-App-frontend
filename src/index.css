@@ -31,7 +31,7 @@
   --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.04);
   --radius: 10px;
   --radius-sm: 6px;
-  --header-height: 56px;
+  --header-height: 58px;                /* Figma "Navbar White" (node 49:11049) */
 }
 
 * {
@@ -146,6 +146,14 @@ button, input, select, textarea {
   --tabs-text: #4b5563;                 /* Gray/600: tab label */
   --tabs-text-hover: #1f2a37;           /* Gray/800: hover is not drawn in Figma */
   --tabs-active: #00843d;               /* Primary: selected label and 3px line */
+}
+
+/* Page header and tab card tokens: Figma "LATAM Invoice Workflow" > General Payments (node 49:11050), used by AppPageHeader.jsx and AppTabbedCard.jsx. */
+:root {
+  --pageheader-title: #111928;          /* Gray/900 */
+  --pageheader-subtitle: #6b7280;       /* Gray/500 */
+  --card-border: #e5e7eb;               /* Gray/200: the 1px frame of the tab card */
+  --copyright-text: #4b5563;            /* Gray/600: the copyright line under the page content (node 49:11294) */
 }
 
 /* Field + menu tokens: Figma "LATAM Invoice Workflow" > Input Field (node 10:9731), toolbar filter (10:9247), Dropdown Menu (10:10061 / 10:10049)
@@ -952,8 +960,27 @@ select.input-field option {
 .main-content {
   flex: 1;
   min-width: 0;
-  padding: 1.5rem 1.75rem 2rem;
+  /* Figma General Payments (node 49:11050): the content starts 30px from the navbar, the sidebar and the right edge */
+  padding: 30px 30px 8px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-page {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* Figma copyright line (node 49:11294): Inter Medium 12px, Gray/600, centred; follows the page content */
+.app-copyright {
+  flex-shrink: 0;
+  padding: 24px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.61;
+  color: var(--copyright-text);
 }
 
 /* Sidebar: Figma "LATAM Invoice Workflow" > Sidebar (node 10:6662); colours are the --sidebar-* tokens above. */
