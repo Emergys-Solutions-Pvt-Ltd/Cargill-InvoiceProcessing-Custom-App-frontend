@@ -22,6 +22,7 @@ import AppSearchInput from '../../components/AppSearchInput';
 import AppDropdown from '../../components/AppDropdown';
 import AppStatusBadge from '../../components/AppStatusBadge';
 import AppPager from '../../components/AppPager';
+import BulkUploadModal from '../../components/BulkUploadModal';
 import uploadIcon from '../../assets/icons/table/table-upload.svg';
 import plusIcon from '../../assets/icons/table/table-plus.svg';
 
@@ -139,6 +140,8 @@ const InvoiceList = () => {
 
   // Bulk Invoice Upload Modal State
   const [showBulkModal, setShowBulkModal] = useState(false);
+  // New Figma Bulk Upload (BulkUploadModal) for the apps on the new design; the state above belongs to the old modal of SJO / ROSPBU
+  const [showNewBulkModal, setShowNewBulkModal] = useState(false);
   const [bulkData, setBulkData] = useState([]);
   const [bulkFileName, setBulkFileName] = useState('');
   const [bulkUploading, setBulkUploading] = useState(false);
@@ -682,7 +685,7 @@ const InvoiceList = () => {
             )}
             actions={(
               <>
-                <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={handleOpenBulkModal}>
+                <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={() => setShowNewBulkModal(true)}>
                   {t('bulkUpload', 'Bulk Upload')}
                 </AppButton>
                 <AppButton size="xs" startIcon={<img src={plusIcon} alt="" />} onClick={handleOpenCreateModal}>
@@ -1054,7 +1057,20 @@ const InvoiceList = () => {
         </div>
       )}
 
-      {/* Bulk Invoice Upload Modal */}
+      {/* New Bulk Upload (Figma node 49:8660), General Payments */}
+      {modern && showNewBulkModal && (
+        <BulkUploadModal
+          appId={appId}
+          onClose={() => setShowNewBulkModal(false)}
+          onUploaded={(count) => {
+            setShowNewBulkModal(false);
+            setReloadKey((k) => k + 1);
+            showToast(t('uploadSuccess', { count }));
+          }}
+        />
+      )}
+
+      {/* Bulk Invoice Upload Modal (old look: SJO / ROSPBU) */}
       {showBulkModal && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.8)] backdrop-blur-[8px] z-1000 flex items-center justify-center p-6">
           <div className="glass-panel w-full max-w-[880px] max-h-[90vh] overflow-y-auto p-8 bg-(--bg-color) border border-(--border-color) shadow-[0_25px_50px_rgba(0,0,0,0.6)] rounded-[12px]">

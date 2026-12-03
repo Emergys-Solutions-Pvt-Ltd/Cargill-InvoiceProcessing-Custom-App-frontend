@@ -157,6 +157,18 @@ button, input, select, textarea {
   --copyright-text: #4b5563;            /* Gray/600: the copyright line under the page content (node 49:11294) */
 }
 
+/* File drop area tokens: Figma "LATAM Invoice Workflow" > File Upload (node 49:8675), used by AppFileUpload.jsx. */
+:root {
+  --upload-bg: #f9fafb;                 /* Gray/50 */
+  --upload-border: #e5e7eb;             /* Gray/200: the dashed border */
+  --upload-border-hover: #d1d5db;       /* Gray/300: hover is not drawn in Figma */
+  --upload-text: #374151;               /* Gray/700: "Click to upload or drag and drop" */
+  --upload-hint: #6b7280;               /* Gray/500: "Supports CSV, JSON, TXT or PDF Files" */
+  --upload-icon: #9ca3af;               /* Gray/400: the upload icon (colour read off the frame) */
+  --upload-active: #00843d;             /* Primary: focus and dragging-over border (not drawn in Figma) */
+  --upload-active-bg: #e8f4ec;          /* Primary Light: dragging-over fill (not drawn in Figma) */
+}
+
 /* Field + menu tokens: Figma "LATAM Invoice Workflow" > Input Field (node 10:9731), toolbar filter (10:9247), Dropdown Menu (10:10061 / 10:10049)
    and Search input (10:9241), used by AppDropdown.jsx and AppSearchInput.jsx. Tokens marked "derived" are not drawn in Figma: confirm with the designer. */
 :root {

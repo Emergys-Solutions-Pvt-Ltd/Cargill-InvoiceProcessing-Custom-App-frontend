@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-023 — 2026-12-03 — GP Bulk Upload: Figma modal, rows kept, no invented values
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: the General Payments Bulk Upload (Figma node 49:8660) is the new `BulkUploadModal` with the `AppFileUpload` drop area. It opens empty (Upload disabled). After a file is chosen the editable rows table shows under the drop area in the same modal. The file is read as is: a missing column stays empty, an empty optional field is left out of the request, and rows without Invoice ID, Vendor Name, CUIT or Country Station are marked and block Upload. PDF files are refused with a message (they cannot be read in the browser). SJO and ROSPBU keep the old modal.
+- Why: the old modal opened with two sample rows and filled gaps with random IDs, a hard-coded vendor list and a default amount, which could reach the API; the Figma frame draws an empty start.
+- Rejected alternatives: a file-name-only modal without the row preview (loses editing); a two-step modal (needs a layout Figma does not draw); keeping the default values and the sample rows.
+- Status: applied.
+
+---
+
 ### D-FE-022 — 2026-12-03 — New Figma screens roll out per app: GP first, one switch
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: the General Payments screen (Figma node 49:11050) is built for GP only. `usesNewDesign(appId)` in `appHelper.js` is the single list of apps on the new design; `AppLayout` and `InvoiceList` branch on it, SJO and ROSPBU keep their old screens. Two generic components came out of the frame: `AppPageHeader` and `AppTabbedCard`. Dates keep the repo rule (MM/DD/YYYY via `dateTime.js`) although the Figma sample reads like DD/MM/YYYY. Columns follow Figma without its unlabeled numeric column and without a View column; Reports tab left out until it has a design; the inline success banner became `useToast()`, the Create and Bulk Upload modals are unchanged.

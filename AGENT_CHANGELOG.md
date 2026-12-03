@@ -26,6 +26,31 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-03 — General Payments Bulk Upload from Figma: AppFileUpload + BulkUploadModal (Feature: gp-bulk-upload)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: modal 700x332 as in Figma, CSV with a quoted comma, JSON and PDF drops, required-field marks, Upload blocked / enabled, a failing and a successful POST with the exact body, toast and list reload, 390px width without overflow; the real API was not called) · **Handoffs:** none
+
+### What changed
+- `src/components/AppFileUpload.jsx` (new, generic) — Figma File Upload (node 49:8675): dashed drop area, click to choose or drag a file, `accept` / `hint` / `fileName` / `disabled` / `onSelect(file)`; hidden native input keeps keyboard focus; tokens `--upload-*` in `index.css`.
+- `src/components/BulkUploadModal.jsx` (new, feature) — Figma Modal (node 49:8660) on `AppModal`: Template button (downloads the sample CSV), the drop area, editable rows table (`AppTable` + `AppInputField` + `AppDropdown` for the status), Add Row / remove, Cancel / Upload. Upload posts `{ invoices }` to `/apps/{appId}/invoices/bulk` with a 120 s timeout, then `onUploaded(count)`; API errors show in the modal.
+- `src/utils/bulkInvoices.js` (new) — reads CSV / TXT (comma, semicolon or tab, quoted cells) and JSON into rows, the template CSV, required-field check, request body (empty optional fields left out).
+- `src/pages/app/InvoiceList.jsx` — the GP (new design) Bulk Upload button opens `BulkUploadModal`; success closes it, reloads the list and shows the toast. The old modal and its handlers stay for SJO and ROSPBU.
+- `src/locales/en.json`, `es.json` — `bulkUploadHint`, `bulkTemplate`, `bulkSupports`, `bulkPdfUnsupported`, `bulkNoRows`, `bulkUploadFailed`, `upload`, `fileUploadClick`, `fileUploadOrDrag`, `fileUploadReplace`.
+- `src/playground/FileUploadSection.jsx` + `Playground.jsx` — playground section for AppFileUpload. `CLAUDE.md` — layout list and reuse-first paragraph; `DECISIONS.md` — D-FE-023.
+
+### Why
+The user pointed to the Bulk Upload modal frame and asked to link it to the Bulk Upload action in General Payments. Choices (multiple choice, all recommended): keep the editable row preview under the drop area, invent no values for missing columns, open empty.
+
+### Cross-repo impact
+- Backend: the GP request now omits empty optional fields and no longer sends a made-up `emailReceptionDate`, `status` or `amount` when the file has none; if `/apps/{appId}/invoices/bulk` needs any of them, say so (no handoff raised).
+
+### Still to do / known issues
+- PDF is listed as supported in the Figma text but cannot be read in the browser: a dropped PDF shows a message. A server-side PDF import would need a backend endpoint (not invented).
+- The row preview, its Alert and the empty / selected-file looks are derived (Figma draws only the empty modal); the upload icon is lucide `Upload` and its colour (`#9ca3af`) is read off the frame image.
+- Rows are matched to the template columns by position (header detected by the words invoice / vendor), not by header name.
+- Not opened against a real backend.
+
+---
+
 ## 2026-12-03 — Sidebar submenu follows the Figma frame (Feature: app-shell)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; measured in the browser on a temporary page at 1440x800 with Settings open: rows 33px tall at x=28, 192px wide, 41px apart, first row 48px under the item, tree line at x=18; EN and ES labels fit on one line) · **Handoffs:** none
 

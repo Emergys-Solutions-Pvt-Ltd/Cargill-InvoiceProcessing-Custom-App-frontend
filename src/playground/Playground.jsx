@@ -7,6 +7,7 @@ import PageSection from './PageSection';
 import InputsSection from './InputsSection';
 import ToggleSection from './ToggleSection';
 import TableSection from './TableSection';
+import FileUploadSection from './FileUploadSection';
 import DocumentPreviewSection from './DocumentPreviewSection';
 import FeedbackSection from './FeedbackSection';
 import DialogsSection from './DialogsSection';
@@ -27,6 +28,7 @@ const SECTIONS = [
   { id: 'inputs', title: 'AppInputField, AppDropdown, AppSearchInput, AppChip', note: 'Text fields (password eye, multiline), form dropdowns and the toolbar filter (single, multiple, with search), the search box, chips.', Content: InputsSection },
   { id: 'toggle', title: 'AppToggle', note: 'ON / OFF switch with text on the right or OFF / ON around it, and the disabled (No Action) look.', Content: ToggleSection },
   { id: 'table', title: 'AppTable, AppTableToolbar, AppStatusBadge, AppPager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
+  { id: 'file-upload', title: 'AppFileUpload', note: 'The dashed drop area of the Bulk Upload modal: click to choose or drag a file onto it.', Content: FileUploadSection },
   { id: 'document-preview', title: 'AppDocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
   { id: 'feedback', title: 'AppToast, AppLoader', note: 'Messages and loading indicators, including the global useToast() / useLoader().', Content: FeedbackSection },
   { id: 'dialogs', title: 'AppModal, AppConfirmDialog', note: 'Dialogs with header, body and footer, and the delete confirmation.', Content: DialogsSection },
