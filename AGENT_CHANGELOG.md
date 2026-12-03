@@ -26,6 +26,25 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-03 — Sidebar submenu follows the Figma frame (Feature: app-shell)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; measured in the browser on a temporary page at 1440x800 with Settings open: rows 33px tall at x=28, 192px wide, 41px apart, first row 48px under the item, tree line at x=18; EN and ES labels fit on one line) · **Handoffs:** none
+
+### What changed
+- `src/index.css` — `.nav-submenu` / `.nav-subitem` redrawn after Figma node 70:8378 (the submenu was "derived" before): rows 33px (6px padding), 14px Regular, 8px gap, 192px wide, 28px from the item's left edge; a 1px vertical tree line (`.nav-submenu::before`) and a 13x15px rounded elbow into each row (`.nav-subitem::before`); the current page has no fill, only green SemiBold text (was a green fill, 13px Medium, 32px rows, 2px gap). New token `--sidebar-tree-line`.
+
+### Why
+The user pointed to the sidebar frame with the sub navigation open and asked to update the layout.
+
+### Cross-repo impact
+- None.
+
+### Still to do / known issues
+- The line colour (`#d0d5dd`) is read off the frame image: the generated code gives the stroke only as an SVG file, which was not downloaded.
+- Rows no longer clip long labels (the elbow is drawn outside the row box), so a very long translation would wrap instead of showing an ellipsis.
+- Not changed, differs from the frame text: "User" (app: "Users") and "MENU" (app: "MENU APPS"); the Settings item is filled only while a Settings page is open (Figma draws it filled with the submenu open on that page); hover fill is not drawn in Figma.
+
+---
+
 ## 2026-12-03 — Copyright line at the end of every signed-in page (Feature: app-shell)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page at 1440x800: text width 286px as in Figma, 12px Inter Medium, Gray/600, centred in the content area; on a short page it sits 8px above the window edge, on a long page it follows the content) · **Handoffs:** none
 

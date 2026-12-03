@@ -137,6 +137,7 @@ button, input, select, textarea {
   --sidebar-active-bg: #e8f4ec;         /* Primary Light */
   --sidebar-active-text: #00843d;       /* Primary Green */
   --sidebar-hover-bg: #f3f4f6;          /* Gray/100: hover is not drawn in Figma */
+  --sidebar-tree-line: #d0d5dd;         /* the line and elbows of the submenu (colour read off the frame, not in the generated code) */
 }
 
 /* Tab tokens: Figma "LATAM Invoice Workflow" > Tabs (nodes 10:9233 / 10:11903), used by .tab-bar / .tab-link in this file. */
@@ -1079,37 +1080,64 @@ select.input-field option {
   transform: rotate(180deg);
 }
 
-/* submenu: not drawn in Figma, derived from the item style */
+/*
+ * Submenu: Figma Sidebar (node 70:8378). The tree starts 8px under the section item (the item's 10px margin - 2px), the vertical line
+ * sits 18px from the item's left edge and each row has an elbow of 13 x 15px ending at the row's middle; rows are 33px tall
+ * (6px padding, 14px text), 8px apart, 192px wide starting 28px from the item's left edge.
+ */
 .nav-submenu {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: -2px 0 10px 17px;
-  padding-left: 12px;
-  border-left: 1px solid var(--sidebar-border);
+  gap: 8px;
+  margin: -2px 9px 10px 18px;
+  padding-left: 10px;
+}
+
+/* the vertical line runs down to where the last row's elbow starts (row top + 2.5px) */
+.nav-submenu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.5px;
+  bottom: 30.5px;
+  width: 1px;
+  background: var(--sidebar-tree-line);
 }
 
 .nav-subitem {
+  position: relative;
   display: flex;
   align-items: center;
-  height: 32px;
-  padding: 0 8px;
+  padding: 6px 8px;
   border-radius: 4px;
   color: var(--sidebar-text);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  /* no overflow clipping: the elbow below is drawn outside the row's box; long labels wrap */
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* the elbow: from the line down and to the right, ending at the middle of the row */
+.nav-subitem::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 2.5px;
+  width: 13px;
+  height: 15px;
+  border-left: 1px solid var(--sidebar-tree-line);
+  border-bottom: 1px solid var(--sidebar-tree-line);
+  border-bottom-left-radius: 8px;
 }
 
 .nav-subitem:hover {
   background: var(--sidebar-hover-bg);
 }
 
+/* the current page in the submenu: no fill, green semibold text (as drawn) */
 .nav-subitem.active {
-  background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
   font-weight: 600;
 }
