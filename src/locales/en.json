@@ -770,5 +770,9 @@
       "lineDescription": "Line Description",
       "observation": "Observation"
     }
+  },
+  "createInvoiceModal": {
+    "create": "Create",
+    "lookupsFailed": "Could not load the vendors and stations"
   }
 }

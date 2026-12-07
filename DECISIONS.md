@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-026 — 2026-12-07 — GP Create Invoice: real /lookups lists, CUIT auto-fill, locked generated ID
+- Decided by: user (chose each option in multiple-choice questions); the optional-field rules inferred from the API (confirm)
+- Decision: the Figma Create Invoice (82:12936) is `CreateInvoiceModal`, used for apps in `usesNewDesign()`. Vendor Name and Country Station options come from `GET /lookups` (not the hard-coded sample lists). Choosing a vendor fills its CUIT, which stays editable. The Invoice ID is generated in the browser (`INV-<APP>-nnnn`) and shown in a locked box, as the old modal did. Vendor, CUIT and amount are required; an empty Status, station or invoice number is not sent. The old email reception time ("10:00 AM") is dropped.
+- Why: the old modal sent fake sample vendors and a fixed email time; /lookups already has the real data.
+- Rejected alternatives: keeping the hard-coded lists; an empty, always-typed CUIT; letting the API generate the ID (the box could only show the prefix before saving).
+- Status: applied.
+
+---
+
 ### D-FE-025 — 2026-12-07 — CCPP Add New Entry: modal only, Product / Status added, typed dropdown-look fields
 - Decided by: user (chose each option in multiple-choice questions); the field mapping and date input inferred (confirm)
 - Decision: the Figma Add New Entry (82:11692) is `CcppAddModal`; only the modal is built (the redesigned CCPP list behind it in 82:11491 is not). Product and Status, required by the API but not drawn, are added as the first two fields. The 18 dropdown-looking fields are typed text with the chevron. "Linked Invoice" shows the open invoice's number, read-only, and is not sent. Figma "Select Line" = `takeLine`, "Order Line" = `line`, "Quantity" = `value`. Fields the API has but Figma does not draw are not sent. Receipt Date is a native date input with the calendar icon over its picker button.

@@ -23,6 +23,7 @@ import AppDropdown from '../../components/AppDropdown';
 import AppStatusBadge from '../../components/AppStatusBadge';
 import AppPager from '../../components/AppPager';
 import BulkUploadModal from '../../components/BulkUploadModal';
+import CreateInvoiceModal from '../../components/CreateInvoiceModal';
 import uploadIcon from '../../assets/icons/table/table-upload.svg';
 import plusIcon from '../../assets/icons/table/table-plus.svg';
 
@@ -890,8 +891,21 @@ const InvoiceList = () => {
       </>
       )}
 
-      {/* Single Create Invoice Modal */}
-      {showCreateModal && (
+      {/* New Create Invoice (Figma node 82:12936), General Payments */}
+      {modern && showCreateModal && (
+        <CreateInvoiceModal
+          appId={appId}
+          onClose={() => setShowCreateModal(false)}
+          onCreated={(id) => {
+            setShowCreateModal(false);
+            setReloadKey((k) => k + 1);
+            showToast(`${t('invoiceCreatedSuccess', 'Invoice created successfully!')} (${id})`);
+          }}
+        />
+      )}
+
+      {/* Single Create Invoice Modal (old look: SJO / ROSPBU) */}
+      {!modern && showCreateModal && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.75)] backdrop-blur-[8px] z-1000 flex items-center justify-center p-4">
           <div className={`glass-panel w-full ${sjo ? 'max-w-[660px]' : 'max-w-[580px]'} max-h-[92vh] overflow-y-auto p-8 bg-(--bg-color) border border-(--border-color) shadow-[0_25px_50px_rgba(0,0,0,0.5)]`}>
             <div className="flex-between mb-5">

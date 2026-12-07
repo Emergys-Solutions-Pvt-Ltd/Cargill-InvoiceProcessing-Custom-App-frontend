@@ -26,6 +26,34 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-07 — General Payments "Create Invoice" modal from Figma: CreateInvoiceModal (Feature: gp-create-invoice)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: modal 640x459 with body 316 and rows at 24 / 95 / 166 / 237 as in Figma, Cancel / Create at the Figma x positions, Create disabled until vendor, CUIT and amount are set, vendor choice fills the CUIT, the POST body holds only the filled fields, a failing POST shows an error toast and keeps the modal open, a successful one closes it, reloads the list and shows the success toast, ES texts; the real API was not called) · **Handoffs:** none
+
+### What changed
+- `src/components/CreateInvoiceModal.jsx` (new, feature) — Figma Create Invoice (82:12936) on `AppModal` (640 px, compact footer, 8 px radius): locked Invoice ID (generated `INV-<APP>-nnnn`, with the chevron), Vendor Name and Country Station dropdowns filled from `GET /lookups`, CUIT, 1a / 2a Invoice, Amount, Status, Cancel (neutral) and Create. It posts `POST /apps/{appId}/invoices` itself and calls `onCreated(id)`.
+- `src/pages/app/InvoiceList.jsx` — for apps in `usesNewDesign()` (GP) Create Invoice opens `CreateInvoiceModal`; the old hand-rolled modal stays for SJO / ROSPBU (`!modern`).
+- `src/locales/en.json`, `es.json` — `createInvoiceModal.create`, `createInvoiceModal.lookupsFailed`.
+- `CLAUDE.md` — layout list and reuse-first paragraph; `DECISIONS.md` — D-FE-026.
+
+### Why
+The user asked for the next Figma screen (Create Invoice, node 82:12936).
+
+### Cross-repo impact
+- None (same POST /apps/{appId}/invoices and GET /lookups).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Required by the API and enforced by Create: vendor, CUIT and amount. An empty Status is not sent (the API uses Pending); empty optional fields are not sent. CUIT format is checked by the API only (its error shows in the toast).
+- The reception date is today (`todayLocal()`); the old modal's fixed "10:00 AM" email reception time is no longer sent (not in Figma).
+- The Invoice ID is random (4 digits) as before, so a duplicate is possible: the API answers 409 and a new modal gives a new ID.
+- Only vendors that already exist in `/lookups` can be chosen; the API can still create a vendor by CUIT, but the modal has no way to type a new vendor name (as in Figma).
+- Vendor and Country Station dropdowns are not searchable (not in Figma); a long vendor list may want `searchable`.
+- The old hard-coded VENDORS_LIST / STATIONS_LIST in `InvoiceList.jsx` are still used by the old modal and the old bulk modal.
+
+---
+
 ## 2026-12-07 — CCPP "Add New Entry" modal from Figma: CcppAddModal (Feature: gp-ccpp-add-entry)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: modal 640x576, body 433, scroller and 5 px scrollbar where Figma puts them, fields 288x32, footer buttons 72 / 56 x 34 at the Figma x positions, Add disabled until Product and Status are filled, POST body holds only the filled fields, a failing POST keeps the modal open with an error toast, a successful one closes it and adds the row, ES texts, 420 px width without overflow; the real API was not called) · **Handoffs:** none
 
