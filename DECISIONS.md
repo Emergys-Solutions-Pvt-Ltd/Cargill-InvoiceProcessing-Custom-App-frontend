@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-024 — 2026-12-07 — GP Invoice Details: Figma look, same editable fields, three tabs, no close X
+- Decided by: user (chose each option in multiple-choice questions); the last points (empty values, dates, card height) inferred from Figma and the repo rules (confirm)
+- Decision: the General Payments Invoice Details (Figma 49:11793 / 49:11795) is `GpInvoiceDetails`, chosen by `usesNewDesign()`. Editable fields stay the same as today (claim number, origin and destination city, assigned user, process, additional info); all other fields are shown with the grey read-only `AppReadOnlyField` exactly as drawn. Tabs are Details, CCPP and Audit History. The Document Preview has no close X. Fields with no API data show "-". Dates use MM/DD/YYYY. Claim Number is a numeric input and Additional Info a single line (max 1000). The card is `100vh - 184px` high so the page does not scroll at 800 px height. System-section columns (Figma 259 / 253 px) are equal.
+- Why: keeps the working save / send-back behaviour while matching the new design; no API fields are invented.
+- Rejected alternatives: making all fields editable (no write path in the API); dropping the Audit History tab (loses a working feature); a close X on the preview (nothing to close on a page).
+- Status: applied.
+
+---
+
 ### D-FE-023 — 2026-12-03 — GP Bulk Upload: Figma modal, rows kept, no invented values
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: the General Payments Bulk Upload (Figma node 49:8660) is the new `BulkUploadModal` with the `AppFileUpload` drop area. It opens empty (Upload disabled). After a file is chosen the editable rows table shows under the drop area in the same modal. The file is read as is: a missing column stays empty, an empty optional field is left out of the request, and rows without Invoice ID, Vendor Name, CUIT or Country Station are marked and block Upload. PDF files are refused with a message (they cannot be read in the browser). SJO and ROSPBU keep the old modal.

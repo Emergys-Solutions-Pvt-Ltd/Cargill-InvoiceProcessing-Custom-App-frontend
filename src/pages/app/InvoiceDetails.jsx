@@ -14,6 +14,8 @@ import {
   SjoFieldInputs, SjoFlagInputs, sjoFormFrom, emptySjoForm, missingSjoFields, useSjoOptions
 } from '../../components/SjoInvoiceFields';
 import { formatDate, formatDateTime } from '../../utils/dateTime';
+import { usesNewDesign } from '../../utils/appHelper';
+import GpInvoiceDetails from './GpInvoiceDetails';
 
 const isSjoInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'SJO';
 const isGppInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'GP';
@@ -179,7 +181,7 @@ const SF_FIELD_GROUPS = [
  *           Save / Send to previous team
  *   Right - PDF viewer (thumbnails + toolbar), attachment switcher, open / email / upload
  */
-const InvoiceDetails = () => {
+const LegacyInvoiceDetails = () => {
   const { invoiceId } = useParams();
   const { appId } = useOutletContext() || {};
   const { user } = useContext(AuthContext);
@@ -583,6 +585,12 @@ const InvoiceDetails = () => {
       )}
     </div>
   );
+};
+
+// Apps on the new Figma design (usesNewDesign: General Payments) get GpInvoiceDetails; SJO / ROSPBU keep this page until their frames arrive
+const InvoiceDetails = () => {
+  const { appId } = useOutletContext() || {};
+  return usesNewDesign(appId) ? <GpInvoiceDetails /> : <LegacyInvoiceDetails />;
 };
 
 export default InvoiceDetails;

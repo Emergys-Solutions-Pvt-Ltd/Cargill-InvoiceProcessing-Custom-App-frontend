@@ -10,13 +10,13 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard, AppFileUpload), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, BulkUploadModal, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview …) and the helper module `dropdownParts.js`
+- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard, AppFileUpload, AppReadOnlyField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, BulkUploadModal, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview …) and the helper module `dropdownParts.js`
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
 - `src/utils/` — `appHelper.js` (`APPS`, `getAppName`), `dateTime.js`
 - `src/config/env.js` — environment layer; `src/theme/` — MUI theme + Emotion/CSP-nonce provider
-- `src/pages/app/` — invoice work per app (InvoiceList, InvoiceDetails, RospbuInvoiceCreate, TeamAssignment)
+- `src/pages/app/` — invoice work per app (InvoiceList, InvoiceDetails, GpInvoiceDetails + gpInvoiceFields.js, RospbuInvoiceCreate, TeamAssignment)
 - `src/pages/settings/` — admin (Users, Configuration, `integrations/`, `email/`)
 - `playground.html` + `src/playground/` — dev-only component playground: `npm run dev`, open `/playground.html` (no login, no API calls, not in the production build: Vite builds `index.html` only).
   Every new design-system component gets a `<Name>Section.jsx` there (`<Demo>` blocks from `playgroundUi.jsx`) and one line in the `SECTIONS` list of `Playground.jsx`; the EN / ES switch in its header changes the components' own texts.
@@ -78,6 +78,8 @@ New page shells use `AppPageHeader` (Figma General Payments, node 49:11050: `tit
 Which apps already use the new Figma screens is one list: `usesNewDesign(appId)` in `src/utils/appHelper.js` (`NEW_DESIGN_APPS`, now `GP`). `AppLayout` (shell: AppPageHeader + AppTabbedCard) and `InvoiceList` (AppTableToolbar + AppTable + AppPager) branch on it; SJO and ROSPBU keep the old screens until their Figma frames arrive: add the id to the list to move an app over.
 New file pickers use `AppFileUpload` (Figma File Upload, node 49:8675: the dashed drop area; `accept`, `hint`, `fileName`, `disabled`, `onSelect(file)`; it only picks the file, reading and sending are the caller's; tokens `--upload-*`).
 The GP Bulk Upload is `BulkUploadModal` (Figma Modal, node 49:8660: `appId`, `onClose`, `onUploaded(count)`; it reads CSV / TXT / JSON with `utils/bulkInvoices.js`, shows editable rows, posts `{ invoices }` to `/apps/{appId}/invoices/bulk`); `InvoiceList` opens it for apps in `usesNewDesign()`, SJO / ROSPBU keep the old bulk modal.
+New read-only form values use `AppReadOnlyField` (Figma display box of Invoice Details; `label`, `value`, `icon` chevron|calendar, `emptyText` default "-", `width`; tokens `--field-*`).
+The GP Invoice Details is `GpInvoiceDetails` (Figma 49:11793 / 49:11795; `InvoiceDetails` picks it for `usesNewDesign()` apps, SJO / ROSPBU keep `LegacyInvoiceDetails`): its 11 sections / 108 fields are listed in `gpInvoiceFields.js`, only claim number, cities, assigned user, process and additional info are editable; `AppLayout` renders the bare outlet for `/app/:appId/invoices/:id` on new-design apps; `AppTabbedCard` takes `bodyClassName`.
 New success / error messages use `useToast()` (`toast.success|info|warning|error(message)`; they slide down at the top centre and stay 2.5 s; visual `AppToast`, tokens `--toast-*`);
 the hand-written `setTimeout` toasts and notices in older screens are legacy until migrated.
 Page-level loading uses `useLoader()` (`const id = loader.show(message?)`, then `loader.hide(id)` in a `finally`; the dimmed overlay shows only after 200 ms and blocks clicks;

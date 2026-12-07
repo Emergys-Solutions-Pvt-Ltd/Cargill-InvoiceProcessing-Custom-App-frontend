@@ -26,6 +26,37 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-07 — General Payments Invoice Details from Figma: GpInvoiceDetails + AppReadOnlyField (Feature: gp-invoice-details)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: back link, tab card 1130 wide, fields 32 px, footer buttons, scrolling form card, edit -> Save PUT + toast, Send to Previous Team dialog, CCPP and Audit tabs, email preview modal, ES texts, 900 px width without overflow; the real API was not called) · **Handoffs:** none
+
+### What changed
+- `src/components/AppReadOnlyField.jsx` (new, generic) — the grey display box of the Figma Invoice Details form: `label`, `value`, `icon` chevron|calendar, `emptyText` (default "-"), `width`; ellipsis plus tooltip for long values; tokens `--field-*`.
+- `src/pages/app/GpInvoiceDetails.jsx` (new, feature) — the GP Invoice Details screen (Figma 49:11793 / 49:11795): Back to Invoice link, `AppTabbedCard` with Details / CCPP / Audit History, 11 form sections in a scrolling card, footer bar (Reset, Send to Previous Team, Save) and `AppDocumentPreview` on the right. Editable: claim number, origin and destination city, assigned user, process, additional info (same fields and calls as the old screen); everything else is read-only. One column under 1100 px.
+- `src/pages/app/gpInvoiceFields.js` (new) — the 11 sections / 108 fields and where each value comes from (`invoice`, `invoice.sfFields`).
+- `src/pages/app/InvoiceDetails.jsx` — the old component is now `LegacyInvoiceDetails`; the default export picks `GpInvoiceDetails` for apps in `usesNewDesign()`.
+- `src/components/AppLayout.jsx` — for new-design apps the invoice detail route renders a bare `<Outlet>` (no page header / card, the details page has its own).
+- `src/components/AppTabbedCard.jsx` — new `bodyClassName` prop (body padding / flex control).
+- `src/index.css` — token `--scrollbar-thumb` and the `.gp-form-scroll` rules (5 px scrollbar).
+- `src/locales/en.json`, `es.json` — `gpDetails.*` (UI texts, 11 section titles, 108 field labels).
+- `src/playground/ReadOnlyFieldSection.jsx` + `Playground.jsx` — playground section for AppReadOnlyField. `CLAUDE.md` — layout list and reuse-first paragraph; `DECISIONS.md` — D-FE-024.
+
+### Why
+The user asked for the next Figma screen (Invoice Details of General Payments) with every detail matched.
+
+### Cross-repo impact
+- None (no new endpoints; same GET invoice, PUT details, POST send-to-previous-team and attachments calls as before).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- 8 fields have no API data and show "-": AB Number (plain), Concatenate CUIT + Invoice Number, Expense Type (deprecated), Description (deprecated), Area (deprecated), Schedule Time, Email Notification Count, File Pending Email Notification.
+- Dates show MM/DD/YYYY (repo rule), not the DD/MM/YYYY drawn in Figma. The calendar icon is lucide `Calendar` (no SVG downloaded).
+- The details card height is `100vh - 184px` (min 560) so the page does not scroll at 1440x800; Figma's frame is 634 px tall.
+- SJO and ROSPBU keep the old Invoice Details screen.
+
+---
+
 ## 2026-12-03 — General Payments Bulk Upload from Figma: AppFileUpload + BulkUploadModal (Feature: gp-bulk-upload)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: modal 700x332 as in Figma, CSV with a quoted comma, JSON and PDF drops, required-field marks, Upload blocked / enabled, a failing and a successful POST with the exact body, toast and list reload, 390px width without overflow; the real API was not called) · **Handoffs:** none
 

@@ -21,6 +21,11 @@ const AppLayout = () => {
 
   // New Figma design (General Payments so far): header + tab card; the other apps keep the old shell below
   if (usesNewDesign(appId)) {
+    // Invoice Details (Figma node 49:11795) is a full page of its own: "Back to Invoice" and its own tab card, without this header
+    if (/^\/app\/[^/]+\/invoices\/[^/]+/.test(location.pathname)) {
+      return <Outlet context={{ appName, appId }} />;
+    }
+
     const tabs = [
       { id: 'invoices', label: t('invoicesMenu', 'Invoices'), to: `${basePath}/invoices` },
       ...(isAdmin() ? [{ id: 'team', label: t('teamAssignment', 'Team Assignment'), to: `${basePath}/team` }] : []),
