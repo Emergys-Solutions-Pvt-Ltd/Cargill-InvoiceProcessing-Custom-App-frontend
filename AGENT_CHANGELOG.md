@@ -26,6 +26,159 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-08 — New Report opens the report builder directly (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done (build; lint 36 = baseline; checked in the browser against the mocked API) · **Handoffs:** none
+
+### What changed
+- `src/pages/app/Reports.jsx` — "New Report" goes straight to `/app/:appId/reports/new` (no type dialog).
+- `src/pages/app/ReportBuilder.jsx` — a new report shows a Report Type dropdown (Invoices default / Invoice History, with its hint); changing it reloads the fields and starts the columns, filters and options again from that type's defaults. A saved report shows its type as text (the type of a saved report cannot change). `?type=` still preselects the type.
+- `src/components/ReportTypeModal.jsx` — deleted; `reportsChooseType` removed from both locale files; `CLAUDE.md` component list updated.
+
+### Why
+User request: remove the New Report type dialog and open the create page directly.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- None
+
+---
+
+## 2026-12-08 — Column chips removed from the report builder's Preview (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done (build; lint 36 = baseline; checked in the browser against the mocked API) · **Handoffs:** none
+
+### What changed
+- `src/pages/app/ReportBuilder.jsx` — the strip of selected-column chips above the preview table (drag / arrows to reorder, x to remove) is gone; columns are chosen only with the Fields panel checkboxes, a new one goes last. The whole Preview box is now the drop target for a dragged field. Unused `moveColumn`, `DRAG_COLUMN` and icons removed.
+- `src/locales/en.json`, `es.json` — unused keys removed: `reportsDropHere`, `reportsMoveLeft`, `reportsMoveRight`, `reportsRemoveColumn`, `reportsColumns`.
+
+### Why
+User request: "remove selected columns shown above result table on create/edit report page".
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Columns can no longer be reordered in the builder: they show in the order they were ticked (untick and tick again to move one to the end).
+
+---
+
+## 2026-12-08 — Checkboxes for columns in the report builder's Fields panel (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done (build; lint 36 = baseline; checked in the browser against the mocked API) · **Handoffs:** none
+
+### What changed
+- `src/pages/app/ReportBuilder.jsx` — each field of the Fields panel is a checkbox row: ticked = shown as a column (stays in step with the column chips), untick removes the column; drag to the preview still adds at a position.
+- `src/locales/en.json`, `es.json` — hint texts say "tick"; new `reportsRemoveColumnHint`; unused `reportsFieldUsed` removed.
+
+### Why
+User request: "Add Check box for column selection on left field selection area".
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- None
+
+---
+
+## 2026-12-08 — Report builder, report types, column chooser and field filters (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done (build; lint 36 warnings = baseline; checked in the browser against a mocked API: type chooser, builder fields / filters / time frame / grouping / preview, Save, Run Report, details columns chooser, filter Clear, Hide Details summary, Save, Export, Delete, Spanish) · **Handoffs:** none (backend + DB in the same change)
+
+### What changed
+- `src/components/ReportTypeModal.jsx` (new) — New Report first asks the report type: Invoices (one row per invoice) or Invoice History (one row per field change).
+- `src/pages/app/ReportBuilder.jsx` (new; routes `reports/new?type=` and `reports/:reportId/edit`) — Salesforce-style builder: Fields panel (Quick Find, type filter, History / Invoice / <app> groups; click or drag adds a column), Filters (field / operator / value, commas = any of), Show, Time Frame, Preview (column chips: drag, move, remove; Summarize by; Sort by / Order; Remove All Columns; first 10 rows from `POST /reports/preview`), Save / Save As / Close / Report Properties / Run Report.
+- `src/components/ReportPropertiesModal.jsx`, `src/components/ReportTimeFrame.jsx` (new) — name / description / visibility; Date Field / Range / From / To.
+- `src/pages/app/ReportDetails.jsx` (rewritten) — Report Options (Summarize by, Show, "Columns shown (n)" multi-select, Time Frame), Run Report, Hide / Show Details, Customize, Save (owner), Save As, Delete (owner), Printable View, Export Details (CSV), Subscribe; Filtered By with per-filter Clear; grouped, sortable results with Grand Totals and pager.
+- `src/components/AppTable.jsx` — `groupHeader(row, index)` prop (group rows); demo in `playground/TableSection.jsx`.
+- `src/pages/app/reportsUi.js` — report kinds, field groups / types, operators, time ranges, default definitions, cell formatting.
+- `src/pages/app/Reports.jsx`, `src/App.jsx` — New Report goes through the type chooser to the builder; list shows the report type.
+- `src/components/ReportCreateModal.jsx` — deleted (replaced by the builder).
+- `src/locales/en.json`, `es.json` — 131 `reports*` keys and the `reportField.*` labels of the shared catalog fields.
+
+### Why
+User request (with two Salesforce screenshots): Create / Edit Report pages like the Salesforce report builder, create a report from a type, choose the columns shown on the report details page, and filter on any field.
+
+### Cross-repo impact
+- backend / database: uses the new `/reports/fields`, `/reports/preview`, `PUT|DELETE /reports/:id`, `/reports/:id/run`, `/reports/:id/export` (same change).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- App-specific fields show their catalog label (no translation key); the database objects must be redeployed to Supabase before this works against the real API.
+
+---
+
+## 2026-12-08 — Reports list, filters, New Report and Report Details (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done (build + lint; GP and SJO checked in the browser against a mocked API: list, search, Ownership / Type filters, sort, details, Subscribe, Subscribed filter, New Report incl. the duplicate-name error) · **Handoffs:** none (backend + DB in the same change)
+
+### What changed
+- `src/pages/app/Reports.jsx` — replaces the placeholder: AppTableToolbar (search; Ownership All / My Reports / Public; Type All / Recently Viewed /
+  Recently Created / Subscribed; "New Report"), AppTable with Name (link + description), Ownership badge, Created By, Created On; AppPager.
+  `GET /apps/{appId}/reports?search=&ownership=&type=&page=&limit=`; debounced 250 ms; client-side sort on the page.
+- `src/pages/app/ReportDetails.jsx` (new) — `/app/:appId/reports/:reportId`: Back to Reports, name + ownership badge + description,
+  Subscribe / Unsubscribe (`PUT .../subscription`), read-only Invoice status / Created By / Created On / Visibility, and Results = the app's
+  invoices of the report's status (`GET /apps/{appId}/invoices?status=`), paged. Opening it records the view ("Recently Viewed").
+- `src/pages/app/reportsUi.js` (new) — `ownershipLabel` / `ownershipTone` shared by both pages.
+- `src/components/ReportCreateModal.jsx` (new) — AppModal: Name (required), Description, Invoice status, Public toggle; `POST /apps/{appId}/reports`.
+- `src/App.jsx` — route `reports/:reportId`. `src/locales/en.json`, `es.json` — 44 `reports*` keys; `reportsEmptyTitle` / `reportsEmptyText` removed.
+
+### Why
+User request: list of reports with columns Name, Ownership, Created By, Created On, search + Ownership / Type filters, name opens a details page.
+New Report and Subscribe exist so "My Reports", "Recently Created" and "Subscribed" have something to show.
+
+### Cross-repo impact
+- backend: `/apps/{appId}/reports` endpoints (module `common/reports`). database: `app.reports`, `report_views`, `report_subscriptions` + `usp_report_*` — must be deployed before the tab works against a real API.
+
+### Still to do / known issues
+- A report is only a saved invoice-status filter; richer report definitions are not designed yet.
+
+---
+
+## 2026-12-07 — Reports tab in every application (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done (build + lint; GP (new design) and SJO (old shell) checked as admin and as a GP-only user with a mocked API) · **Handoffs:** none
+
+- `src/components/AppLayout.jsx` — "Reports" tab after Invoices / Team Assignment in both shells (AppTabbedCard for `usesNewDesign()` apps,
+  `.tab-bar` for the others); shown to every user with access to the app (Team Assignment stays admin-only).
+- `src/pages/app/Reports.jsx` (new) — `/app/:appId/reports`: placeholder empty state ("Reports are coming soon"); no API calls,
+  no backend endpoint yet. `src/App.jsx` — the `reports` route inside every APPS route.
+- `src/locales/en.json`, `es.json` — `reportsMenu`, `reportsEmptyTitle`, `reportsEmptyText`.
+
+### Open
+Which reports the tab shows (and their API) is not defined yet; replace the placeholder when it is.
+
+---
+
+## 2026-12-07 — Copyright footer with Privacy Policy link on every page (Feature: layout)
+**Agent:** frontend-agent · **Status:** Done (build + lint; checked GP / SJO / ROSPBU lists, Invoice Details, Users and Login with a mocked API) · **Handoffs:** none
+
+- `src/components/CopyrightFooter.jsx` (new) — "© {year} Cargill, Incorporated. All Rights Reserved. | Privacy Policy";
+  the link opens https://www.cargill.com/page/employment-information-notice in a new tab (`rel="noopener noreferrer"`).
+- `GlobalLayout.jsx` uses it in place of the plain `.app-copyright` line (so every signed-in page has it); `Login.jsx` uses it
+  with its own layout classes (replaces the footer added earlier today and its `loginFooterCopyright` key; the shared `copyright` key is used).
+- `src/index.css` — `.app-copyright` is now a centred flex row; new `.app-copyright-divider` (hidden under 640 px) and `.app-copyright-link`.
+
+---
+
+## 2026-12-07 — Login page footer with Privacy Policy link (Feature: login)
+**Agent:** frontend-agent · **Status:** Done (build + lint; checked at 1600 px and 375 px with a mocked API) · **Handoffs:** none
+
+- `src/pages/Login.jsx` — footer at the bottom of the sign-in panel: "© {year} Cargill, Incorporated. All Rights Reserved." (current year),
+  a divider (hidden on phones) and "Privacy Policy" linking to https://www.cargill.com/page/employment-information-notice
+  (new tab, `rel="noopener noreferrer"`). The sign-in block stays vertically centred above it.
+- `src/locales/en.json`, `es.json` — `loginFooterCopyright`, `privacyPolicy`.
+
+---
+
 ## 2026-12-07 — General Payments "Create Invoice" modal from Figma: CreateInvoiceModal (Feature: gp-create-invoice)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: modal 640x459 with body 316 and rows at 24 / 95 / 166 / 237 as in Figma, Cancel / Create at the Figma x positions, Create disabled until vendor, CUIT and amount are set, vendor choice fills the CUIT, the POST body holds only the filled fields, a failing POST shows an error toast and keeps the modal open, a successful one closes it, reloads the list and shows the success toast, ES texts; the real API was not called) · **Handoffs:** none
 

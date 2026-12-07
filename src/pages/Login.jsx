@@ -13,6 +13,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { ShieldCheck, CreditCard, FileText, Lock, Layers, LayoutGrid, Clock } from 'lucide-react';
 import cargillLogo from '../assets/cargill_logo.svg';
+import CopyrightFooter from '../components/CopyrightFooter';
 
 const DEMO_USERS = [
   {
@@ -172,7 +173,8 @@ const Login = () => {
       </section>
 
       {/* Sign-in panel */}
-      <section className="flex flex-1 items-center justify-center px-6 py-10">
+      <section className="flex flex-1 flex-col px-6 pt-10 pb-4">
+        <div className="flex flex-1 items-center justify-center">
         <div className="w-full max-w-[500px]">
           <img src={cargillLogo} alt="Cargill" className="mb-20 h-14" />
 
@@ -297,6 +299,9 @@ const Login = () => {
             </div>
           )}
         </div>
+        </div>
+
+        <CopyrightFooter className="app-copyright mx-auto mt-10 w-full max-w-[540px] justify-between border-0 border-t border-solid border-(--border-color) pt-6 text-[0.875rem]" />
       </section>
     </main>
   );

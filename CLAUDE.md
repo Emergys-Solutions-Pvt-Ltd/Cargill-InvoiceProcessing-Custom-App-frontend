@@ -10,13 +10,13 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard, AppFileUpload, AppReadOnlyField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, BulkUploadModal, CreateInvoiceModal, CcppAddModal, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview …) and the helper module `dropdownParts.js`
+- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard, AppFileUpload, AppReadOnlyField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, BulkUploadModal, CreateInvoiceModal, CcppAddModal, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview, CopyrightFooter, ReportPropertiesModal, ReportTimeFrame …) and the helper module `dropdownParts.js`
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
 - `src/utils/` — `appHelper.js` (`APPS`, `getAppName`), `dateTime.js`
 - `src/config/env.js` — environment layer; `src/theme/` — MUI theme + Emotion/CSP-nonce provider
-- `src/pages/app/` — invoice work per app (InvoiceList, InvoiceDetails, GpInvoiceDetails + gpInvoiceFields.js, RospbuInvoiceCreate, TeamAssignment)
+- `src/pages/app/` — invoice work per app (InvoiceList, InvoiceDetails, GpInvoiceDetails + gpInvoiceFields.js, RospbuInvoiceCreate, TeamAssignment, Reports + ReportBuilder + ReportDetails + reportsUi.js)
 - `src/pages/settings/` — admin (Users, Configuration, `integrations/`, `email/`)
 - `playground.html` + `src/playground/` — dev-only component playground: `npm run dev`, open `/playground.html` (no login, no API calls, not in the production build: Vite builds `index.html` only).
   Every new design-system component gets a `<Name>Section.jsx` there (`<Demo>` blocks from `playgroundUi.jsx`) and one line in the `SECTIONS` list of `Playground.jsx`; the EN / ES switch in its header changes the components' own texts.
@@ -64,7 +64,7 @@ New text inputs use `AppInputField` (Figma Input Field, on MUI InputBase; `label
 the native `<input className="input-field">` / `<textarea>` in older screens are legacy until migrated (`AppFormField`'s `AppField` is the label + control wrapper they use).
 New dropdowns use `AppDropdown` (on MUI Select; `options` `{ value, label }`, `value` + `onChange(value)`, `multiple` = checkbox rows, `labelPosition` top|inline, `startIcon`, `helperText`, `error`, `searchable` = a Search box in the menu (built-in filter on `label` / `searchText`, off by default); tokens `--field-*` / `--menu-*`);
 new search boxes use `AppSearchInput` (`value` + `onChange(text)`; debounce in the page); the native `<select className="input-field">` and `.input-field` search boxes in older screens are legacy until migrated.
-New data tables use `AppTable` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<AppPager />}`;
+New data tables use `AppTable` (MUI Table parts; `columns` `{ key, label, render, sortKey, align, width }`, `rows`, controlled `sortKey` / `sortDirection` / `onSort`, `loading` / `error` / `emptyMessage`, `footer={<AppPager />}`, `groupHeader(row, index)` = a full-width group row before a row (report grouping);
 helpers `AppTableLink`, `AppTableActionButton`; tokens `--table-*`) with `AppTableToolbar` (`search` / `filters` / `actions` slots) above and `AppStatusBadge` (`tone` warning|info|success|danger|neutral = `status.color`) for status pills.
 The global `table` / `th` / `td` rules and the `.badge-*` classes of `index.css` stay for the older tables until migrated. `AppPager` is the Figma footer now (tokens `--pager-*`; MUI TablePagination is gone).
 Menu panel and option row shared by AppDropdown and AppPager live in `dropdownParts.js` (a `.js` file so the component files export only components).

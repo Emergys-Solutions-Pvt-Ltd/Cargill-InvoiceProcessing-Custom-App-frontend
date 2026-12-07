@@ -1,13 +1,13 @@
 import React, { useContext } from 'react';
 import { Outlet, NavLink, useParams, useLocation } from 'react-router-dom';
-import { FileText, Users } from 'lucide-react';
+import { BarChart3, FileText, Users } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
 import { APPS, getAppName, usesNewDesign } from '../utils/appHelper';
 import AppPageHeader from './AppPageHeader';
 import AppTabbedCard from './AppTabbedCard';
 
-/** Shell of one invoice app: title + tabs (Invoices / Team Assignment) + the current page. */
+/** Shell of one invoice app: title + tabs (Invoices / Team Assignment / Reports) + the current page. */
 const AppLayout = () => {
   const params = useParams();
   const { t } = useContext(LanguageContext);
@@ -29,6 +29,7 @@ const AppLayout = () => {
     const tabs = [
       { id: 'invoices', label: t('invoicesMenu', 'Invoices'), to: `${basePath}/invoices` },
       ...(isAdmin() ? [{ id: 'team', label: t('teamAssignment', 'Team Assignment'), to: `${basePath}/team` }] : []),
+      { id: 'reports', label: t('reportsMenu', 'Reports'), to: `${basePath}/reports` },
     ];
     return (
       <div className="flex flex-col gap-5">
@@ -58,6 +59,9 @@ const AppLayout = () => {
             <Users size={15} /> {t('teamAssignment', 'Team Assignment')}
           </NavLink>
         )}
+        <NavLink to={`${basePath}/reports`} className={({ isActive }) => `tab-link ${isActive ? 'active' : ''}`}>
+          <BarChart3 size={15} /> {t('reportsMenu', 'Reports')}
+        </NavLink>
       </div>
 
       <div className="glass p-5">

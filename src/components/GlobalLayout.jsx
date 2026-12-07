@@ -18,6 +18,7 @@ import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
 import { storageService } from '../services/storage.service';
 import { APPS } from '../utils/appHelper';
+import CopyrightFooter from './CopyrightFooter';
 import { MENU_PROPS, MenuOption } from './dropdownParts';
 
 // Figma sidebar icons: a grey and a green (active item) SVG for each
@@ -242,7 +243,7 @@ const GlobalLayout = () => {
             <Outlet />
           </div>
           {/* Figma copyright line (node 49:11294): after the page content, at the bottom when the page is short */}
-          <footer className="app-copyright">{t('copyright', { year: new Date().getFullYear() })}</footer>
+          <CopyrightFooter />
         </main>
       </div>
     </div>

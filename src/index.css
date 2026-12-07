@@ -990,11 +990,32 @@ select.input-field option {
 .app-copyright {
   flex-shrink: 0;
   padding: 24px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
   text-align: center;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.61;
   color: var(--copyright-text);
+}
+/* "|" between the copyright and the Privacy Policy link; hidden on phones, where the line wraps */
+.app-copyright-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border-color);
+}
+.app-copyright-link {
+  font-weight: 600;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+.app-copyright-link:hover { text-decoration: underline; }
+.app-copyright-link:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 2px; }
+@media (max-width: 639px) {
+  .app-copyright-divider { display: none; }
 }
 
 /* Sidebar: Figma "LATAM Invoice Workflow" > Sidebar (node 10:6662); colours are the --sidebar-* tokens above. */

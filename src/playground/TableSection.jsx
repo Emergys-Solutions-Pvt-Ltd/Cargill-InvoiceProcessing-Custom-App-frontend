@@ -128,6 +128,13 @@ const CcppTable = () => {
 
 const STATE_COLUMNS = [{ key: 'a', label: 'Column A' }, { key: 'b', label: 'Column B' }];
 
+// rows ordered by status: a group row before the first row of each status (report results "Summarize information by")
+const GROUP_ROWS = [
+  { id: 1, a: 'INV-GP-1001', b: 'Pending' }, { id: 2, a: 'INV-GP-1002', b: 'Pending' }, { id: 3, a: 'INV-GP-1003', b: 'Approved' },
+];
+const groupHeaderOf = (row, index) => (index === 0 || GROUP_ROWS[index - 1].b !== row.b
+  ? `Status: ${row.b} (${GROUP_ROWS.filter((r) => r.b === row.b).length})` : null);
+
 const TableSection = () => (
   <>
     <Demo title="Invoice list: toolbar (search, Status filter, buttons), sortable headers, pills, Pager (sideways scroll)">
@@ -143,6 +150,9 @@ const TableSection = () => (
         <AppTable columns={STATE_COLUMNS} rows={[]} />
         <AppTable columns={STATE_COLUMNS} rows={[{ id: 1, a: 'value', b: '' }]} />
       </div>
+    </Demo>
+    <Demo title="Group rows (groupHeader): a full-width row before the first row of each group (derived: not in Figma)">
+      <AppTable columns={STATE_COLUMNS} rows={GROUP_ROWS} groupHeader={groupHeaderOf} />
     </Demo>
     <Demo title="Disabled helpers: TableLink and TableActionButton (faded, not-allowed cursor, no clicks)">
       <Row>

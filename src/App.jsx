@@ -17,6 +17,9 @@ import InvoiceList from './pages/app/InvoiceList';
 import InvoiceDetails from './pages/app/InvoiceDetails';
 import RospbuInvoiceCreate from './pages/app/RospbuInvoiceCreate';
 import TeamAssignment from './pages/app/TeamAssignment';
+import Reports from './pages/app/Reports';
+import ReportDetails from './pages/app/ReportDetails';
+import ReportBuilder from './pages/app/ReportBuilder';
 import Users from './pages/settings/Users';
 import Configuration from './pages/settings/Configuration';
 import IntegrationList from './pages/settings/integrations/IntegrationList';
@@ -57,6 +60,10 @@ function App() {
                         invoices/new         ROSPBU only: Create Invoice page ("ROSPBU Invoice Edit" fields)
                         invoices/:invoiceId  Invoice details with PDF preview
                         team                 Team assignment: add & remove users (admin)
+                        reports                  Reports list: search, Ownership / Type filters, New Report (every user of the app)
+                        reports/new?type=        Report builder, Create Report (invoices | invoice-history)
+                        reports/:reportId        Report details: options, filters, results, export, Subscribe
+                        reports/:reportId/edit   Report builder, Edit Report (Customize)
                     */}
                     {APPS.map((app) => (
                       <Route key={app.id} path={`app/${app.id}`} element={<AuthRoute requireApp={app.id}><AppLayout /></AuthRoute>}>
@@ -65,6 +72,10 @@ function App() {
                         {app.id === 'rospbu' && <Route path="invoices/new" element={<RospbuInvoiceCreate />} />}
                         <Route path="invoices/:invoiceId" element={<InvoiceDetails />} />
                         <Route path="team" element={<AuthRoute requireAdmin={true}><TeamAssignment /></AuthRoute>} />
+                        <Route path="reports" element={<Reports />} />
+                        <Route path="reports/new" element={<ReportBuilder />} />
+                        <Route path="reports/:reportId" element={<ReportDetails />} />
+                        <Route path="reports/:reportId/edit" element={<ReportBuilder />} />
                       </Route>
                     ))}
 

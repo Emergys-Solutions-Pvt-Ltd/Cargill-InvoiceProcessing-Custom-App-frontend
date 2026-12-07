@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { Fragment, useContext } from 'react';
 import MuiTable from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -45,6 +45,8 @@ import deleteIcon from '../assets/icons/table/table-delete.svg';
  *               The sorted header turns dark with one green arrow and gets aria-sort (derived: Figma draws no sorted state).
  * loading       replaces the rows with the inline loader; error: message text replaces them in red (role="alert"); emptyMessage: text when there are no rows
  * footer        element under the table, usually <AppPager />
+ * groupHeader   optional (row, rowIndex) => node | null: a full-width group row drawn before that row when it returns something
+ *               (e.g. the first row of each status when the rows are ordered by status: "Pending (5)"). Derived: Figma draws no group rows.
  * Everything else (className, aria-label ...) goes to the outer block.
  * Row hover is derived (not drawn in Figma). The last row has no bottom line: the frame's own border closes the table.
  */
@@ -123,6 +125,20 @@ const StateCell = styled(TableCell)({
 });
 
 const ErrorText = styled('span')({ color: 'var(--field-error)' });
+
+// group row (groupHeader): full width, light grey, SemiBold
+const GroupCell = styled(TableCell)({
+  boxSizing: 'border-box',
+  height: 40,
+  padding: '0 16px',
+  borderBottom: '0.5px solid var(--table-border)',
+  backgroundColor: 'var(--table-hover-bg)',
+  fontFamily: 'inherit',
+  fontSize: 13,
+  fontWeight: 600,
+  lineHeight: 1.5,
+  color: 'var(--table-head-text)',
+});
 
 // first-column link: Blue/link, Medium (strong = SemiBold, as the invoice id in the Audit History list)
 const LinkBase = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== 'strong' })(({ strong }) => ({
@@ -203,6 +219,7 @@ const AppTable = ({
   error,
   emptyMessage,
   footer,
+  groupHeader,
   ...rest
 }) => {
   const { t } = useContext(LanguageContext);
@@ -220,18 +237,28 @@ const AppTable = ({
     if (rows.length === 0) {
       return <TableRow><StateCell colSpan={columns.length}>{emptyMessage ?? t('noRecords', 'No records found')}</StateCell></TableRow>;
     }
-    return rows.map((row, rowIndex) => (
-      <BodyRow key={keyOf(row, rowIndex)}>
-        {columns.map((column) => {
-          const content = column.render ? column.render(row, rowIndex) : pathValue(row, column.key);
-          return (
-            <BodyCell key={column.key} align={alignOf(column)} sx={widthOf(column)}>
-              {isEmpty(content) ? '-' : content}
-            </BodyCell>
-          );
-        })}
-      </BodyRow>
-    ));
+    return rows.map((row, rowIndex) => {
+      const group = groupHeader?.(row, rowIndex);
+      const body = (
+        <BodyRow key={keyOf(row, rowIndex)}>
+          {columns.map((column) => {
+            const content = column.render ? column.render(row, rowIndex) : pathValue(row, column.key);
+            return (
+              <BodyCell key={column.key} align={alignOf(column)} sx={widthOf(column)}>
+                {isEmpty(content) ? '-' : content}
+              </BodyCell>
+            );
+          })}
+        </BodyRow>
+      );
+      if (group == null || group === false) return body;
+      return (
+        <Fragment key={keyOf(row, rowIndex)}>
+          <TableRow><GroupCell colSpan={columns.length}>{group}</GroupCell></TableRow>
+          {body}
+        </Fragment>
+      );
+    });
   };
 
   return (
