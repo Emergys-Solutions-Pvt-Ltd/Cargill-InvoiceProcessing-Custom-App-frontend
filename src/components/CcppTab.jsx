@@ -3,7 +3,8 @@ import { ChevronDown, ChevronRight, Edit2, Save, X, CheckCircle, AlertCircle } f
 import { apiClient } from '../services/network.service';
 import { LanguageContext } from '../context/LanguageContext';
 import { AppField, AppReadOnly } from './AppFormField';
-import AppModal from './AppModal';
+import CcppAddModal from './CcppAddModal';
+import { useToast } from '../context/ToastContext';
 
 // Numeric fields render with type="number" inputs; everything else in CCPP_GROUPS is text.
 // closedAmount/matchedAmount are SF "Text" fields despite the name - kept as text on purpose.
@@ -193,9 +194,10 @@ const CcppDetailPanel = ({ detail, editing, form, onChange, onEdit, onCancel, on
 
 /** CCPP tab: condensed list of CCPP records linked to this invoice, row-expand for full detail. */
 // GPP only: CCPP rows live in the General Payments invoice tables (/apps/:appId/invoices/:invoiceId/ccpp)
-const CcppTab = React.forwardRef(({ appId, invoiceId }, ref) => {
+const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
   const base = `/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/ccpp`;
   const { t } = useContext(LanguageContext);
+  const toast = useToast();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -208,7 +210,6 @@ const CcppTab = React.forwardRef(({ appId, invoiceId }, ref) => {
   const [saving, setSaving] = useState(false);
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [addForm, setAddForm] = useState(() => toEditForm(null));
 
   const showNotice = (ok, message) => {
     setNotice({ ok, message });
@@ -279,24 +280,22 @@ const CcppTab = React.forwardRef(({ appId, invoiceId }, ref) => {
     }
   };
 
-  const openAdd = () => {
-    setAddForm(toEditForm(null));
-    setShowAddModal(true);
-  };
+  const openAdd = () => setShowAddModal(true);
 
   useImperativeHandle(ref, () => ({ openAdd }));
 
-  const handleCreate = async () => {
+  // body comes from CcppAddModal (filled fields only); the modal stays open on failure so nothing typed is lost
+  const handleCreate = async (body) => {
     setSaving(true);
     try {
-      const res = await apiClient.post(base, cleanBody(addForm));
+      const res = await apiClient.post(base, body);
       const created = res.data.data;
       setRows((r) => [...r, toListItem(created)]);
       setDetailCache((c) => ({ ...c, [created.id]: created }));
       setShowAddModal(false);
-      showNotice(true, 'CCPP record added');
+      toast.success(t('ccppAdd.added', 'CCPP record added'));
     } catch (err) {
-      showNotice(false, err.response?.data?.message || 'Failed to add the CCPP record');
+      toast.error(err.response?.data?.message || t('ccppAdd.addFailed', 'Failed to add the CCPP record'));
     } finally {
       setSaving(false);
     }
@@ -374,27 +373,12 @@ const CcppTab = React.forwardRef(({ appId, invoiceId }, ref) => {
       </div>
 
       {showAddModal && (
-        <AppModal title={t('addCcppEntry', 'Add New Entry')} onClose={() => setShowAddModal(false)} width={720}>
-          <div className="p-4 max-h-[70vh] overflow-y-auto">
-            {CCPP_GROUPS.map((group) => (
-              <GroupFields
-                key={group.title}
-                group={group}
-                editing
-                form={addForm}
-                onChange={(key, value) => setAddForm((f) => ({ ...f, [key]: value }))}
-              />
-            ))}
-          </div>
-          <div className="flex gap-2 p-[0_1rem_1rem]">
-            <button type="button" className="btn btn-primary" onClick={handleCreate} disabled={saving || !addForm.product || !addForm.status}>
-              <Save size={15} /> {saving ? t('saving', 'Saving...') : t('save', 'Save')}
-            </button>
-            <button type="button" className="btn btn-outline" onClick={() => setShowAddModal(false)} disabled={saving}>
-              <X size={15} /> {t('cancel', 'Cancel')}
-            </button>
-          </div>
-        </AppModal>
+        <CcppAddModal
+          invoiceNumber={invoiceNumber}
+          saving={saving}
+          onClose={() => setShowAddModal(false)}
+          onSubmit={handleCreate}
+        />
       )}
     </div>
   );

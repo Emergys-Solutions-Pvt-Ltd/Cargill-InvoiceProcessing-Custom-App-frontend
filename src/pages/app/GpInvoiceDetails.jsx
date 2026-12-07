@@ -268,7 +268,7 @@ const GpInvoiceDetails = () => {
         className={onDetails ? 'flex flex-col h-[calc(100vh-184px)] min-h-[560px] max-[1100px]:h-auto' : undefined}
         bodyClassName={onDetails ? 'p-0 flex-1 min-h-0 max-[1100px]:flex-none' : undefined}
       >
-        {activeTab === 'ccpp' && <CcppTab ref={ccppTabRef} appId={appId} invoiceId={invoice.id} />}
+        {activeTab === 'ccpp' && <CcppTab ref={ccppTabRef} appId={appId} invoiceId={invoice.id} invoiceNumber={invoice.invoiceNumber} />}
 
         {activeTab === 'audit' && <InvoiceAuditTab appId={appId} invoiceId={invoice.id} />}
 

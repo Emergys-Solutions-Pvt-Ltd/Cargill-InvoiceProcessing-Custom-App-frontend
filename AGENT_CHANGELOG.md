@@ -26,6 +26,36 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-07 — CCPP "Add New Entry" modal from Figma: CcppAddModal (Feature: gp-ccpp-add-entry)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: modal 640x576, body 433, scroller and 5 px scrollbar where Figma puts them, fields 288x32, footer buttons 72 / 56 x 34 at the Figma x positions, Add disabled until Product and Status are filled, POST body holds only the filled fields, a failing POST keeps the modal open with an error toast, a successful one closes it and adds the row, ES texts, 420 px width without overflow; the real API was not called) · **Handoffs:** none
+
+### What changed
+- `src/components/CcppAddModal.jsx` (new, feature) — Figma Add New Entry (82:11491 / 82:11692): `AppModal` (640 px, compact footer, 8 px radius) with 8 sections / 51 fields in 2 columns, `AppInputField` boxes, the read-only "Linked Invoice" (`AppReadOnlyField`), a calendar date field, Cancel (neutral) and Add buttons. `onSubmit(body)` gets only the filled fields.
+- `src/components/CcppTab.jsx` — the old 55-field add modal is gone; Add New Entry opens `CcppAddModal`; the POST result is shown with `useToast()` (success closes the modal, failure keeps it open); new prop `invoiceNumber`. The list and the row-expand edit panel are unchanged.
+- `src/pages/app/GpInvoiceDetails.jsx` — passes `invoiceNumber` to `CcppTab`.
+- `src/index.css` — `.ccpp-date-field` (native date picker button laid invisibly over the Figma 12 px calendar icon).
+- `src/locales/en.json`, `es.json` — `ccppAdd.*` (toast texts, 8 section titles, 51 field labels).
+- `CLAUDE.md` — reuse-first paragraph; `DECISIONS.md` — D-FE-025.
+
+### Why
+The user asked for the CCPP > Add New Entry action from Figma.
+
+### Cross-repo impact
+- None (same POST `/apps/{appId}/invoices/{invoiceId}/ccpp`). Backend note: the list frame in Figma (82:11491) also draws a Delete icon, search and pager for the CCPP list; there is no delete endpoint (not built, scope was the modal only).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Product and Status are not in Figma but the API requires them: added as the first two fields (marked *).
+- 18 fields drawn as dropdowns (CUIT, Prov, PRACLO, PRAPTD, PRUORG, PRDGL, Zona Fiscal, Tax Area, Withholding Tax Code / Concept, IIBB Origin / Destination, GCIA, VAT, SUSS, Municipality, 3rd Jurisdiction) are typed text with the chevron: the API has no option lists.
+- Inferred mapping Figma -> API: Select Line = `takeLine`, Order Line = `line`, Quantity = `value`, Owner = `ownerLegacyId`, User = `userLegacyId`, Prov = `province`, Business Partner = `bp`, AB Code = `ab`, Auxiliary Code = `aux`, Cotejo = `matching`. Please confirm Select Line / Order Line / Quantity.
+- Not in Figma, so not sent: legalDocIssuer, km, tons, unitRate, kmFc, tonsFc, originDestinationDrei (still editable in the row-expand panel).
+- Receipt Date uses the browser's date picker (shows its own mm/dd/yyyy mask, sends YYYY-MM-DD); Figma's "Select" placeholder cannot be shown. "Muncipality" in Figma is written "Municipality".
+- The CCPP list restyle (search, new table, Edit / Delete icons, pager) is not done.
+
+---
+
 ## 2026-12-07 — General Payments Invoice Details from Figma: GpInvoiceDetails + AppReadOnlyField (Feature: gp-invoice-details)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same 35 warnings, build passes; checked in the browser on a temporary page with a mocked API: back link, tab card 1130 wide, fields 32 px, footer buttons, scrolling form card, edit -> Save PUT + toast, Send to Previous Team dialog, CCPP and Audit tabs, email preview modal, ES texts, 900 px width without overflow; the real API was not called) · **Handoffs:** none
 

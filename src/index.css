@@ -2434,3 +2434,15 @@ button.cell-link { background: none; border: none; padding: 0; font: inherit; }
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 }
+
+/* CCPP Add New Entry: a date input whose native picker button sits invisibly over the 12px calendar icon of the Figma field */
+.ccpp-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 9px;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}

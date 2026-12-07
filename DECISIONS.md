@@ -14,6 +14,15 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-025 — 2026-12-07 — CCPP Add New Entry: modal only, Product / Status added, typed dropdown-look fields
+- Decided by: user (chose each option in multiple-choice questions); the field mapping and date input inferred (confirm)
+- Decision: the Figma Add New Entry (82:11692) is `CcppAddModal`; only the modal is built (the redesigned CCPP list behind it in 82:11491 is not). Product and Status, required by the API but not drawn, are added as the first two fields. The 18 dropdown-looking fields are typed text with the chevron. "Linked Invoice" shows the open invoice's number, read-only, and is not sent. Figma "Select Line" = `takeLine`, "Order Line" = `line`, "Quantity" = `value`. Fields the API has but Figma does not draw are not sent. Receipt Date is a native date input with the calendar icon over its picker button.
+- Why: keeps the API contract and the Figma look without inventing data or option lists.
+- Rejected alternatives: making the API fields optional first (modal unusable meanwhile); sending default product / status; real dropdowns with empty options; restyling the list now (no delete endpoint).
+- Status: applied.
+
+---
+
 ### D-FE-024 — 2026-12-07 — GP Invoice Details: Figma look, same editable fields, three tabs, no close X
 - Decided by: user (chose each option in multiple-choice questions); the last points (empty values, dates, card height) inferred from Figma and the repo rules (confirm)
 - Decision: the General Payments Invoice Details (Figma 49:11793 / 49:11795) is `GpInvoiceDetails`, chosen by `usesNewDesign()`. Editable fields stay the same as today (claim number, origin and destination city, assigned user, process, additional info); all other fields are shown with the grey read-only `AppReadOnlyField` exactly as drawn. Tabs are Details, CCPP and Audit History. The Document Preview has no close X. Fields with no API data show "-". Dates use MM/DD/YYYY. Claim Number is a numeric input and Additional Info a single line (max 1000). The card is `100vh - 184px` high so the page does not scroll at 800 px height. System-section columns (Figma 259 / 253 px) are equal.
