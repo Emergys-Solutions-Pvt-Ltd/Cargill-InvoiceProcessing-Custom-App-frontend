@@ -19,7 +19,7 @@ import { styled } from '@mui/material/styles';
  * filters   one or more filter Dropdowns (labelPosition="inline")
  * actions   the Buttons (size "xs" is the Figma 34px toolbar button; the upload / plus icons are in src/assets/icons/table)
  * Any of the three can be left out. The bar wraps on narrow screens. It adds no outer margin: space it from the table with
- * a utility class (Figma: 16px on the Audit History page, 24px on the CCPP list), e.g. className="mb-4".
+ * a utility class (Figma: 12px on the list pages, 24px on the CCPP list), e.g. className="mb-3".
  * Everything else (className, id ...) goes to the root.
  */
 

@@ -4,7 +4,7 @@ import AppTabs from './AppTabs';
 
 /*
  * Tab card of the design system: Figma "LATAM Invoice Workflow" > General Payments (node 49:11055), the 12px rounded frame that holds
- * the grey tab strip on top and the page content in a white body with 20px of padding. The tabs are AppTabs; the frame colour is
+ * the grey tab strip on top and the page content in a white body with 16px of padding. The tabs are AppTabs; the frame colour is
  * the --card-border token of src/index.css.
  *
  *   <AppTabbedCard
@@ -33,7 +33,7 @@ const Card = styled('div')({
   overflow: 'clip',
 });
 
-const Body = styled('div')({ boxSizing: 'border-box', minWidth: 0, padding: 20, backgroundColor: '#ffffff' });
+const Body = styled('div')({ boxSizing: 'border-box', minWidth: 0, padding: 16, backgroundColor: '#ffffff' });
 
 const AppTabbedCard = ({ items, value, onChange, actions, 'aria-label': ariaLabel, bodyClassName, children, ...rest }) => (
   <Card {...rest}>

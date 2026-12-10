@@ -14,6 +14,12 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-027 — 2026-12-10 — Shell spacing of Figma 95:24952 applied to every page
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: the shell follows Figma "Final SJO List View" (95:24952): content 20 px from the navbar, sidebar and right edge (was 30); tab card body padding 16 px (was 20); tab strip 48 px (was 52); `AppTable` header 34 px and rows 42 px (were 38 / 52) for every table; 12 px between toolbar and table, 6 px between table and footer; header shows only the 84 x 36 Cargill logo (the "LATAM Invoice Workflow" text and divider were removed); sidebar label "MENU" (was "MENU APPS"). Scope: shell + shared components for all pages; SJO and ROSPBU keep their old inner screens.
+- Why: the designer changed the internal spacing and asked for the same structure on all screens.
+- Rejected alternatives: also moving SJO to the new design now (bigger change, left for its own task); shell only without the table density; keeping the header title and the "MENU APPS" label.
+
 ### D-FE-026 — 2026-12-07 — GP Create Invoice: real /lookups lists, CUIT auto-fill, locked generated ID
 - Decided by: user (chose each option in multiple-choice questions); the optional-field rules inferred from the API (confirm)
 - Decision: the Figma Create Invoice (82:12936) is `CreateInvoiceModal`, used for apps in `usesNewDesign()`. Vendor Name and Country Station options come from `GET /lookups` (not the hard-coded sample lists). Choosing a vendor fills its CUIT, which stays editable. The Invoice ID is generated in the browser (`INV-<APP>-nnnn`) and shown in a locked box, as the old modal did. Vendor, CUIT and amount are required; an empty Status, station or invoice number is not sent. The old email reception time ("10:00 AM") is dropped.

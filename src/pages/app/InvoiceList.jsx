@@ -719,7 +719,7 @@ const InvoiceList = () => {
         <>
           {/* Figma General Payments (node 49:11050): search, View filter and the two actions, then the table with its footer */}
           <AppTableToolbar
-            className="mb-4"
+            className="mb-3"
             search={(
               <AppSearchInput
                 value={searchQuery}

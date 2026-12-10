@@ -32,7 +32,7 @@ const Bar = styled('div')({
   flexWrap: 'wrap',
   gap: 12,
   minHeight: 38,
-  paddingTop: 8,
+  paddingTop: 6,
   fontFamily: 'inherit',
   fontSize: 14,
   lineHeight: '20px',

@@ -64,7 +64,7 @@ const Grid = styled(MuiTable)({ width: '100%', fontSize: 14 });
 
 const HeadCell = styled(TableCell)({
   boxSizing: 'border-box',
-  height: 38,
+  height: 34,
   padding: '0 16px',
   backgroundColor: '#ffffff',
   borderBottom: '0.5px solid var(--table-border)',
@@ -96,7 +96,7 @@ const SortImage = styled('img')({ display: 'block', flexShrink: 0, width: 12, he
 
 const BodyCell = styled(TableCell)({
   boxSizing: 'border-box',
-  height: 52,
+  height: 42,
   maxWidth: 'none',
   padding: '0 16px',
   overflow: 'visible',

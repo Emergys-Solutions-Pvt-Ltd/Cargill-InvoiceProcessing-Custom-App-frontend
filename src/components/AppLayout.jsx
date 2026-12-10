@@ -64,7 +64,7 @@ const AppLayout = () => {
         </NavLink>
       </div>
 
-      <div className="glass p-5">
+      <div className="glass p-4">
         <Outlet context={{ appName, appId }} />
       </div>
     </div>

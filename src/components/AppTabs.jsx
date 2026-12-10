@@ -27,12 +27,13 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
  * Everything else (className, id, data-*, aria-label ...) goes to the bar.
  */
 
-// the strip: grey, rounded top corners, faint bottom line (Figma: 52px with the 1px line inside)
+// the strip: grey, rounded top corners, faint bottom line (Figma node 95:24960: 48px with the 1px line inside; the 49px tabs are centred, so the
+// 3px selected line covers that bottom line)
 const Strip = styled('div')({
   display: 'flex',
-  alignItems: 'flex-end',
+  alignItems: 'center',
   boxSizing: 'border-box',
-  height: 52,
+  height: 48,
   padding: '0 12px',
   marginBottom: '1.25rem',
   background: 'var(--tabs-bg)',

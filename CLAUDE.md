@@ -43,6 +43,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 - New page: file under the right `pages/` area → route in `App.jsx` → menu entry in `GlobalLayout.jsx`.
 - **Sidebar** (Figma node 10:6662): lives in `GlobalLayout.jsx` + the `.sidebar` / `.nav-*` rules of `index.css` (tokens `--sidebar-*`); 250 px, 58 px collapsed. Each item
   has a grey and a green (active) SVG in `src/assets/icons/sidebar/`; a new app or page item needs both icons.
+- **Shell spacing** (Figma 95:24952, 1440 x 800): header 58 px with the logo only (84 x 36), ES button and profile on the right (16 px side padding); `.main-content` padding 20 (8 at the bottom), so the page starts at x 270 / y 78; page header 48 px (20 / 13 px, 8 px apart), 20 px gap, then the tab card (48 px strip, 16 px body padding); toolbar 34 px, 12 px, table (header 34 px, rows 42 px), 6 px, footer 38 px; copyright line 8 px under the content. Change these values in `index.css` and the `App*` components, not per page.
 
 ## Auth and authorization
 Role string `Admin`|`User` (case-insensitive) + `assignedApps` (ids `GP`, `sjo`, `rospbu`). Admin passes every app check.

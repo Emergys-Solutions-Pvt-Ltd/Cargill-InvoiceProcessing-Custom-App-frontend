@@ -133,8 +133,6 @@ const GlobalLayout = () => {
       <header className="top-header">
         <div className="top-header-brand">
           <img src={cargillLogo} alt="Cargill" />
-          <span className="top-header-divider" />
-          {t('app_title', 'LATAM Invoice Workflow')}
         </div>
 
         <div className="top-header-actions">
@@ -144,7 +142,7 @@ const GlobalLayout = () => {
             onClick={toggleLanguage}
             title="Switch Language (English / Español)"
           >
-            <Globe size={15} />
+            <Globe size={16} />
             {language === 'en' ? 'ES' : 'EN'}
           </button>
 
@@ -163,7 +161,7 @@ const GlobalLayout = () => {
               <div className="user-chip-name">{user?.name}</div>
               <div className="user-chip-role">{roleLabel}</div>
             </div>
-            <ChevronDown className="user-chip-chevron" size={16} aria-hidden="true" />
+            <ChevronDown className="user-chip-chevron" size={18} aria-hidden="true" />
           </button>
           <Menu
             id={PROFILE_MENU_ID}
@@ -186,7 +184,7 @@ const GlobalLayout = () => {
         <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
           <nav className="sidebar-nav" aria-label={t('menu', 'Menu')}>
             <div className="sidebar-section-label">
-              <span className="nav-label">{t('menuApps', 'MENU APPS')}</span>
+              <span className="nav-label">{t('menuApps', 'MENU')}</span>
               <button
                 type="button"
                 className="sidebar-toggle"

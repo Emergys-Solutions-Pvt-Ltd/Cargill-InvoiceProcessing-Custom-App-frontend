@@ -857,72 +857,67 @@ select.input-field option {
 .top-header {
   height: var(--header-height);
   background: var(--header-bg);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--sidebar-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.25rem;
+  /* Figma "Navbar White" (node 95:24953): 16px on both sides, 1px #e0e1e0 line under it */
+  padding: 0 16px;
   position: sticky;
   top: 0;
   z-index: 50;
 }
 
+/* the logo alone, 84 x 36 (Figma draws no title next to it) */
 .top-header-brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--text-primary);
 }
 
 .top-header-brand img {
-  height: 26px;
-  width: auto;
-}
-
-.top-header-divider {
-  width: 1px;
-  height: 20px;
-  background: var(--border-color);
+  height: 36px;
+  width: 84px;
 }
 
 .top-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 24px;
 }
 
 .icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  height: 32px;
-  padding: 0 0.6rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;               /* Gray/300 */
   background: #ffffff;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
+  color: #1f2a37;                          /* Gray/800 */
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
   cursor: pointer;
 }
 
 .icon-btn:hover {
-  color: var(--text-primary);
-  background: #f7f5f1;
+  background: #f9fafb;
 }
 
+/* avatar, name + role and the chevron, 10px apart (Figma node 95:24953) */
 .user-chip {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding-left: 0.5rem;
+  gap: 10px;
 }
 
 /* The profile is a button that opens the profile menu (Logout) */
 .user-chip-btn {
+  /* the 8px of padding that the hover fill needs are taken back, so the chevron ends 16px from the edge as in Figma */
   padding: 4px 8px;
+  margin-right: -8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -937,31 +932,32 @@ select.input-field option {
 .user-chip-btn.open .user-chip-chevron { transform: rotate(180deg); }
 
 .avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--primary-color);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
+/* name 14px SemiBold on a 14px line, role 11px on a 12px line, 4px apart */
 .user-chip-name {
-  font-size: 0.8125rem;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary);
-  line-height: 1.2;
+  color: #1f2a37;                          /* Gray/800 */
+  line-height: 14px;
+  margin-bottom: 4px;
 }
 
 .user-chip-role {
-  font-size: 0.6875rem;
-  color: var(--text-secondary);
-  line-height: 1.2;
+  font-size: 11px;
+  color: #374151;                          /* Gray/700 */
+  line-height: 12px;
 }
 
 /* Layouts */
@@ -974,8 +970,8 @@ select.input-field option {
 .main-content {
   flex: 1;
   min-width: 0;
-  /* Figma General Payments (node 49:11050): the content starts 30px from the navbar, the sidebar and the right edge */
-  padding: 30px 30px 8px;
+  /* Figma Final SJO List View (node 95:24952): the content starts 20px from the navbar, the sidebar and the right edge; the copyright line sits 8px from the bottom */
+  padding: 20px 20px 8px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -986,10 +982,10 @@ select.input-field option {
   min-width: 0;
 }
 
-/* Figma copyright line (node 49:11294): Inter Medium 12px, Gray/600, centred; follows the page content */
+/* Figma copyright line (node 95:25300): Inter Medium 12px, Gray/600, centred; follows the page content 8px below it */
 .app-copyright {
   flex-shrink: 0;
-  padding: 24px 0 0;
+  padding: 8px 0 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1323,16 +1319,19 @@ tbody tr:hover td {
   margin-bottom: 1.25rem;
 }
 
+/* same as AppPageHeader (Figma node 95:24955): 20px title, 8px, 13px line = 48px, 20px below it */
 .page-title {
-  font-size: 1.25rem;
+  font-size: 20px;
   font-weight: 600;
+  line-height: normal;
   color: var(--text-primary);
-  margin-bottom: 0.2rem;
+  margin-bottom: 8px;
 }
 
 .page-subtitle {
   color: var(--text-secondary);
-  font-size: 0.8125rem;
+  font-size: 13px;
+  line-height: normal;
 }
 
 /* Tabs: Figma "LATAM Invoice Workflow" > Tabs (nodes 10:9233 / 10:11903); tokens --tabs-* above.
@@ -1342,7 +1341,7 @@ tbody tr:hover td {
   align-items: flex-end;
   gap: 10px;
   box-sizing: border-box;
-  height: 52px;
+  height: 48px;
   padding: 0 12px;
   margin-bottom: 1.25rem;
   background: var(--tabs-bg);
@@ -1360,9 +1359,9 @@ tbody tr:hover td {
   gap: 6px;
   flex-shrink: 0;
   box-sizing: border-box;
-  height: 49px;
-  /* 16px above the label in both states; the selected 3px line takes 3px of the 16px below it */
-  padding: 16px 10px 13px;
+  height: 47px;
+  /* 16px above the label in both states; the selected 3px line takes 3px of the 11px below it (the 48px strip keeps 1px for its line) */
+  padding: 16px 10px 11px;
   border: none;
   border-bottom: 3px solid transparent;
   background: none;

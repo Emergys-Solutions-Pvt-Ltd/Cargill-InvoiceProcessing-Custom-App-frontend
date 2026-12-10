@@ -26,6 +26,38 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-10 — Global shell spacing from Figma "Final SJO List View": header, sidebar label, content, tabs, tables (Feature: shell-spacing)
+**Agent:** frontend-agent · **Status:** Done (lint 0 errors / same warnings as before the change, build passes; measured in the browser on a temporary page with a mocked API: GP list, GP Invoice Details, SJO list (old screen), Settings > Users; the temporary page was deleted)
+
+### What changed
+- `src/index.css` — `.main-content` padding 30 -> 20 (20 px from navbar, sidebar and right edge; 8 px at the bottom); `.app-copyright` 24 -> 8 px above (Figma 7.5); header: 16 px side padding, 1 px `--sidebar-border` line, logo only (84 x 36, the "LATAM Invoice Workflow" text and divider are gone), language button 34 px (Gray/300 border, 4 px radius, 12 px Medium), avatar 32 px / 13 px Bold, name 14 px / role 11 px on 14 / 12 px lines, 24 px between the button and the profile, 10 px inside it; `.page-title` / `.page-subtitle` now 20 / 13 px on normal lines with 8 px between (48 px, like `AppPageHeader`); legacy `.tab-bar` 52 -> 48 px (`.tab-link` 47 px, same label position)
+- `src/components/GlobalLayout.jsx` — header without the app title and divider; globe icon 16, chevron 18; menu label default "MENU"
+- `src/components/AppTabs.jsx` — strip 52 -> 48 px, tabs centred so the 3 px selected line covers the strip's bottom line (Figma 95:24960)
+- `src/components/AppTabbedCard.jsx` — body padding 20 -> 16 px
+- `src/components/AppTable.jsx` — header row 38 -> 34 px, body rows 52 -> 42 px
+- `src/components/AppPager.jsx` — 6 px (was 8) between the table and the footer; footer stays 38 px
+- `src/pages/app/InvoiceList.jsx` — toolbar to table gap 16 -> 12 px (`mb-3`); `AppTableToolbar.jsx` comment
+- `src/components/AppLayout.jsx` — the old (SJO / ROSPBU) card `p-5` -> `p-4`
+- `src/pages/app/GpInvoiceDetails.jsx` — card height `100vh-184px` -> `100vh-158px` (10 px less top padding, 16 px less above the copyright line) so the card still ends at the copyright line
+- `src/locales/en.json`, `es.json` — `menuApps`: "MENU" / "MENÚ" (was "MENU APPS" / "MENÚ APPS")
+- `CLAUDE.md` — layout / shell notes; `DECISIONS.md` — D-FE-027
+
+### Why
+The user shared Figma node 95:24952 (SJO list, 1440 x 800) and asked to copy its spacing for header, sidebar and content on all pages.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- The SJO and ROSPBU screens themselves are still the old ones (the user chose shell + shared components only). Figma frame 95:24952 already draws the SJO list in the new design (Status filter, Bulk Upload, Create Invoice, columns Invoice ID ... Action): moving SJO to `usesNewDesign()` is a later task.
+- The profile still shows "Admin" / "User"; Figma's sample text says "Super User".
+- Legacy tables (`table` / `th` / `td` rules) keep their old row heights; only `AppTable` changed to 34 / 42 px.
+
+---
+
 ## 2026-12-10 — Invoice list "View" filter + saved language (Feature: invoice-views)
 **Agent:** frontend-agent · **Status:** Done · **Handoffs:** None
 
