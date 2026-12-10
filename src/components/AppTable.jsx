@@ -1,4 +1,4 @@
-import React, { Fragment, useContext } from 'react';
+import React, { Fragment, useContext, useEffect, useRef } from 'react';
 import MuiTable from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -32,11 +32,12 @@ import deleteIcon from '../assets/icons/table/table-delete.svg';
  *     loading={loading} error={errorText}
  *     footer={<AppPager page={page} limit={limit} totalItems={total} totalPages={pages} onPageChange={setPage} onLimitChange={setLimit} />} />
  *
- * columns       [{ key, label, render?, sortKey?, align?, width? }]
+ * columns       [{ key, label, render?, sortKey?, align?, width?, pin? }]
  *                 key      field of the row (dotted paths such as 'sjoFields.idFiscal' work); also the React key
  *                 render   (row, rowIndex) => node, instead of the plain value. Empty values show "-".
  *                 sortKey  makes the header a button that calls onSort(sortKey); the Figma up/down icon follows the label
  *                 align    left (default) | right | center, for the header and the cells
+ *                 pin      'right' = fixed on the right (last column); false on the first column = not fixed on the left
  *                 width    minimum column width in px (Figma column widths); when the columns need more than the container the table scrolls sideways
  * rows          the rows of the current page
  * rowKey        field name or (row) => key, default 'id'
@@ -48,19 +49,32 @@ import deleteIcon from '../assets/icons/table/table-delete.svg';
  * groupHeader   optional (row, rowIndex) => node | null: a full-width group row drawn before that row when it returns something
  *               (e.g. the first row of each status when the rows are ordered by status: "Pending (5)"). Derived: Figma draws no group rows.
  * Everything else (className, aria-label ...) goes to the outer block.
+ * Sideways scrolling: when the columns are wider than the container only the middle columns scroll. The FIRST column stays fixed on the left
+ *               (pin: false on it turns that off) and a column with `pin: 'right'` (the Action column, always the last one) stays fixed on the right.
+ *               Fixed cells keep their own white background, line up with the header, and show a soft edge shadow only while content is hidden behind them.
  * Row hover is derived (not drawn in Figma). The last row has no bottom line: the frame's own border closes the table.
  */
 
 const Block = styled('div')({ display: 'flex', flexDirection: 'column', width: '100%' });
 
 // white frame with the 0.5px grey border and 8px radius; MUI's TableContainer scrolls sideways when the columns are wider
+const EDGE_SHADOW = 'rgba(16, 24, 40, 0.18)';
 const Frame = styled(TableContainer)({
   border: '0.5px solid var(--table-border)',
   borderRadius: 8,
   backgroundColor: '#ffffff',
+  // fixed columns (data-pin on the cells): sticky inside this scroll box, opaque so the scrolling cells slide behind them; the header sits above the body cells
+  '& [data-pin]': { position: 'sticky', zIndex: 1, backgroundColor: '#ffffff' },
+  '& th[data-pin]': { zIndex: 2 },
+  '& [data-pin="left"]': { left: 0 },
+  '& [data-pin="right"]': { right: 0 },
+  // edge shadow only while there is content hidden behind the fixed column (data-scroll-start / data-scroll-end are set by AppTable on scroll)
+  '&[data-scroll-start="true"] [data-pin="left"]': { boxShadow: `6px 0 6px -6px ${EDGE_SHADOW}` },
+  '&[data-scroll-end="true"] [data-pin="right"]': { boxShadow: `-6px 0 6px -6px ${EDGE_SHADOW}` },
 });
 
-const Grid = styled(MuiTable)({ width: '100%', fontSize: 14 });
+// separate borders (not collapsed): in a collapsed table the cell lines of sticky cells do not travel with them
+const Grid = styled(MuiTable)({ width: '100%', fontSize: 14, borderCollapse: 'separate', borderSpacing: 0 });
 
 const HeadCell = styled(TableCell)({
   boxSizing: 'border-box',
@@ -226,6 +240,28 @@ const AppTable = ({
   const keyOf = (row, index) => (typeof rowKey === 'function' ? rowKey(row) : (row[rowKey] ?? index));
   const alignOf = (column) => column.align || 'left';
   const widthOf = (column) => (column.width ? { minWidth: column.width } : undefined);
+  // fixed columns: the first one on the left (unless pin === false), a column with pin 'right' on the right
+  const pinOf = (column, index) => (column.pin === 'right' ? 'right' : index === 0 && column.pin !== false ? 'left' : undefined);
+
+  // data-scroll-start / data-scroll-end on the frame tell the CSS where content is hidden (set on the element: no re-render while scrolling)
+  const frameRef = useRef(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return undefined;
+    const update = () => {
+      frame.dataset.scrollStart = String(frame.scrollLeft > 0);
+      frame.dataset.scrollEnd = String(Math.ceil(frame.scrollLeft + frame.clientWidth) < frame.scrollWidth);
+    };
+    update();
+    frame.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(frame);
+    if (frame.firstElementChild) observer?.observe(frame.firstElementChild);
+    return () => {
+      frame.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, []);
 
   const renderBody = () => {
     if (loading) {
@@ -241,10 +277,10 @@ const AppTable = ({
       const group = groupHeader?.(row, rowIndex);
       const body = (
         <BodyRow key={keyOf(row, rowIndex)}>
-          {columns.map((column) => {
+          {columns.map((column, columnIndex) => {
             const content = column.render ? column.render(row, rowIndex) : pathValue(row, column.key);
             return (
-              <BodyCell key={column.key} align={alignOf(column)} sx={widthOf(column)}>
+              <BodyCell key={column.key} align={alignOf(column)} sx={widthOf(column)} data-pin={pinOf(column, columnIndex)}>
                 {isEmpty(content) ? '-' : content}
               </BodyCell>
             );
@@ -263,15 +299,15 @@ const AppTable = ({
 
   return (
     <Block {...rest}>
-      <Frame>
+      <Frame ref={frameRef}>
         <Grid aria-busy={loading || undefined}>
           <TableHead>
             <TableRow>
-              {columns.map((column) => {
+              {columns.map((column, columnIndex) => {
                 const sorted = column.sortKey && column.sortKey === sortKey;
                 const ariaSort = sorted ? (sortDirection === 'desc' ? 'descending' : 'ascending') : undefined;
                 return (
-                  <HeadCell key={column.key} align={alignOf(column)} sx={widthOf(column)} aria-sort={ariaSort}>
+                  <HeadCell key={column.key} align={alignOf(column)} sx={widthOf(column)} aria-sort={ariaSort} data-pin={pinOf(column, columnIndex)}>
                     {column.sortKey ? (
                       <SortButton onClick={() => onSort?.(column.sortKey)}>
                         {column.label}

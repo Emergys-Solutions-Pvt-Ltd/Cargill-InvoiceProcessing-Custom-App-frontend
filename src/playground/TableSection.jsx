@@ -58,6 +58,8 @@ const InvoiceTable = () => {
     { key: 'vendor', label: 'Vendor', width: 109 },
     { key: 'cuit', label: 'CUIT', width: 150 },
     { key: 'status', label: 'Status', width: 150, render: (row) => <AppStatusBadge tone={row.tone}>{row.statusLabel}</AppStatusBadge> },
+    // the first column is fixed on the left by default; `pin: 'right'` fixes the Action column on the right, the columns between scroll
+    { key: 'action', label: 'ACTION', width: 90, align: 'center', pin: 'right', render: () => <AppTableActionButton icon="delete" label="Delete" /> },
   ];
 
   return (
@@ -106,6 +108,7 @@ const CcppTable = () => {
       label: 'Actions',
       width: 135,
       align: 'center',
+      pin: 'right',
       render: () => (
         <div className="flex items-center justify-center gap-3">
           <AppTableActionButton icon="edit" label="Edit" />
@@ -137,7 +140,7 @@ const groupHeaderOf = (row, index) => (index === 0 || GROUP_ROWS[index - 1].b !=
 
 const TableSection = () => (
   <>
-    <Demo title="Invoice list: toolbar (search, Status filter, buttons), sortable headers, pills, Pager (sideways scroll)">
+    <Demo title="Invoice list: toolbar (search, Status filter, buttons), sortable headers, pills, Pager (sideways scroll: Invoice ID fixed left, Action fixed right)">
       <InvoiceTable />
     </Demo>
     <Demo title="CCPP list: right-aligned amounts, centred actions with edit / delete icons">

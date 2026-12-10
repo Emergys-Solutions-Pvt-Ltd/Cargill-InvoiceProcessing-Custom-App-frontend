@@ -277,7 +277,7 @@ const Users = () => {
                 <th className="sortable-header" onClick={() => handleSort('role')}>{t('globalRole')} {renderSortIcon('role')}</th>
                 <th>{t('accessibleApps')}</th>
                 <th className="sortable-header" onClick={() => handleSort('status')}>{t('status')} {renderSortIcon('status')}</th>
-                <th className="text-right">{t('actions')}</th>
+                <th className="text-right col-pin-right">{t('actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -300,7 +300,7 @@ const Users = () => {
                     </div>
                   </td>
                   <td><span className={`badge ${u.status === 'Active' ? 'badge-success' : 'badge-danger'}`}>{u.status}</span></td>
-                  <td className="text-right">
+                  <td className="text-right col-pin-right">
                     <div className="inline-flex gap-[0.35rem] items-center">
                       <button
                         type="button"

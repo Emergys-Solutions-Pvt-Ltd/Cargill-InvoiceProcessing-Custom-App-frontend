@@ -1266,6 +1266,49 @@ tbody tr:hover td {
   background: var(--table-row-hover);
 }
 
+/*
+ * Older tables (inside .table-container): when the columns are wider than the screen only the middle columns scroll sideways.
+ * The first column (e.g. Invoice ID) stays fixed on the left; the Action column stays fixed on the right when its th / td carry .col-pin-right.
+ * Fixed cells keep an opaque background (the scrolling cells slide behind them) and a 1px divider on the inner edge.
+ * Cells that span the whole row (loading / empty / expanded panels, colspan) are not fixed. AppTable has its own version of this (data-pin).
+ */
+.table-container table {
+  border-collapse: separate; /* collapsed borders do not travel with sticky cells */
+  border-spacing: 0;
+}
+.table-container th:first-child:not([colspan]),
+.table-container td:first-child:not([colspan]),
+.table-container th.col-pin-right,
+.table-container td.col-pin-right {
+  position: sticky;
+  z-index: 1;
+}
+.table-container td:first-child:not([colspan]),
+.table-container td.col-pin-right { background-color: var(--card-bg); }
+.table-container th:first-child:not([colspan]),
+.table-container th.col-pin-right {
+  z-index: 2;
+  background-color: var(--table-header-bg);
+}
+.table-container th:first-child:not([colspan]),
+.table-container td:first-child:not([colspan]) {
+  left: 0;
+  box-shadow: inset -1px 0 0 var(--border-color);
+}
+.table-container th.col-pin-right,
+.table-container td.col-pin-right {
+  right: 0;
+  box-shadow: inset 1px 0 0 var(--border-color);
+}
+.table-container tbody tr:hover td:first-child:not([colspan]),
+.table-container tbody tr:hover td.col-pin-right { background-color: var(--table-row-hover); }
+/* selected row (Team Assignment): a tint over the opaque white, so fixed cells look the same as the scrolling ones */
+.row-selected { background: rgba(var(--primary-rgb), 0.05); }
+.table-container .row-selected > td:first-child:not([colspan]),
+.table-container .row-selected > td.col-pin-right {
+  background-image: linear-gradient(rgba(var(--primary-rgb), 0.05), rgba(var(--primary-rgb), 0.05));
+}
+
 .cell-link {
   color: var(--link-color);
   font-weight: 500;

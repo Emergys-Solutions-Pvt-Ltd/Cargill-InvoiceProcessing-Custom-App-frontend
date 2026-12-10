@@ -14,6 +14,12 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-028 — 2026-12-10 — Tables: first column fixed left, Action column fixed right
+- Decided by: user (chose each option in multiple-choice questions)
+- Decision: when a table is wider than its container only the middle columns scroll. `AppTable` always fixes the FIRST column on the left (`pin: false` on it turns that off) and fixes a column declared with `pin: 'right'` (the Action column) on the right. The older `<table>` screens inside `.table-container` get the same through CSS: first cell fixed, `.col-pin-right` on the Action th / td. Rows that span the whole table (loading, empty, expanded panel) are not fixed.
+- Why: the user asked that Invoice ID and Action stay visible while scrolling sideways, on small screens too (Figma 95:24985 shows Invoice ID first and ACTION last).
+- Rejected alternatives: pinning only where a screen asks (every screen would need editing); always pinning the last column too (a data column would be fixed by accident); AppTable only, leaving the older tables.
+
 ### D-FE-027 — 2026-12-10 — Shell spacing of Figma 95:24952 applied to every page
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: the shell follows Figma "Final SJO List View" (95:24952): content 20 px from the navbar, sidebar and right edge (was 30); tab card body padding 16 px (was 20); tab strip 48 px (was 52); `AppTable` header 34 px and rows 42 px (were 38 / 52) for every table; 12 px between toolbar and table, 6 px between table and footer; header shows only the 84 x 36 Cargill logo (the "LATAM Invoice Workflow" text and divider were removed); sidebar label "MENU" (was "MENU APPS"). Scope: shell + shared components for all pages; SJO and ROSPBU keep their old inner screens.

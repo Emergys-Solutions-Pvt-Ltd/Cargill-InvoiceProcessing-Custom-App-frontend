@@ -291,7 +291,7 @@ const Configuration = () => {
                   <th>{t('description', 'Description')}</th>
                   <th>{t('sortOrder', 'Order')}</th>
                   <th>{t('status')}</th>
-                  <th className="text-right">{t('actions')}</th>
+                  <th className="text-right col-pin-right">{t('actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -306,7 +306,7 @@ const Configuration = () => {
                     <td className="text-(--text-secondary) max-w-[320px]" title={item.description || ''}>{item.description || '–'}</td>
                     <td>{item.sortOrder}</td>
                     <td><span className={`badge ${item.isActive ? 'badge-success' : 'badge-neutral'}`}>{item.isActive ? t('active', 'Active') : t('inactive', 'Inactive')}</span></td>
-                    <td className="text-right">
+                    <td className="text-right col-pin-right">
                       <div className="inline-flex gap-[0.35rem]">
                         <button type="button" className="row-action" title={t('edit', 'Edit')} aria-label={`Edit ${item.name}`} onClick={() => setEditing(item)}>
                           <Pencil size={14} />

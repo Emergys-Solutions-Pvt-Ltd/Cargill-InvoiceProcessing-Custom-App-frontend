@@ -261,7 +261,7 @@ const TeamAssignment = ({ appId: appIdProp }) => {
             {loading ? (
               <tr><td colSpan="4" className="text-center p-8 text-(--text-secondary)">{t('loadingTeamAccess')}</td></tr>
             ) : sortedMembers.map((member) => (
-              <tr key={member.id} className={selectedIds.includes(member.id) ? 'bg-[rgba(var(--primary-rgb),0.05)]' : undefined}>
+              <tr key={member.id} className={selectedIds.includes(member.id) ? 'row-selected' : undefined}>
                 <td className="text-center">
                   <input type="checkbox" checked={selectedIds.includes(member.id)} onChange={() => toggleOne(member.id)} aria-label={`Select ${member.name}`} className="accent-(--primary-color)" />
                 </td>

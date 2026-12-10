@@ -818,7 +818,7 @@ const InvoiceList = () => {
                   {col.label} {renderSortIcon(col.sortKey)}
                 </th>
               ))}
-              <th className="text-right">{t('action')}</th>
+              <th className="text-right col-pin-right">{t('action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -833,7 +833,7 @@ const InvoiceList = () => {
                 {viewColumns.map((col) => (
                   <td key={col.key}>{col.render(inv)}</td>
                 ))}
-                <td className="text-right">
+                <td className="text-right col-pin-right">
                   <button
                     className="btn btn-outline p-[0.2rem_0.6rem] text-[0.75rem]"
                     onClick={() => openInvoice(inv)}

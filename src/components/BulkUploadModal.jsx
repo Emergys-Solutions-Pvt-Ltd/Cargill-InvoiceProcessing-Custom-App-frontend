@@ -168,6 +168,7 @@ const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
       label: '',
       width: 64,
       align: 'center',
+      pin: 'right',
       render: (row) => <AppTableActionButton icon="delete" label={t('remove', 'Remove')} onClick={() => removeRow(row._key)} disabled={uploading} />,
     },
   ];

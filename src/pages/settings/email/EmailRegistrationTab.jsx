@@ -212,7 +212,7 @@ const EmailRegistrationTab = () => {
                     <th>{t('emailTargetApp', 'Target application')}</th>
                     <th>{t('status', 'Status')}</th>
                     <th>{t('emailLastPolled', 'Last polled')}</th>
-                    <th className="text-right">{t('actions', 'Actions')}</th>
+                    <th className="text-right col-pin-right">{t('actions', 'Actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -243,7 +243,7 @@ const EmailRegistrationTab = () => {
                           )}
                         </span>
                       </td>
-                      <td className="text-right">
+                      <td className="text-right col-pin-right">
                         <span className="email-row-actions">
                           <button type="button" className="row-action" title={t('edit', 'Edit')}
                             aria-label={`${t('edit', 'Edit')} ${m.address}`} onClick={() => startEdit(m)}>

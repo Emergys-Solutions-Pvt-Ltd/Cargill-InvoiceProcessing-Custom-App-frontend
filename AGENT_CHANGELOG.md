@@ -26,6 +26,33 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-10 — Fixed first and Action columns when tables scroll sideways (Feature: table-sticky-columns)
+**Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / same 36 warnings; measured in the browser on the playground at 1000 px and 375 px wide: first and last cells keep their position at every scroll offset, headers line up, no page scroll; the older-table CSS was checked on an injected test table because the real screens need a login)
+
+### What changed
+- `src/components/AppTable.jsx` — new column prop `pin`; the first column is sticky on the left, `pin: 'right'` makes a column sticky on the right; fixed cells are opaque white with `data-pin`, the header above the body; table uses separate borders (collapsed borders do not travel with sticky cells); soft edge shadows appear only while content is hidden behind a fixed column (`data-scroll-start` / `data-scroll-end` are set on the frame from a scroll listener and a ResizeObserver, no re-render and no inline CSS)
+- `src/index.css` — same behaviour for the older tables inside `.table-container`: first cell fixed, `.col-pin-right` for the Action cell, 1px divider instead of a shadow, hover and selected-row backgrounds kept opaque, new `.row-selected`; cells with `colspan` are not fixed
+- `src/components/BulkUploadModal.jsx` — the remove column is `pin: 'right'`
+- `src/pages/app/InvoiceList.jsx`, `src/pages/settings/Users.jsx`, `src/pages/settings/Configuration.jsx`, `src/pages/settings/email/EmailRegistrationTab.jsx` — Action th / td get `col-pin-right`
+- `src/pages/app/TeamAssignment.jsx` — selected row uses `.row-selected` (the translucent Tailwind tint would show scrolling cells through the fixed one)
+- `src/playground/TableSection.jsx` — invoice list demo has the Figma ACTION column fixed on the right; CCPP demo actions fixed
+
+### Why
+User request (Figma 95:24985 and a written spec): Invoice ID always visible on the left, Action always visible on the right, only the middle columns scroll, also on iPhone-size screens.
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Group rows of AppTable (`groupHeader`) and the state rows span the whole table and scroll with it.
+- Older tables show a constant divider on the fixed edges (no scroll-aware shadow) until they move to AppTable.
+- Not checked on a real iPhone; sticky cells need iOS Safari 13 or newer.
+
+---
+
 ## 2026-12-10 — Global shell spacing from Figma "Final SJO List View": header, sidebar label, content, tabs, tables (Feature: shell-spacing)
 **Agent:** frontend-agent · **Status:** Done (lint 0 errors / same warnings as before the change, build passes; measured in the browser on a temporary page with a mocked API: GP list, GP Invoice Details, SJO list (old screen), Settings > Users; the temporary page was deleted)
 
