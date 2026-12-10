@@ -8,6 +8,7 @@ import LoaderProvider from './context/LoaderProvider';
 
 // Layouts & Guards
 import GlobalLayout from './components/GlobalLayout';
+import PreferencesSync from './components/PreferencesSync';
 import AuthRoute from './components/AuthRoute';
 import AppLayout from './components/AppLayout';
 
@@ -39,6 +40,8 @@ function App() {
         <ToastProvider>
           <LoaderProvider>
             <AuthProvider>
+              {/* saved language of the signed-in user (app_auth.users.preferences) */}
+              <PreferencesSync />
               <Router>
                 <Routes>
                   <Route path="/login" element={<Login />} />

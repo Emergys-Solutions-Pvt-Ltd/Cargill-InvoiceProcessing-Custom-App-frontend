@@ -987,5 +987,30 @@
   "createInvoiceModal": {
     "create": "Create",
     "lookupsFailed": "Could not load the vendors and stations"
-  }
+  },
+  "invoiceView": "View",
+  "invoiceViewAll": "All Invoices",
+  "invoiceViewNew": "New View",
+  "invoiceViewEdit": "Edit View",
+  "invoiceViewDelete": "Delete View",
+  "invoiceViewDeleteConfirm": "Delete the view \"{name}\"? Users who chose it will see All Invoices.",
+  "invoiceViewSaved": "View saved",
+  "invoiceViewDeleted": "View deleted",
+  "invoiceViewPublicTag": "Public",
+  "invoiceViewSubtitle": "Choose the columns and the filters of the invoice list.",
+  "invoiceViewName": "View Name",
+  "invoiceViewNamePlaceholder": "e.g. My pending invoices",
+  "invoiceViewNameRequired": "Enter a view name.",
+  "invoiceViewShowAll": "All invoices",
+  "invoiceViewShowMine": "My invoices",
+  "invoiceViewPublic": "Public (every user of the app)",
+  "invoiceViewColumns": "Columns",
+  "invoiceViewColumnsCount": "{count} selected",
+  "invoiceViewNoFields": "No fields match.",
+  "invoiceViewFieldsFailed": "The fields could not be loaded.",
+  "invoiceViewSaveFailed": "The view could not be saved.",
+  "invoiceViewNoFilters": "No filters: every invoice is listed.",
+  "invoiceViewSortBy": "Sort By",
+  "invoiceViewSortDirection": "Order",
+  "invoiceViewSortDefault": "Default (Reception Date)"
 }

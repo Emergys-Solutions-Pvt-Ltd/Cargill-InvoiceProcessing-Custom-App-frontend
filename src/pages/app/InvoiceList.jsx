@@ -1,22 +1,22 @@
-import React, { useState, useEffect, useMemo, useContext } from 'react';
-import { useParams, useNavigate, useLocation, useOutletContext } from 'react-router-dom';
+import React, { useState, useEffect, useContext } from 'react';
+import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { apiClient } from '../../services/network.service';
 import { LanguageContext } from '../../context/LanguageContext';
 import {
-  Eye, Search, Filter, ChevronUp, ChevronDown, ArrowUpDown,
+  Eye, Search, ChevronUp, ChevronDown, ArrowUpDown,
   ChevronLeft, ChevronRight, Plus, X, Upload, FileSpreadsheet,
   Download, Trash2, AlertCircle, FileUp
 } from 'lucide-react';
 import { getAppName, usesNewDesign } from '../../utils/appHelper';
 import { useStatuses } from '../../services/statuses';
 import {
-  isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SjoFlagBadges, SJO_FLAGS
+  isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SJO_FLAGS
 } from '../../components/SjoInvoiceFields';
 import { AppField } from '../../components/AppFormField';
-import { formatDate, formatDateTime, todayLocal, toUtcIso } from '../../utils/dateTime';
+import { todayLocal, toUtcIso } from '../../utils/dateTime';
 import { useToast } from '../../context/ToastContext';
 import AppButton from '../../components/AppButton';
-import AppTable, { AppTableLink } from '../../components/AppTable';
+import AppTable, { AppTableActionButton, AppTableLink } from '../../components/AppTable';
 import AppTableToolbar from '../../components/AppTableToolbar';
 import AppSearchInput from '../../components/AppSearchInput';
 import AppDropdown from '../../components/AppDropdown';
@@ -24,6 +24,10 @@ import AppStatusBadge from '../../components/AppStatusBadge';
 import AppPager from '../../components/AppPager';
 import BulkUploadModal from '../../components/BulkUploadModal';
 import CreateInvoiceModal from '../../components/CreateInvoiceModal';
+import InvoiceViewModal from '../../components/InvoiceViewModal';
+import AppConfirmDialog from '../../components/AppConfirmDialog';
+import { defaultViewOf, loadPreferences, savePreferences } from '../../services/preferences';
+import { fieldLabel, formatCell } from './reportsUi';
 import uploadIcon from '../../assets/icons/table/table-upload.svg';
 import plusIcon from '../../assets/icons/table/table-plus.svg';
 
@@ -42,9 +46,6 @@ const STATIONS_LIST = [
   'URU - Nueva Palmira',
   'PAR - Villeta Dock'
 ];
-
-/** "a.b.c" path lookup, for sorting on nested columns (sjoFields.country.name). */
-const valueAt = (obj, path) => path.split('.').reduce((cur, key) => (cur == null ? cur : cur[key]), obj);
 
 /** API error as one line: message plus field errors (zod flattenError details). */
 const apiErrorText = (err, fallback) => {
@@ -82,7 +83,6 @@ const InvoiceList = () => {
   const appId = params.appId || outletContext.appId || 'freight-processing';
   const appName = outletContext.appName || getAppName(appId);
   const navigate = useNavigate();
-  const location = useLocation();
   const { t } = useContext(LanguageContext);
   const statuses = useStatuses();
   const sjo = isSjoApp(appId);
@@ -109,7 +109,13 @@ const InvoiceList = () => {
 
   // 1. Search (Online) & 2. Filter (Online) & 3. Pagination (Online) States
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  // View filter: saved columns + filters of the app (null = built-in "All Invoices"); undefined until the user's last view is known
+  const [views, setViews] = useState([]);
+  const [viewId, setViewId] = useState(undefined);
+  const [viewsReloadKey, setViewsReloadKey] = useState(0);
+  const [viewModal, setViewModal] = useState(null);
+  const [viewToDelete, setViewToDelete] = useState(null);
+  const [runColumns, setRunColumns] = useState([]);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(5);
 
@@ -480,32 +486,69 @@ const InvoiceList = () => {
     }
   };
 
-  // Fetch online data when appId, searchQuery, statusFilter, page, or limit changes
+  // Another app: start again from that app's last view
   useEffect(() => {
+    setViewId(undefined);
+    setSortColumn('');
+    setPage(1);
+  }, [appId]);
+
+  // Views of the View filter, and the view the user chose last time in this app (preferences.defaultViews[appId])
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiClient.get(`/apps/${appId}/invoice-views`).then((r) => r.data?.data || []),
+      loadPreferences().catch(() => ({})),
+    ])
+      .then(([list, prefs]) => {
+        if (!active) return;
+        setViews(list);
+        setViewId((cur) => {
+          const wanted = cur !== undefined ? cur : defaultViewOf(prefs, appId);
+          return list.some((v) => v.id === wanted) ? wanted : null;
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setViews([]);
+        setViewId((cur) => cur ?? null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [appId, viewsReloadKey]);
+
+  /** Shows a view (null = All Invoices) and remembers it for the next visit. */
+  const chooseView = (id) => {
+    setViewId(id);
+    setSortColumn('');
+    setPage(1);
+    savePreferences({ defaultViews: { [appId]: id } }).catch(() => {});
+  };
+
+  // One page of the invoice list through the chosen view (search, header sort and paging on the server)
+  useEffect(() => {
+    if (viewId === undefined) return undefined;
     const fetchInvoices = async () => {
       setLoading(true);
       setLoadError(null);
       try {
-        const response = await apiClient.get(`/apps/${appId}/invoices`, {
-          params: {
-            search: searchQuery,
-            status: statusFilter,
-            page,
-            limit
-          }
+        const response = await apiClient.post(`/apps/${appId}/invoice-views/run`, {
+          viewId,
+          search: searchQuery.trim().slice(0, 200),
+          sortBy: sortColumn || null,
+          sortDir: sortDirection,
+          page,
+          limit
         });
-        const result = response.data;
-        if (result.data) {
-          setInvoices(result.data);
-          setTotalItems(result.totalItems || result.data.length);
-          setTotalPages(result.totalPages || 1);
-        } else {
-          setInvoices(Array.isArray(result) ? result : []);
-          setTotalItems(Array.isArray(result) ? result.length : 0);
-          setTotalPages(1);
-        }
+        const result = response.data || {};
+        setRunColumns(result.columns || []);
+        setInvoices(result.data || []);
+        setTotalItems(result.totalItems || 0);
+        setTotalPages(result.totalPages || 1);
       } catch (error) {
         console.error('Failed to fetch invoices', error);
+        setInvoices([]);
         // the text is chosen when drawn (the translation is not a dependency of this effect)
         setLoadError({ detail: apiErrorText(error, '') });
       } finally {
@@ -518,9 +561,9 @@ const InvoiceList = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [appId, searchQuery, statusFilter, page, limit, reloadKey]);
+  }, [appId, viewId, searchQuery, sortColumn, sortDirection, page, limit, reloadKey]);
 
-  // Handle Local Column Sorting
+  // Column header sort (on the server, over every page of the view)
   const handleSort = (columnKey) => {
     if (sortColumn === columnKey) {
       setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
@@ -528,21 +571,8 @@ const InvoiceList = () => {
       setSortColumn(columnKey);
       setSortDirection('asc');
     }
+    setPage(1);
   };
-
-  const sortedInvoices = useMemo(() => {
-    if (!sortColumn) return invoices;
-    return [...invoices].sort((a, b) => {
-      let valA = valueAt(a, sortColumn) ?? '';
-      let valB = valueAt(b, sortColumn) ?? '';
-      if (typeof valA === 'string') valA = valA.toLowerCase();
-      if (typeof valB === 'string') valB = valB.toLowerCase();
-
-      if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
-      if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
-      return 0;
-    });
-  }, [invoices, sortColumn, sortDirection]);
 
   const renderSortIcon = (columnKey) => {
     if (sortColumn !== columnKey) return <ArrowUpDown size={14} className="sort-icon opacity-40" />;
@@ -562,47 +592,75 @@ const InvoiceList = () => {
     <option key={s.code} value={s.code}>{getStatusLabel(s.code)}</option>
   ));
 
-  // Grid columns between Invoice ID and Status; key = value path, sortKey = sortable
-  const lookupCell = (ref) => (ref ? <span title={ref.name}>{ref.code || ref.name}</span> : '-');
-  const columns = sjo ? [
-    { key: 'receptionDate', label: t('receptionDate'), sortKey: 'receptionDate', render: (inv) => formatDate(inv.receptionDate, '-') },
-    { key: 'country', label: t('country', 'Country'), sortKey: 'sjoFields.country.code', render: (inv) => lookupCell(inv.sjoFields?.country) },
-    { key: 'businessUnit', label: t('businessUnit', 'BU'), sortKey: 'sjoFields.businessUnit.code', render: (inv) => lookupCell(inv.sjoFields?.businessUnit) },
-    { key: 'erp', label: t('erp', 'ERP'), sortKey: 'sjoFields.erpSystem.code', render: (inv) => lookupCell(inv.sjoFields?.erpSystem) },
-    { key: 'sjoFields.idFiscal', label: t('idFiscal', 'ID Fiscal'), sortKey: 'sjoFields.idFiscal' },
-    { key: 'sjoFields.abNumber', label: t('abNumber', 'A.B. Number'), sortKey: 'sjoFields.abNumber' },
-    { key: 'sjoFields.abName', label: t('abName', 'A.B. Name'), sortKey: 'sjoFields.abName' },
-    { key: 'assignedUser.name', label: t('assignTo', 'Assign To'), sortKey: 'assignedUser.name' },
-    { key: 'flags', label: t('flags', 'Flags'), render: (inv) => <SjoFlagBadges sjo={inv.sjoFields} /> }
-  ] : [
-    { key: 'receptionDate', label: t('receptionDate'), sortKey: 'receptionDate', render: (inv) => formatDate(inv.receptionDate || inv.date, '-') },
-    { key: 'emailReceptionDate', label: t('emailReceptionDate'), render: (inv) => formatDateTime(inv.emailReceptionDate, '-') },
-    { key: 'invoice1a', label: t('firstInvoice') },
-    { key: 'invoice2a', label: t('secondInvoice') },
-    { key: 'countryStation', label: t('countryStation'), sortKey: 'countryStation' },
-    { key: 'vendorName', label: t('vendorName'), sortKey: 'vendorName', render: (inv) => inv.vendorName || inv.customer || '-' },
-    { key: 'cuit', label: t('cuit'), sortKey: 'cuit' }
-  ];
-
-  // Columns of the new list (Figma node 49:11050; `width` = its column width, a minimum). The id opens the invoice, so there is no View column.
-  const openInvoice = (inv) => navigate(`/app/${appId}/invoices/${inv.id}`, { state: { appName } });
-  const gpColumns = [
-    { key: 'id', label: t('invoiceId'), sortKey: 'id', width: 119, render: (inv) => <AppTableLink strong onClick={() => openInvoice(inv)}>{inv.id}</AppTableLink> },
-    { key: 'receptionDate', label: t('receptionDate'), sortKey: 'receptionDate', width: 151, render: (inv) => formatDate(inv.receptionDate || inv.date, '-') },
-    { key: 'emailReceptionDate', label: t('emailReceptionDate'), sortKey: 'emailReceptionDate', width: 188, render: (inv) => formatDateTime(inv.emailReceptionDate, '-') },
-    { key: 'invoice1a', label: t('firstInvoice'), sortKey: 'invoice1a', width: 155 },
-    { key: 'invoice2a', label: t('secondInvoice'), sortKey: 'invoice2a', width: 155 },
-    { key: 'countryStation', label: t('countryStation'), sortKey: 'countryStation', width: 147 },
-    { key: 'vendorName', label: t('vendorName'), sortKey: 'vendorName', width: 109, render: (inv) => inv.vendorName || inv.customer || '-' },
-    { key: 'cuit', label: t('cuit'), sortKey: 'cuit', width: 150 },
-    {
-      key: 'status',
-      label: t('status'),
-      sortKey: 'status',
-      width: 150,
-      render: (inv) => <AppStatusBadge tone={statuses.find((s) => s.code === inv.status)?.color || 'neutral'}>{getStatusLabel(inv.status)}</AppStatusBadge>
+  // Columns of the chosen view (from the run): invoice_code opens the invoice, status is a pill, other values by their type
+  const openInvoice = (row) => navigate(`/app/${appId}/invoices/${row.invoice_code}`, { state: { appName } });
+  const renderCell = (row, col) => {
+    const value = row[col.key];
+    if (col.key === 'invoice_code') {
+      return modern
+        ? <AppTableLink strong onClick={() => openInvoice(row)}>{value}</AppTableLink>
+        : <span className="cell-link" onClick={() => openInvoice(row)}>{value}</span>;
     }
-  ];
+    if (col.key === 'status' && value) {
+      return modern
+        ? <AppStatusBadge tone={statuses.find((s) => s.code === value)?.color || 'neutral'}>{getStatusLabel(value)}</AppStatusBadge>
+        : <span className={`badge ${getStatusBadge(value)}`}>{getStatusLabel(value)}</span>;
+    }
+    return formatCell(value, col.type, t) || '-';
+  };
+  const viewColumns = runColumns.map((col) => ({
+    key: col.key,
+    label: fieldLabel(col, t),
+    sortKey: col.key,
+    render: (row) => renderCell(row, col)
+  }));
+
+  // View filter: dropdown of the views, New View (starts from the shown one), Edit / Delete for the creator's own views
+  const viewName = (v) => {
+    if (v.isBuiltIn) return t('invoiceViewAll', 'All Invoices');
+    return v.isOwner ? v.name : `${v.name} (${v.createdBy?.name || t('invoiceViewPublicTag', 'Public')})`;
+  };
+  const viewList = views.length ? views : [{ id: null, name: 'All Invoices', isBuiltIn: true }];
+  const currentView = viewList.find((v) => v.id === (viewId ?? null)) || null;
+  const viewControls = (
+    <div className="flex flex-wrap items-center gap-2">
+      <AppDropdown
+        labelPosition="inline"
+        label={t('invoiceView', 'View')}
+        searchable={viewList.length > 8}
+        options={viewList.map((v) => ({ value: v.id ?? '', label: viewName(v) }))}
+        value={viewId ?? ''}
+        onChange={(value) => chooseView(value || null)}
+      />
+      <AppButton variant="secondary" size="xs" startIcon={<Plus size={14} />} onClick={() => setViewModal({ view: currentView ? { ...currentView, id: null } : null })}>
+        {t('invoiceViewNew', 'New View')}
+      </AppButton>
+      {currentView?.isOwner && (
+        <>
+          <AppTableActionButton icon="edit" label={t('invoiceViewEdit', 'Edit View')} onClick={() => setViewModal({ view: currentView })} />
+          <AppTableActionButton icon="delete" label={t('invoiceViewDelete', 'Delete View')} onClick={() => setViewToDelete(currentView)} />
+        </>
+      )}
+    </div>
+  );
+
+  const handleViewSaved = (saved) => {
+    setViewModal(null);
+    toast.success(t('invoiceViewSaved', 'View saved'));
+    chooseView(saved.id);
+    setViewsReloadKey((k) => k + 1);
+    setReloadKey((k) => k + 1);
+  };
+
+  const removeView = async () => {
+    await apiClient.delete(`/apps/${appId}/invoice-views/${viewToDelete.id}`);
+    toast.success(t('invoiceViewDeleted', 'View deleted'));
+    if (viewId === viewToDelete.id) {
+      setViewId(null);
+      setPage(1);
+    }
+    setViewsReloadKey((k) => k + 1);
+  };
 
   const cellInput = 'p-[0.3rem_0.5rem] text-[0.82rem]';
 
@@ -659,7 +717,7 @@ const InvoiceList = () => {
     <div>
       {modern ? (
         <>
-          {/* Figma General Payments (node 49:11050): search, Status filter and the two actions, then the table with its footer */}
+          {/* Figma General Payments (node 49:11050): search, View filter and the two actions, then the table with its footer */}
           <AppTableToolbar
             className="mb-4"
             search={(
@@ -672,18 +730,7 @@ const InvoiceList = () => {
                 }}
               />
             )}
-            filters={(
-              <AppDropdown
-                labelPosition="inline"
-                label={t('status', 'Status')}
-                options={[{ value: 'ALL', label: t('all', 'All') }, ...statuses.map((s) => ({ value: s.code, label: getStatusLabel(s.code) }))]}
-                value={statusFilter}
-                onChange={(value) => {
-                  setStatusFilter(value);
-                  setPage(1);
-                }}
-              />
-            )}
+            filters={viewControls}
             actions={(
               <>
                 <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={() => setShowNewBulkModal(true)}>
@@ -696,9 +743,9 @@ const InvoiceList = () => {
             )}
           />
           <AppTable
-            columns={gpColumns}
-            rows={sortedInvoices}
-            rowKey="id"
+            columns={viewColumns}
+            rows={invoices}
+            rowKey="invoice_code"
             sortKey={sortColumn}
             sortDirection={sortDirection}
             onSort={handleSort}
@@ -741,21 +788,8 @@ const InvoiceList = () => {
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          {/* Filter Dropdown */}
-          <div className="flex items-center gap-2">
-            <Filter size={18} color="var(--text-secondary)" />
-            <select
-              className="input-field w-[160px]"
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="ALL">{t('allStatuses')}</option>
-              {statusOptions}
-            </select>
-          </div>
+          {/* View filter */}
+          {viewControls}
 
           {/* Bulk Invoice Upload Button */}
           <button
@@ -779,57 +813,30 @@ const InvoiceList = () => {
         <table>
           <thead>
             <tr>
-              <th className="sortable-header" onClick={() => handleSort('id')}>
-                {t('invoiceId')} {renderSortIcon('id')}
-              </th>
-              {columns.map((col) => (col.sortKey ? (
+              {viewColumns.map((col) => (
                 <th key={col.key} className="sortable-header" onClick={() => handleSort(col.sortKey)}>
                   {col.label} {renderSortIcon(col.sortKey)}
                 </th>
-              ) : (
-                <th key={col.key}>{col.label}</th>
-              )))}
-              <th className="sortable-header" onClick={() => handleSort('status')}>
-                {t('status')} {renderSortIcon('status')}
-              </th>
+              ))}
               <th className="text-right">{t('action')}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={columns.length + 3} className="text-center p-10 text-(--text-secondary)">
+                <td colSpan={viewColumns.length + 1} className="text-center p-10 text-(--text-secondary)">
                   {t('loadingInvoices')}
                 </td>
               </tr>
-            ) : sortedInvoices.map((inv) => (
-              <tr key={inv.id}>
-                <td>
-                  <span
-                    className="cell-link"
-                    onClick={() => navigate(`/app/${appId}/invoices/${inv.id}`, { state: { appName } })}
-                  >
-                    {inv.id}
-                  </span>
-                </td>
-                {columns.map((col) => (
-                  <td key={col.key}>{col.render ? col.render(inv) : (valueAt(inv, col.key) || '-')}</td>
+            ) : invoices.map((inv) => (
+              <tr key={inv.invoice_code}>
+                {viewColumns.map((col) => (
+                  <td key={col.key}>{col.render(inv)}</td>
                 ))}
-                <td>
-                  <span className={`badge ${getStatusBadge(inv.status)}`}>
-                    {getStatusLabel(inv.status)}
-                  </span>
-                </td>
                 <td className="text-right">
                   <button
                     className="btn btn-outline p-[0.2rem_0.6rem] text-[0.75rem]"
-                    onClick={() => {
-                      const cleanPath = location.pathname.replace(/\/$/, '');
-                      const targetUrl = cleanPath.includes('/invoices')
-                        ? `${cleanPath}/${inv.id}`
-                        : `/app/${appId}/invoices/${inv.id}`;
-                      navigate(targetUrl, { state: { appName } });
-                    }}
+                    onClick={() => openInvoice(inv)}
                   >
                     <Eye size={14} /> {t('view')}
                   </button>
@@ -839,7 +846,7 @@ const InvoiceList = () => {
           </tbody>
         </table>
 
-        {!loading && sortedInvoices.length === 0 && (
+        {!loading && invoices.length === 0 && (
           <div className="p-10 text-center text-(--text-secondary)">
             {t('noInvoicesFound')}
           </div>
@@ -1286,6 +1293,18 @@ const InvoiceList = () => {
 
           </div>
         </div>
+      )}
+
+      {viewModal && (
+        <InvoiceViewModal appId={appId} appName={appName} view={viewModal.view} onClose={() => setViewModal(null)} onSaved={handleViewSaved} />
+      )}
+      {viewToDelete && (
+        <AppConfirmDialog
+          title={t('invoiceViewDelete', 'Delete View')}
+          message={t('invoiceViewDeleteConfirm', 'Delete the view "{name}"? Users who chose it will see All Invoices.').replace('{name}', viewToDelete.name)}
+          onConfirm={removeView}
+          onClose={() => setViewToDelete(null)}
+        />
       )}
     </div>
   );

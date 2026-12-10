@@ -987,5 +987,30 @@
   "createInvoiceModal": {
     "create": "Crear",
     "lookupsFailed": "No se pudieron cargar los proveedores y estaciones"
-  }
+  },
+  "invoiceView": "Vista",
+  "invoiceViewAll": "Todas las facturas",
+  "invoiceViewNew": "Nueva vista",
+  "invoiceViewEdit": "Editar vista",
+  "invoiceViewDelete": "Eliminar vista",
+  "invoiceViewDeleteConfirm": "¿Eliminar la vista \"{name}\"? Los usuarios que la eligieron verán Todas las facturas.",
+  "invoiceViewSaved": "Vista guardada",
+  "invoiceViewDeleted": "Vista eliminada",
+  "invoiceViewPublicTag": "Pública",
+  "invoiceViewSubtitle": "Elija las columnas y los filtros de la lista de facturas.",
+  "invoiceViewName": "Nombre de la vista",
+  "invoiceViewNamePlaceholder": "p. ej. Mis facturas pendientes",
+  "invoiceViewNameRequired": "Ingrese un nombre para la vista.",
+  "invoiceViewShowAll": "Todas las facturas",
+  "invoiceViewShowMine": "Mis facturas",
+  "invoiceViewPublic": "Pública (todos los usuarios de la aplicación)",
+  "invoiceViewColumns": "Columnas",
+  "invoiceViewColumnsCount": "{count} seleccionadas",
+  "invoiceViewNoFields": "Ningún campo coincide.",
+  "invoiceViewFieldsFailed": "No se pudieron cargar los campos.",
+  "invoiceViewSaveFailed": "No se pudo guardar la vista.",
+  "invoiceViewNoFilters": "Sin filtros: se listan todas las facturas.",
+  "invoiceViewSortBy": "Ordenar por",
+  "invoiceViewSortDirection": "Orden",
+  "invoiceViewSortDefault": "Predeterminado (Fecha de recepción)"
 }

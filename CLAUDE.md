@@ -10,7 +10,7 @@ Three apps share the UI: GP, sjo, rospbu (`src/utils/appHelper.js` → `APPS`).
 
 ## Layout
 - `src/App.jsx` — all routes (`<Routes>`); `src/index.css` — the one global stylesheet
-- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard, AppFileUpload, AppReadOnlyField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, BulkUploadModal, CreateInvoiceModal, CcppAddModal, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview, CopyrightFooter, ReportPropertiesModal, ReportTimeFrame …) and the helper module `dropdownParts.js`
+- `src/components/` — generic reusable widgets, all with the `App` prefix (AppButton, AppTabs, AppDropdown, AppSearchInput, AppTable, AppTableToolbar, AppStatusBadge, AppChip, AppToggle, AppInputField, AppDocumentPreview, AppToast, AppLoader, AppModal, AppConfirmDialog, AppPager, AppFormField, AppPageHeader, AppTabbedCard, AppFileUpload, AppReadOnlyField), plus feature / layout components without it (AppLayout, GlobalLayout, AuthRoute, CcppTab, SjoInvoiceFields, BulkUploadModal, CreateInvoiceModal, CcppAddModal, InvoicePdfViewer, InvoiceAuditTab, SourceEmailPreview, CopyrightFooter, ReportPropertiesModal, ReportTimeFrame, ReportFilterRow, InvoiceViewModal, PreferencesSync …) and the helper module `dropdownParts.js`
 - `src/context/` — `AuthContext`, `LanguageContext`, `ThemeContext`, `ToastContext.js` (+ `ToastProvider.jsx`, mounted in `App.jsx`), `LoaderContext.js` (+ `LoaderProvider.jsx`, mounted in `App.jsx`)
 - `src/locales/` — `en.json`, `es.json`
 - `src/services/` — `network.service.js` (axios `apiClient`), `auth.service.js`, storage, `statuses.js` (/lookups cache)
@@ -51,7 +51,7 @@ Token in localStorage (`token`, `user`); idle timeout from the API (default 30 m
 
 ## Routing and state
 App routes are generated from `APPS` with literal paths, so `useParams().appId` is undefined: use `useOutletContext()`.
-Filters and paging are local state; sorting is client-side on the current page only. Pattern: debounced `useEffect` + `reloadKey`.
+Filters and paging are local state; sorting is client-side on the current page only, except the invoice list: its View filter (`/invoice-views/run`) searches, sorts and pages on the server. The user's language and last view per app are saved through `services/preferences.js` (`/auth/me/preferences`; `PreferencesSync` in App.jsx). Pattern: debounced `useEffect` + `reloadKey`.
 
 ## Reuse first
 `AppButton` (Figma buttons: variant primary|secondary|tertiary|link, color default|neutral|danger, size xs|sm|md|lg; tokens `--btn-*` in `index.css`),

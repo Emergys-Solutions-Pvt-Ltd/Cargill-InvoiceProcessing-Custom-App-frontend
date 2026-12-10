@@ -26,6 +26,28 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-10 — Invoice list "View" filter + saved language (Feature: invoice-views)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** None
+
+### What changed
+- `src/pages/app/InvoiceList.jsx` — the Status filter is replaced by a View filter (both the GP and the older SJO / ROSPBU list): views dropdown, New View (starts from the shown view), Edit / Delete for the creator's own views. The list now comes from `POST /apps/:appId/invoice-views/run`; columns follow the view (invoice id link, status pill, other values by type); search and header sort run on the server. The chosen view is saved in the user's preferences and reopened next time.
+- `src/components/InvoiceViewModal.jsx` — new: name, Show all / mine, Public toggle, column checkboxes (fields of `/reports/fields?type=invoices`, Invoice ID fixed), filters, sort.
+- `src/components/ReportFilterRow.jsx` — the filter row moved out of `ReportBuilder.jsx` to be shared.
+- `src/services/preferences.js` + `src/components/PreferencesSync.jsx` (mounted in `App.jsx` inside AuthProvider) — loads the user's saved language at sign-in and saves every language change (`/auth/me/preferences`). AuthContext was not changed.
+- `src/locales/en.json`, `es.json` — 25 `invoiceView*` keys.
+
+### Why
+User request: "On Invoice List page, 1. instead of Status filter, add View filter where user can create own view based on own preferences. 2. View contains columns selection and filter conditions 3. User table should have column default_view storing last selected view, along with preferred_language storing language selected for localization". The user chose one preferences JSON column in the users table (instead of two columns), private or public views, and all three apps.
+
+### Cross-repo impact
+- backend / database: needs the invoice-views and preferences API and DB objects deployed; until then the invoice list cannot load.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Checked in the browser against a local mock API only (views, run, sort, search, save, delete, language sync, both list layouts). Not checked against the real backend.
+
 ## 2026-12-08 — New Report opens the report builder directly (Feature: reports)
 **Agent:** frontend-agent · **Status:** Done (build; lint 36 = baseline; checked in the browser against the mocked API) · **Handoffs:** none
 
