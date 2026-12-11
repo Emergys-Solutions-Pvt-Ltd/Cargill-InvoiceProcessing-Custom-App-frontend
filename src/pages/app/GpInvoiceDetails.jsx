@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { ArrowLeft, Plus } from 'lucide-react';
+import { setAssignedUser } from '../../services/invoices.service';
 import { apiClient } from '../../services/network.service';
 import { LanguageContext } from '../../context/LanguageContext';
 import { useLoader } from '../../context/LoaderContext';
@@ -129,9 +130,18 @@ const GpInvoiceDetails = () => {
         destinationCityId: form.destinationCityId || null,
         claimNumber: Number(form.claimNumber) || 0,
         additionalInfo: form.additionalInfo || null,
-        assignedUserId: form.assignedUserId || null,
       });
       applyInvoice(response.data.data);
+      if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
+        // own route; a refusal keeps the details just saved and shows the server message
+        try {
+          await setAssignedUser(appId, invoice.id, form.assignedUserId);
+          await reload();
+        } catch (assignErr) {
+          toast.error(assignErr.response?.data?.message || t('assignFailed', 'Could not change the assigned user'));
+          return;
+        }
+      }
       toast.success(response.data.message);
     } catch (err) {
       toast.error(err.response?.data?.message || t('gpDetails.saveFailed', 'Failed to save'));

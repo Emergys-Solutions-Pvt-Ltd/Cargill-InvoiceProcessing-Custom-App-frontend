@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useOutletContext, useParams } from 'react-router-dom';
 import { Save, Undo2, CheckCircle, AlertCircle, Plus } from 'lucide-react';
+import { setAssignedUser } from '../../services/invoices.service';
 import { apiClient } from '../../services/network.service';
 import { AuthContext } from '../../context/AuthContext';
 import { LanguageContext } from '../../context/LanguageContext';
@@ -269,7 +270,6 @@ const LegacyInvoiceDetails = () => {
         destinationCityId: form.destinationCityId || null,
         claimNumber: Number(form.claimNumber) || 0,
         additionalInfo: form.additionalInfo || null,
-        assignedUserId: form.assignedUserId || null,
         ...(sjoChanged ? {
           sjoFields: {
             countryId: form.countryId,
@@ -285,6 +285,16 @@ const LegacyInvoiceDetails = () => {
         } : {})
       });
       applyInvoice(response.data.data);
+      if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
+        // own route; a refusal keeps the details just saved and shows the server message
+        try {
+          await setAssignedUser(appId, invoice.id, form.assignedUserId);
+          await loadInvoice();
+        } catch (assignErr) {
+          showNotice(false, assignErr.response?.data?.message || t('assignFailed', 'Could not change the assigned user'));
+          return;
+        }
+      }
       showNotice(true, response.data.message);
     } catch (err) {
       showNotice(false, err.response?.data?.message || 'Failed to save');

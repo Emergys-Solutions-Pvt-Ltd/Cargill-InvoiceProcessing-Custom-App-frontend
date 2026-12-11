@@ -23,6 +23,7 @@ import ReportDetails from './pages/app/ReportDetails';
 import ReportBuilder from './pages/app/ReportBuilder';
 import Users from './pages/settings/Users';
 import Configuration from './pages/settings/Configuration';
+import WorkflowConfig from './pages/settings/workflow/WorkflowConfig';
 import IntegrationList from './pages/settings/integrations/IntegrationList';
 import IntegrationDetail from './pages/settings/integrations/IntegrationDetail';
 import EmailConfigurationForm  from './pages/settings/email/EmailConfigurationForm';
@@ -88,6 +89,8 @@ function App() {
                       <Route path="users" element={<Users />} />
                       <Route path="configuration" element={<Configuration />} />
                       <Route path="configuration/:entity" element={<Configuration />} />
+                      <Route path="workflow" element={<WorkflowConfig />} />
+                      <Route path="workflow/:tab" element={<WorkflowConfig />} />
                       <Route path="sap-configuration" element={<IntegrationList providerType="sap-odata" />} />
                       <Route path="sap-configuration/:id" element={<IntegrationDetail providerType="sap-odata" />} />
                       <Route path="sap-configuration/:id/:tab" element={<IntegrationDetail providerType="sap-odata" />} />

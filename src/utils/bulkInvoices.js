@@ -1,11 +1,15 @@
 /*
  * Bulk invoice upload (General Payments): reading a CSV / TXT / JSON file into rows, the sample template and the checks before sending.
  * Nothing is invented: a column the file does not have stays empty (and an empty optional field is left out of the request).
+ * The server sets the initial status, so a Status column in a file is read (the template keeps the column) but never shown or sent.
  * Template columns, in this order: Invoice ID, Vendor Name, CUIT, Country Station, 1a Invoice, 2a Invoice, Amount, Status, Reception Date.
  */
 
 /** Row fields in template order (the API names). */
 export const BULK_FIELDS = ['id', 'vendorName', 'cuit', 'countryStation', 'invoice1a', 'invoice2a', 'amount', 'status', 'receptionDate'];
+
+/** Fields shown and sent: everything except the status (the server sets it). */
+export const BULK_SEND_FIELDS = BULK_FIELDS.filter((field) => field !== 'status');
 
 /** Fields a row cannot be uploaded without. */
 export const BULK_REQUIRED = ['id', 'vendorName', 'cuit', 'countryStation'];
@@ -83,4 +87,4 @@ export const missingBulkFields = (row) => BULK_REQUIRED.filter((field) => !text(
 export const incompleteBulkRows = (rows) => rows.flatMap((row, index) => (missingBulkFields(row).length > 0 ? [index + 1] : []));
 
 /** The request body rows: empty optional fields are left out. */
-export const bulkPayload = (rows) => rows.map((row) => Object.fromEntries(BULK_FIELDS.flatMap((field) => (text(row[field]) ? [[field, text(row[field])]] : []))));
+export const bulkPayload = (rows) => rows.map((row) => Object.fromEntries(BULK_SEND_FIELDS.flatMap((field) => (text(row[field]) ? [[field, text(row[field])]] : []))));

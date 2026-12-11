@@ -4,15 +4,13 @@ import { Download } from 'lucide-react';
 import { apiClient } from '../services/network.service';
 import { LanguageContext } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
-import { useStatuses } from '../services/statuses';
 import {
-  BULK_FIELDS, BULK_REQUIRED, emptyBulkRow, bulkTemplateCsv, parseBulkFile, incompleteBulkRows, bulkPayload
+  BULK_SEND_FIELDS, BULK_REQUIRED, emptyBulkRow, bulkTemplateCsv, parseBulkFile, incompleteBulkRows, bulkPayload
 } from '../utils/bulkInvoices';
 import AppModal from './AppModal';
 import AppButton from './AppButton';
 import AppFileUpload from './AppFileUpload';
 import AppInputField from './AppInputField';
-import AppDropdown from './AppDropdown';
 import AppTable, { AppTableActionButton } from './AppTable';
 import plusIcon from '../assets/icons/table/table-plus.svg';
 
@@ -41,7 +39,6 @@ const apiErrorText = (err, fallback) => {
 const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
   const { t } = useContext(LanguageContext);
   const toast = useToast();
-  const statuses = useStatuses();
   const keyRef = useRef(0);
   const [rows, setRows] = useState([]);
   const [fileName, setFileName] = useState('');
@@ -52,14 +49,6 @@ const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
   const withKey = (row) => {
     keyRef.current += 1;
     return { _key: keyRef.current, ...row };
-  };
-
-  const statusLabel = (code) => t(`status${code}`, statuses.find((s) => s.code === code)?.name || code);
-
-  // a status written as the code or the name, in any case, becomes the code; anything else stays as written
-  const matchStatus = (value) => {
-    const found = statuses.find((s) => [s.code, s.name].some((candidate) => candidate.toLowerCase() === value.toLowerCase()));
-    return found ? found.code : value;
   };
 
   const close = () => {
@@ -83,7 +72,7 @@ const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
     setSubmitError('');
     try {
       const parsed = parseBulkFile(file.name, await file.text());
-      setRows(parsed.map((row) => withKey({ ...row, status: matchStatus(row.status) })));
+      setRows(parsed.map((row) => withKey(row)));
       setFileName(file.name);
       setFileError('');
     } catch (err) {
@@ -129,28 +118,17 @@ const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
     invoice1a: t('firstInvoice', '1a Invoice'),
     invoice2a: t('secondInvoice', '2a Invoice'),
     amount: t('amount', 'Amount ($)'),
-    status: t('status', 'Status'),
     receptionDate: t('receptionDate', 'Reception Date'),
   };
-  const widths = { id: 140, vendorName: 190, cuit: 150, countryStation: 170, invoice1a: 130, invoice2a: 130, amount: 110, status: 150, receptionDate: 130 };
+  const widths = { id: 140, vendorName: 190, cuit: 150, countryStation: 170, invoice1a: 130, invoice2a: 130, amount: 110, receptionDate: 130 };
 
   const columns = [
     { key: '_number', label: '#', width: 48, render: (row, index) => index + 1 },
-    ...BULK_FIELDS.map((field) => ({
+    ...BULK_SEND_FIELDS.map((field) => ({
       key: field,
       label: labels[field],
       width: widths[field],
       render: (row, index) => {
-        if (field === 'status') {
-          const known = statuses.some((s) => s.code === row.status);
-          const options = [
-            ...statuses.map((s) => ({ value: s.code, label: statusLabel(s.code) })),
-            ...(row.status && !known ? [{ value: row.status, label: row.status }] : []),
-          ];
-          return (
-            <AppDropdown aria-label={`${labels.status} ${index + 1}`} options={options} value={row.status} onChange={(value) => changeRow(row._key, 'status', value)} disabled={uploading} />
-          );
-        }
         return (
           <AppInputField
             aria-label={`${labels[field]} ${index + 1}`}

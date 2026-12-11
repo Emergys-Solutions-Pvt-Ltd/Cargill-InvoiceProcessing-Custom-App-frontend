@@ -89,14 +89,8 @@ const InvoiceList = () => {
   // New Figma list (toolbar, AppTable, AppPager) for the apps that moved over; the others keep the old list below
   const modern = usesNewDesign(appId);
   const sjoOptions = useSjoOptions(sjo);
-  const [assignees, setAssignees] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
   const [createError, setCreateError] = useState('');
-
-  useEffect(() => {
-    if (!sjo) return;
-    apiClient.get(`/apps/${appId}/users`).then((r) => setAssignees(r.data)).catch(() => setAssignees([]));
-  }, [appId, sjo]);
 
   /** Configuration option for a code or name typed in a CSV / JSON file (case-insensitive). */
   const findOption = (list, value) => {
@@ -173,7 +167,6 @@ const InvoiceList = () => {
       status: 'Pending',
       receptionDate: todayLocal(),
       emailReceptionDate: `${todayLocal()} 10:00 AM`,
-      assignedUserId: '',
       ...emptySjoForm()
     });
     setCreateError('');
@@ -202,7 +195,6 @@ const InvoiceList = () => {
       const d = newInvoiceData;
       payload = {
         id: d.id,
-        assignedUserId: d.assignedUserId || null,
         flowTurnDown: d.flowTurnDown,
         criticalVendor: d.criticalVendor,
         urgentInvoice: d.urgentInvoice,
@@ -216,9 +208,9 @@ const InvoiceList = () => {
       };
     } else {
       if (!newInvoiceData.vendorName || !newInvoiceData.amount) return;
-      const { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, status, receptionDate, emailReceptionDate } = newInvoiceData;
+      const { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, receptionDate, emailReceptionDate } = newInvoiceData;
       // Email reception date/time is entered in the user's time zone; the API stores it in UTC
-      payload = { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, status, receptionDate, emailReceptionDate: toUtcIso(emailReceptionDate) };
+      payload = { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, receptionDate, emailReceptionDate: toUtcIso(emailReceptionDate) };
     }
 
     try {
@@ -472,7 +464,8 @@ const InvoiceList = () => {
     setBulkError(null);
     try {
       // Local email reception date/time -> UTC (rows without one are left out of the field)
-      const payload = bulkData.map((item) => (item.emailReceptionDate ? { ...item, emailReceptionDate: toUtcIso(item.emailReceptionDate) } : { ...item }));
+      // the server sets the initial status: never send one
+      const payload = bulkData.map(({ status: _ignored, ...item }) => (item.emailReceptionDate ? { ...item, emailReceptionDate: toUtcIso(item.emailReceptionDate) } : { ...item }));
       await apiClient.post(`/apps/${appId}/invoices/bulk`, { invoices: payload });
 
       setShowBulkModal(false);
@@ -939,16 +932,6 @@ const InvoiceList = () => {
                         required
                       />
                     </AppField>
-                    <AppField label={t('assignTo', 'Assign To')}>
-                      <select
-                        className="input-field"
-                        value={newInvoiceData.assignedUserId}
-                        onChange={(e) => setNewInvoiceData({ ...newInvoiceData, assignedUserId: e.target.value })}
-                      >
-                        <option value="">--{t('none', 'None')}--</option>
-                        {assignees.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-                      </select>
-                    </AppField>
                   </div>
                   <SjoFlagInputs form={newInvoiceData} onChange={setNewInvoiceData} />
                   <div className="sjo-form-grid">
@@ -1043,17 +1026,6 @@ const InvoiceList = () => {
                     onChange={(e) => setNewInvoiceData({ ...newInvoiceData, amount: e.target.value })}
                     required
                   />
-                </div>
-
-                <div className="input-group">
-                  <label>{t('status')}</label>
-                  <select
-                    className="input-field"
-                    value={newInvoiceData.status}
-                    onChange={(e) => setNewInvoiceData({ ...newInvoiceData, status: e.target.value })}
-                  >
-                    {statusOptions}
-                  </select>
                 </div>
               </div>
               </>

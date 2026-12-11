@@ -228,6 +228,7 @@ const GlobalLayout = () => {
               >
                 <SubItem to="/settings/users" label={t('usersMenu', 'Users')} />
                 <SubItem to="/settings/configuration" label={t('configurationMenu', 'Configuration')} />
+                <SubItem to="/settings/workflow" label={t('workflowMenu', 'Workflow')} />
                 <SubItem to="/settings/sap-configuration" label={t('sapConfigurationMenu', 'SAP Configuration')} />
                 <SubItem to="/settings/onbase-configuration" label={t('onbaseConfigurationMenu', 'OnBase Configuration')} />
                 <SubItem to="/settings/email-configuration" label={t('emailConfigurationMenu', 'Email Configuration')} />

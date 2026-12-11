@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { LanguageContext } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { apiClient } from '../services/network.service';
-import { useStatuses } from '../services/statuses';
 import { todayLocal } from '../utils/dateTime';
 import AppModal from './AppModal';
 import AppButton from './AppButton';
@@ -41,11 +40,10 @@ const ChevronMark = () => <img src={chevronIcon} alt="" aria-hidden="true" width
 const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
   const { t } = useContext(LanguageContext);
   const toast = useToast();
-  const statuses = useStatuses();
   const [lookups, setLookups] = useState({ vendors: [], stations: [] });
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(() => ({
-    id: newInvoiceId(appId), vendorName: '', cuit: '', countryStation: '', invoice1a: '', invoice2a: '', amount: '', status: '',
+    id: newInvoiceId(appId), vendorName: '', cuit: '', countryStation: '', invoice1a: '', invoice2a: '', amount: '',
   }));
 
   useEffect(() => {
@@ -64,12 +62,11 @@ const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
     setForm((current) => ({ ...current, vendorName: name, cuit: vendor?.cuit || current.cuit }));
   };
 
-  const statusLabel = (status) => t(`status${status.code}`, status.name || status.code);
   const ready = form.vendorName !== '' && form.cuit.trim() !== '' && form.amount.trim() !== '';
 
   const submit = async () => {
     const body = { id: form.id, vendorName: form.vendorName, cuit: form.cuit.trim(), amount: form.amount.trim(), receptionDate: todayLocal() };
-    ['countryStation', 'invoice1a', 'invoice2a', 'status'].forEach((key) => {
+    ['countryStation', 'invoice1a', 'invoice2a'].forEach((key) => {
       const value = String(form[key]).trim();
       if (value !== '') body[key] = value;
     });
@@ -125,13 +122,6 @@ const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
           inputProps={{ min: 0, step: '0.01' }}
           value={form.amount}
           onChange={(text) => setValue('amount', text)}
-          disabled={saving}
-        />
-        <AppDropdown
-          label={t('status', 'Status')}
-          options={statuses.map((s) => ({ value: s.code, label: statusLabel(s) }))}
-          value={form.status}
-          onChange={(value) => setValue('status', value)}
           disabled={saving}
         />
       </div>
