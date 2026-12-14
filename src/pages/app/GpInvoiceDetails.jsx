@@ -193,14 +193,14 @@ const GpInvoiceDetails = () => {
       });
       let message = null;
       if (Object.keys(body).length > 0) {
-        const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, { ...body, expectedVersion: invoice.rowVersion });
+        const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/details`, { ...body, expectedVersion: invoice.rowVersion });
         applyInvoice(response.data.data);
         message = response.data.message;
       }
       if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
         // own route; a refusal keeps the details just saved and shows the server message
         try {
-          await setAssignedUser(appId, invoice.id, form.assignedUserId);
+          await setAssignedUser(appId, invoiceId, form.assignedUserId);
           await reload();
           message = message || t('gpDetails.saved', 'Invoice details saved');
         } catch (assignErr) {
@@ -227,7 +227,7 @@ const GpInvoiceDetails = () => {
   };
 
   const handleSendBack = async () => {
-    const response = await apiClient.post(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/send-to-previous-team`);
+    const response = await apiClient.post(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/send-to-previous-team`);
     await reload();
     toast.success(response.data.message);
   };
@@ -244,7 +244,7 @@ const GpInvoiceDetails = () => {
     setUploadError('');
     const loaderId = loader.show();
     try {
-      const response = await apiClient.post(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/attachments`, file, {
+      const response = await apiClient.post(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/attachments`, file, {
         params: { fileName: file.name },
         headers: { 'Content-Type': 'application/pdf' },
         timeout: 120000,
@@ -345,9 +345,9 @@ const GpInvoiceDetails = () => {
         className={onDetails ? 'flex flex-col h-[calc(100vh-158px)] min-h-[560px] max-[1100px]:h-auto' : undefined}
         bodyClassName={onDetails ? 'p-0 flex-1 min-h-0 max-[1100px]:flex-none' : undefined}
       >
-        {activeTab === 'ccpp' && <CcppTab ref={ccppTabRef} appId={appId} invoiceId={invoice.id} invoiceNumber={invoice.invoiceNumber} />}
+        {activeTab === 'ccpp' && <CcppTab ref={ccppTabRef} appId={appId} invoiceId={invoiceId} invoiceNumber={invoice.invoiceNumber} />}
 
-        {activeTab === 'audit' && <InvoiceAuditTab appId={appId} invoiceId={invoice.id} />}
+        {activeTab === 'audit' && <InvoiceAuditTab appId={appId} invoiceId={invoiceId} />}
 
         {onDetails && (
           <div className="grid h-full grid-cols-[minmax(0,590fr)_minmax(0,540fr)] grid-rows-[minmax(0,1fr)] max-[1100px]:h-auto max-[1100px]:grid-cols-1 max-[1100px]:grid-rows-none">

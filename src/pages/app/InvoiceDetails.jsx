@@ -295,14 +295,14 @@ const LegacyInvoiceDetails = () => {
       });
       let message = null;
       if (Object.keys(body).length > 0) {
-        const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, { ...body, expectedVersion: invoice.rowVersion });
+        const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/details`, { ...body, expectedVersion: invoice.rowVersion });
         applyInvoice(response.data.data);
         message = response.data.message;
       }
       if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
         // own route; a refusal keeps the details just saved and shows the server message
         try {
-          await setAssignedUser(appId, invoice.id, form.assignedUserId);
+          await setAssignedUser(appId, invoiceId, form.assignedUserId);
           await loadInvoice();
           message = message || t('sjoDetails.saved', 'Invoice details saved');
         } catch (assignErr) {
@@ -336,7 +336,7 @@ const LegacyInvoiceDetails = () => {
     if (sjo) return handleSaveSjo();
     setSaving(true);
     try {
-      const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, {
+      const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/details`, {
         processId: form.processId || null,
         originCityId: form.originCityId || null,
         destinationCityId: form.destinationCityId || null,
@@ -347,7 +347,7 @@ const LegacyInvoiceDetails = () => {
       if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
         // own route; a refusal keeps the details just saved and shows the server message
         try {
-          await setAssignedUser(appId, invoice.id, form.assignedUserId);
+          await setAssignedUser(appId, invoiceId, form.assignedUserId);
           await loadInvoice();
         } catch (assignErr) {
           showNotice(false, assignErr.response?.data?.message || t('assignFailed', 'Could not change the assigned user'));
@@ -363,7 +363,7 @@ const LegacyInvoiceDetails = () => {
   };
 
   const handleSendBack = async () => {
-    const response = await apiClient.post(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/send-to-previous-team`);
+    const response = await apiClient.post(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/send-to-previous-team`);
     await loadInvoice();
     showNotice(true, response.data.message);
   };
@@ -507,9 +507,9 @@ const LegacyInvoiceDetails = () => {
         </div>
       )}
 
-      {activeTab === 'ccpp' && <CcppTab ref={ccppTabRef} appId={appId} invoiceId={invoice.id} />}
+      {activeTab === 'ccpp' && <CcppTab ref={ccppTabRef} appId={appId} invoiceId={invoiceId} />}
 
-      {activeTab === 'audit' && <InvoiceAuditTab appId={appId} invoiceId={invoice.id} />}
+      {activeTab === 'audit' && <InvoiceAuditTab appId={appId} invoiceId={invoiceId} />}
 
       {activeTab === 'details' && (
       <div className="details-split">
