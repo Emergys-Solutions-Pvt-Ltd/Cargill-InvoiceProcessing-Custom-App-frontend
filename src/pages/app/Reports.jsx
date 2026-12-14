@@ -31,13 +31,15 @@ const Reports = () => {
   const [ownership, setOwnership] = useState('all');
   const [type, setType] = useState('all');
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(25);
+  const [folderId, setFolderId] = useState('all');
+  const [folders, setFolders] = useState([]);
   const [reports, setReports] = useState([]);
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
-  const [sortKey, setSortKey] = useState(null);
+  const [sortKey, setSortKey] = useState('name');
   const [sortDirection, setSortDirection] = useState('asc');
 
   useEffect(() => {
@@ -46,7 +48,7 @@ const Reports = () => {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const { data } = await apiClient.get(`/apps/${appId}/reports`, { params: { search, ownership, type, page, limit } });
+        const { data } = await apiClient.get(`/apps/${appId}/reports`, { params: { search, ownership, type, page, limit, ...(folderId !== 'all' ? { folderId } : {}) } });
         if (!alive) return;
         setReports(data.data || []);
         setTotalItems(data.totalItems || 0);
@@ -62,12 +64,18 @@ const Reports = () => {
       alive = false;
       clearTimeout(timer);
     };
-  }, [appId, search, ownership, type, page, limit]);
+  }, [appId, search, ownership, type, page, limit, folderId]);
+
+  useEffect(() => {
+    if (!appId) return;
+    apiClient.get(`/apps/${appId}/reports/folders`).then(({ data }) => setFolders(data.data || [])).catch(() => setFolders([]));
+  }, [appId]);
 
   const sortValue = (report, key) => {
     if (key === 'createdBy') return (report.createdBy?.name || '').toLowerCase();
     if (key === 'ownership') return ownershipLabel(report, t).toLowerCase();
     if (key === 'name') return report.name.toLowerCase();
+    if (key === 'folderName') return (report.folderName || '').toLowerCase();
     return report[key] || '';
   };
 
@@ -105,6 +113,7 @@ const Reports = () => {
       key: 'ownership', label: t('reportsOwnership', 'Ownership'), sortKey: 'ownership', width: 170,
       render: (r) => <AppStatusBadge tone={ownershipTone(r)}>{ownershipLabel(r, t)}</AppStatusBadge>,
     },
+    { key: 'folder', label: t('reportsFolder', 'Folder'), sortKey: 'folderName', width: 160, render: (r) => r.folderName || '-' },
     { key: 'createdBy', label: t('reportsCreatedBy', 'Created By'), sortKey: 'createdBy', width: 200, render: (r) => r.createdBy?.name || '-' },
     { key: 'createdAt', label: t('reportsCreatedOn', 'Created On'), sortKey: 'createdAt', width: 140, render: (r) => formatDate(r.createdAt, '-') },
   ];
@@ -114,7 +123,7 @@ const Reports = () => {
     setPage(1);
   };
 
-  const filtered = search.trim() || ownership !== 'all' || type !== 'all';
+  const filtered = search.trim() || ownership !== 'all' || type !== 'all' || folderId !== 'all';
 
   return (
     <div>
@@ -136,6 +145,15 @@ const Reports = () => {
               value={ownership}
               onChange={resetPage(setOwnership)}
             />
+            {folders.length > 0 && (
+              <AppDropdown
+                labelPosition="inline"
+                label={t('reportsFolder', 'Folder')}
+                options={[{ value: 'all', label: t('all', 'All') }, ...folders.map((f) => ({ value: f.id, label: `${f.name} (${f.reportCount})` }))]}
+                value={folderId}
+                onChange={resetPage(setFolderId)}
+              />
+            )}
             <AppDropdown
               labelPosition="inline"
               label={t('reportsType', 'Type')}
@@ -174,7 +192,7 @@ const Reports = () => {
             totalItems={totalItems}
             totalPages={totalPages}
             loading={loading}
-            sizes={[10, 20, 50]}
+            sizes={[10, 25, 50, 100]}
             onPageChange={setPage}
             onLimitChange={resetPage(setLimit)}
           />

@@ -17,7 +17,7 @@ import AppConfirmDialog from '../../components/AppConfirmDialog';
 import SourceEmailPreview from '../../components/SourceEmailPreview';
 import CcppTab from '../../components/CcppTab';
 import InvoiceAuditTab from '../../components/InvoiceAuditTab';
-import { GP_SECTIONS } from './gpInvoiceFields';
+import { GP_SECTIONS, GP_WRITABLE } from './gpInvoiceFields';
 
 /*
  * General Payments Invoice Details: Figma "LATAM Invoice Workflow" > Invoice Details (nodes 49:11793 / 49:11795), reached from the
@@ -25,18 +25,35 @@ import { GP_SECTIONS } from './gpInvoiceFields';
  *   "Back to Invoice" + a tab card (Details, CCPP, Audit History)
  *   Details: left the scrolling form (gpInvoiceFields.js, 11 sections) with the Reset / Send to Previous Team / Save bar under it,
  *            right the Document Preview (AppDocumentPreview: PDF file list, add attachment, source email, download, expand)
- * Only the six fields the API can save are editable (origin, destination, claim number, additional info, change process, assigned
- * user: PUT .../details); everything else is read-only (AppReadOnlyField), as in the old page.
+ * What a user may do with each field comes from GET .../invoices/:id/field-access (screen invoice_details): HIDDEN = not drawn,
+ * EDITABLE / REQUIRED = a live control (REQUIRED has the asterisk), anything else (READ_ONLY, not listed, isDefault) = the read-only box.
+ * An Admin gets every field that has a save key (`save` in gpInvoiceFields.js) live. Save sends only the changed keys + expectedVersion
+ * (PUT .../details); 400 fieldErrors are drawn under the fields, 409 offers a reload. The assigned user has its own route.
+ * The access answer is read again after every load, save and send-back (rules depend on status, process, owner team and values).
  */
 
-const toForm = (invoice) => ({
-  originCityId: invoice.origin?.id ?? '',
-  destinationCityId: invoice.destination?.id ?? '',
-  processId: invoice.process?.id ?? '',
-  claimNumber: invoice.claimNumber ?? '0.00',
-  additionalInfo: invoice.additionalInfo ?? '',
-  assignedUserId: invoice.assignedUser?.id ?? '',
-});
+// form value (always a string) of one saveable field, from the stored value
+const toFormValue = (type, raw) => {
+  if (raw === null || raw === undefined) return '';
+  if (type === 'bool') return raw === true || raw === 'true' ? 'true' : 'false';
+  if (type === 'date') return String(raw).slice(0, 10);
+  return String(raw);
+};
+
+const toForm = (invoice) => {
+  const ctx = { invoice, sf: invoice.sfFields || {} };
+  return Object.fromEntries(GP_WRITABLE.map((field) => [field.save, toFormValue(field.type, field.raw(ctx))]));
+};
+
+// body value of a changed form value: '' = clear (null), booleans / numbers typed
+const toBodyValue = (type, value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  if (type === 'bool') return value === 'true';
+  if (type === 'number') return Number(value);
+  return value;
+};
+
+const NO_ACCESS = { admin: false, map: {}, failed: false };
 
 // dropdown options: "None" first (the API accepts null), and the current value even when it is no longer in the list
 const buildOptions = (list, current, none) => {
@@ -61,6 +78,9 @@ const GpInvoiceDetails = () => {
   const [assignees, setAssignees] = useState([]);
   const [selectedAttachmentId, setSelectedAttachmentId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [access, setAccess] = useState(NO_ACCESS);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [conflict, setConflict] = useState(false);
   const [confirmSendBack, setConfirmSendBack] = useState(false);
   const [activeTab, setActiveTab] = useState('details'); // 'details' | 'ccpp' | 'audit'
   const [emailOpen, setEmailOpen] = useState(false);
@@ -75,6 +95,17 @@ const GpInvoiceDetails = () => {
     setSelectedAttachmentId((current) => (data.attachments.some((a) => a.id === current) ? current : data.attachments[0]?.id ?? null));
   }, []);
 
+  const loadAccess = useCallback(async () => {
+    try {
+      const response = await apiClient.get(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/field-access`, { params: { screen: 'invoice_details' } });
+      const map = {};
+      (response.data.fields || []).forEach((entry) => { map[entry.fieldKey] = entry.access; });
+      setAccess({ admin: !!response.data.admin, map, failed: false });
+    } catch {
+      setAccess({ ...NO_ACCESS, failed: true }); // no answer = everything read-only
+    }
+  }, [appId, invoiceId]);
+
   // first load of the page (page loader + inline error)
   useEffect(() => {
     if (!appId) return undefined;
@@ -82,14 +113,14 @@ const GpInvoiceDetails = () => {
     const loaderId = loader.show();
     setLoadError(null);
     apiClient.get(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}`)
-      .then((response) => { if (active) applyInvoice(response.data); })
+      .then(async (response) => { await loadAccess(); if (active) applyInvoice(response.data); })
       .catch((err) => { if (active) setLoadError(err.response?.data?.message || true); })
       .finally(() => loader.hide(loaderId));
     return () => {
       active = false;
       loader.hide(loaderId);
     };
-  }, [appId, invoiceId, applyInvoice, loader]);
+  }, [appId, invoiceId, applyInvoice, loader, loadAccess]);
 
   // dropdown sources: cities (origin / destination), processes, users who may own the invoice
   useEffect(() => {
@@ -113,38 +144,82 @@ const GpInvoiceDetails = () => {
   const processOptions = useMemo(() => buildOptions(processes, invoice?.process, none), [processes, invoice, none]);
   const assigneeOptions = useMemo(() => buildOptions(assignees, invoice?.assignedUser, none), [assignees, invoice, none]);
 
-  const setField = (key) => (value) => setForm((current) => ({ ...current, [key]: value }));
+  const yesNoOptions = useMemo(() => [
+    { value: '', label: none },
+    { value: 'true', label: t('yes', 'Yes') },
+    { value: 'false', label: t('no', 'No') },
+  ], [none, t]);
+
+  const setField = (key) => (value) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    setFieldErrors((current) => {
+      if (!current[key]) return current;
+      const rest = { ...current };
+      delete rest[key];
+      return rest;
+    });
+  };
 
   const reload = async () => {
     const response = await apiClient.get(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}`);
     applyInvoice(response.data);
+    setFieldErrors({});
+    setConflict(false);
+    await loadAccess();
+  };
+
+  // hidden | view | edit | required for one field (a field with no rule key is always shown read-only)
+  const modeOf = (field) => {
+    if (!field.key) return 'view';
+    if (access.admin) return field.save ? 'edit' : 'view';
+    const rule = access.map[field.key];
+    if (rule === 'HIDDEN') return 'hidden';
+    if (!field.save) return 'view';
+    if (rule === 'EDITABLE') return 'edit';
+    if (rule === 'REQUIRED') return 'required';
+    return 'view';
   };
 
   const handleSave = async () => {
     setSaving(true);
+    setFieldErrors({});
     const loaderId = loader.show(t('saving', 'Saving...'));
     try {
-      const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, {
-        processId: form.processId || null,
-        originCityId: form.originCityId || null,
-        destinationCityId: form.destinationCityId || null,
-        claimNumber: Number(form.claimNumber) || 0,
-        additionalInfo: form.additionalInfo || null,
+      const original = toForm(invoice);
+      const body = {};
+      GP_WRITABLE.forEach((field) => {
+        if (field.save === 'assignedUserId') return; // own route below
+        if (String(form[field.save] ?? '') !== String(original[field.save] ?? '')) body[field.save] = toBodyValue(field.type, form[field.save]);
       });
-      applyInvoice(response.data.data);
+      let message = null;
+      if (Object.keys(body).length > 0) {
+        const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, { ...body, expectedVersion: invoice.rowVersion });
+        applyInvoice(response.data.data);
+        message = response.data.message;
+      }
       if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
         // own route; a refusal keeps the details just saved and shows the server message
         try {
           await setAssignedUser(appId, invoice.id, form.assignedUserId);
           await reload();
+          message = message || t('gpDetails.saved', 'Invoice details saved');
         } catch (assignErr) {
+          await loadAccess();
           toast.error(assignErr.response?.data?.message || t('assignFailed', 'Could not change the assigned user'));
           return;
         }
       }
-      toast.success(response.data.message);
+      await loadAccess();
+      if (message) toast.success(message);
     } catch (err) {
-      toast.error(err.response?.data?.message || t('gpDetails.saveFailed', 'Failed to save'));
+      const status = err.response?.status;
+      if (status === 409) {
+        setConflict(true);
+        toast.error(err.response?.data?.message || t('gpDetails.changedByOther', 'This invoice was changed by someone else. Reload it and try again.'));
+      } else {
+        setFieldErrors(err.response?.data?.details?.fieldErrors || {});
+        toast.error(err.response?.data?.message || t('gpDetails.saveFailed', 'Failed to save'));
+      }
     } finally {
       loader.hide(loaderId);
       setSaving(false);
@@ -220,46 +295,38 @@ const GpInvoiceDetails = () => {
   ];
 
   const renderField = (field, spanFull) => {
-    const label = t(`gpDetails.fields.${field.id}`, field.label);
+    const mode = modeOf(field);
+    if (mode === 'hidden') return null;
+    const baseLabel = t(`gpDetails.fields.${field.id}`, field.label);
     const className = spanFull ? 'col-span-2 max-[480px]:col-span-1' : undefined;
-    switch (field.edit) {
-      case 'originCityId':
-        return <AppDropdown key={field.id} className={className} label={label} options={originOptions} value={form.originCityId} onChange={setField('originCityId')} />;
-      case 'destinationCityId':
-        return <AppDropdown key={field.id} className={className} label={label} options={destinationOptions} value={form.destinationCityId} onChange={setField('destinationCityId')} />;
-      case 'processId':
-        return <AppDropdown key={field.id} className={className} label={label} options={processOptions} value={form.processId} onChange={setField('processId')} />;
-      case 'assignedUserId':
-        return <AppDropdown key={field.id} className={className} label={label} options={assigneeOptions} value={form.assignedUserId} onChange={setField('assignedUserId')} />;
-      case 'claimNumber':
-        return (
-          <AppInputField
-            key={field.id}
-            className={className}
-            label={label}
-            type="number"
-            placeholder=""
-            value={form.claimNumber}
-            onChange={setField('claimNumber')}
-            inputProps={{ min: 0, step: '0.01' }}
-          />
-        );
-      case 'additionalInfo':
-        return (
-          <AppInputField
-            key={field.id}
-            className={className}
-            label={label}
-            placeholder=""
-            value={form.additionalInfo}
-            onChange={setField('additionalInfo')}
-            inputProps={{ maxLength: 1000 }}
-          />
-        );
+    if (mode === 'view') return <AppReadOnlyField key={field.id} className={className} label={baseLabel} value={field.value(context)} icon={field.icon} />;
+
+    const label = mode === 'required' ? `${baseLabel} *` : baseLabel;
+    const key = field.save;
+    const errorText = fieldErrors[key];
+    const common = { className, label, error: !!errorText, helperText: errorText || undefined };
+    const dropdowns = { city: originOptions, process: processOptions, user: assigneeOptions };
+    switch (field.type) {
+      case 'city':
+        return <AppDropdown key={field.id} {...common} options={key === 'originCityId' ? originOptions : destinationOptions} value={form[key]} onChange={setField(key)} />;
+      case 'process':
+      case 'user':
+        return <AppDropdown key={field.id} {...common} options={dropdowns[field.type]} value={form[key]} onChange={setField(key)} />;
+      case 'bool':
+        return <AppDropdown key={field.id} {...common} options={yesNoOptions} value={form[key]} onChange={setField(key)} />;
+      case 'number':
+        return <AppInputField key={field.id} {...common} type="number" placeholder="" value={form[key]} onChange={setField(key)} inputProps={{ min: 0, step: '0.01' }} />;
+      case 'date':
+        return <AppInputField key={field.id} {...common} type="date" placeholder="" value={form[key]} onChange={setField(key)} />;
       default:
-        return <AppReadOnlyField key={field.id} className={className} label={label} value={field.value(context)} icon={field.icon} />;
+        return <AppInputField key={field.id} {...common} placeholder="" value={form[key]} onChange={setField(key)} inputProps={{ maxLength: key === 'additionalInfo' ? 1000 : 255 }} />;
     }
   };
+
+  // HIDDEN fields are not drawn at all (the rows re-flow); a section with nothing left loses its header and box too
+  const visibleSections = GP_SECTIONS
+    .map((section) => ({ ...section, fields: section.fields.filter((field) => modeOf(field) !== 'hidden') }))
+    .filter((section) => section.fields.length > 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -289,7 +356,14 @@ const GpInvoiceDetails = () => {
               <div className="min-h-0 flex-1 pt-5 pr-4 pb-5 pl-5 max-[1100px]:h-[560px] max-[1100px]:flex-none">
                 <div className="h-full overflow-hidden rounded-[12px] border border-(--card-border) bg-white">
                   <div className="gp-form-scroll h-full overflow-y-auto py-[15px] pr-2.5 pl-[15px]">
-                    {GP_SECTIONS.map((section, index) => (
+                    {conflict && (
+                      <div className="form-error mb-4 flex items-center justify-between gap-3" role="alert">
+                        <span>{t('gpDetails.changedByOther', 'This invoice was changed by someone else. Reload it and try again.')}</span>
+                        <AppButton variant="secondary" size="xs" onClick={reload}>{t('gpDetails.reload', 'Reload')}</AppButton>
+                      </div>
+                    )}
+                    {access.failed && <div className="form-error mb-4" role="alert">{t('gpDetails.accessFailed', 'Field permissions could not be loaded: all fields are read-only.')}</div>}
+                    {visibleSections.map((section, index) => (
                       <section
                         key={section.id}
                         aria-labelledby={`gp-section-${section.id}`}

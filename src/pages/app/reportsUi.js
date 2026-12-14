@@ -15,23 +15,32 @@ export const ownershipLabel = (report, t) => {
 /** Badge tone: the user's own reports in blue, public reports of others in green. */
 export const ownershipTone = (report) => (report.isOwner ? 'info' : 'success');
 
-export const REPORT_KINDS = ['invoices', 'invoice-history'];
+export const REPORT_KINDS = ['invoices', 'invoice-history', 'gp-po-lines', 'gp-po-imputation'];
 
-export const reportKindLabel = (kind, t) => (kind === 'invoice-history'
-  ? t('reportsKindHistory', 'Invoice History')
-  : t('reportsKindInvoices', 'Invoices'));
+/** Kinds offered in the builder: the PO kinds exist for GP only. */
+export const kindsFor = (appId) => (String(appId).toUpperCase() === 'GP' ? REPORT_KINDS : REPORT_KINDS.slice(0, 2));
 
-export const reportKindHint = (kind, t) => (kind === 'invoice-history'
-  ? t('reportsKindHistoryHint', 'One row per field change of an invoice: who changed what, when, old and new value.')
-  : t('reportsKindInvoicesHint', 'One row per invoice, with any of its fields.'));
+export const reportKindLabel = (kind, t) => ({
+  'invoice-history': t('reportsKindHistory', 'Invoice History'),
+  'gp-po-lines': t('reportsKindPoLines', 'PO Lines with Linked Invoice'),
+  'gp-po-imputation': t('reportsKindPoImputation', 'PO Imputation with Linked Invoice'),
+}[kind] || t('reportsKindInvoices', 'Invoices'));
+
+export const reportKindHint = (kind, t) => ({
+  'invoice-history': t('reportsKindHistoryHint', 'One row per field change of an invoice: who changed what, when, old and new value.'),
+  'gp-po-lines': t('reportsKindPoLinesHint', 'One row per purchase order line, with the fields of its linked invoice.'),
+  'gp-po-imputation': t('reportsKindPoImputationHint', 'One row per purchase order imputation, with the fields of its linked invoice.'),
+}[kind] || t('reportsKindInvoicesHint', 'One row per invoice, with any of its fields.'));
 
 /** Label of a field (catalog entry or { key, label }): shared fields are translated, the app's own columns keep the catalog text. */
 export const fieldLabel = (field, t) => (field ? t(`reportField.${field.key}`, field.label) : '');
 
-export const FIELD_GROUPS = ['history', 'invoice', 'app'];
+export const FIELD_GROUPS = ['history', 'po', 'imputation', 'invoice', 'app'];
 
 export const fieldGroupLabel = (group, t, appName) => {
   if (group === 'history') return t('reportsGroupHistory', 'History Data');
+  if (group === 'po') return t('reportsGroupPo', 'Purchase Order Data');
+  if (group === 'imputation') return t('reportsGroupImputation', 'PO Imputation Data');
   if (group === 'invoice') return t('reportsGroupInvoice', 'Invoice: Info');
   return t('reportsGroupApp', '{app} fields').replace('{app}', appName || t('reportsGroupAppDefault', 'Application'));
 };
@@ -136,28 +145,115 @@ export const rangeDates = (range, now = new Date()) => {
   }
 };
 
-/** Starting definition of a new report: a few useful columns, newest first. */
-export const newDefinition = (kind) => (kind === 'invoice-history'
-  ? {
-    columns: ['invoice_code', 'edit_date', 'edited_by', 'field_event', 'old_value', 'new_value'],
-    filters: [], show: 'all', dateField: 'edit_date', range: 'last-30-days', from: null, to: null, groupBy: null, sortBy: 'edit_date', sortDir: 'desc',
+/** Starting definition (v2) of a new report: a few useful columns, newest first. */
+export const newDefinition = (kind) => {
+  const base = {
+    version: 2, format: 'tabular', filters: [], filterLogic: '', show: 'all', groupings: [], summaries: {},
+    showDetails: true, subtotals: true, grandTotal: true, rangeN: null, from: null, to: null, sortBy: null, sortDir: 'asc',
+  };
+  if (kind === 'invoice-history') {
+    return { ...base, columns: ['invoice_code', 'edit_date', 'edited_by', 'field_event', 'old_value', 'new_value'], dateField: 'edit_date', range: 'last-30-days', sortBy: 'edit_date', sortDir: 'desc' };
   }
-  : {
-    columns: ['invoice_code', 'reception_date', 'vendor_name', 'amount', 'status'],
-    filters: [], show: 'all', dateField: 'reception_date', range: 'all-time', from: null, to: null, groupBy: null, sortBy: null, sortDir: 'asc',
-  });
+  if (kind === 'gp-po-lines' || kind === 'gp-po-imputation') {
+    return { ...base, columns: ['invoice_code', 'po_number'], dateField: 'created_at', range: 'all-time' };
+  }
+  return { ...base, columns: ['invoice_code', 'reception_date', 'vendor_name', 'amount', 'status'], dateField: 'reception_date', range: 'all-time' };
+};
 
-/** A saved definition with every key present (older or partial definitions). */
-export const fullDefinition = (definition, kind) => ({
-  ...newDefinition(kind),
-  columns: [],
-  filters: [],
-  dateField: null,
-  range: 'all-time',
-  sortBy: null,
-  sortDir: 'asc',
-  ...(definition || {}),
-});
+/** A saved definition with every key present (older v1 definitions: groupBy becomes one grouping, filter values become text). */
+export const fullDefinition = (definition, kind) => {
+  const stored = definition || {};
+  const full = { ...newDefinition(kind), columns: [], dateField: null, range: 'all-time', ...stored };
+  if (!Array.isArray(full.groupings)) full.groupings = [];
+  if (full.groupings.length === 0 && stored.groupBy) full.groupings = [{ field: stored.groupBy, sort: 'asc' }];
+  delete full.groupBy;
+  full.filters = (full.filters || []).map((f, i) => ({ unlocked: true, ...f, id: f.id || `f${i + 1}` }));
+  full.summaries = full.summaries || {};
+  full.filterLogic = full.filterLogic || '';
+  if (!full.sortDir) full.sortDir = 'asc';
+  return full;
+};
+
+/** A definition as the API accepts it: no null / empty optional keys, v2 only, summaries of shown columns, filters with the API's keys. */
+export const wireDefinition = (definition) => {
+  const d = { ...definition, version: 2 };
+  delete d.groupBy;
+  Object.keys(d).forEach((key) => { if (d[key] === null || d[key] === undefined) delete d[key]; });
+  if (!String(d.filterLogic || '').trim()) delete d.filterLogic;
+  d.summaries = Object.fromEntries(Object.entries(d.summaries || {}).filter(([k]) => (d.columns || []).includes(k)));
+  d.filters = (d.filters || []).map(({ id, field, operator, value, unlocked }) => ({ id, field, operator, value, unlocked }));
+  return d;
+};
+
+export const SUMMARY_FUNCS = ['sum', 'avg', 'min', 'max', 'count'];
+export const GRANULARITIES = ['day', 'week', 'month', 'quarter', 'year'];
+
+export const summaryLabel = (fn, t) => ({
+  sum: t('reportsSumSum', 'Sum'),
+  avg: t('reportsSumAvg', 'Average'),
+  min: t('reportsSumMin', 'Min'),
+  max: t('reportsSumMax', 'Max'),
+  count: t('reportsSumCount', 'Record count'),
+}[fn] || fn);
+
+export const granularityLabel = (g, t) => ({
+  day: t('reportsGranDay', 'Day'),
+  week: t('reportsGranWeek', 'Week'),
+  month: t('reportsGranMonth', 'Month'),
+  'calendar-month': t('reportsGranCalMonth', 'Calendar Month'),
+  quarter: t('reportsGranQuarter', 'Quarter'),
+  'calendar-quarter': t('reportsGranCalQuarter', 'Calendar Quarter'),
+  year: t('reportsGranYear', 'Year'),
+  'fiscal-quarter': t('reportsGranFiscalQuarter', 'Fiscal Quarter'),
+  'fiscal-year': t('reportsGranFiscalYear', 'Fiscal Year'),
+  'day-of-week': t('reportsGranDayOfWeek', 'Day of Week'),
+  'day-of-month': t('reportsGranDayOfMonth', 'Day of Month'),
+}[g] || g);
+
+/** Range group heading (the API's `group`): translated when known. */
+export const rangeGroupLabel = (group, t) => ({
+  Custom: t('reportsRangeGroupCustom', 'Custom'),
+  Day: t('reportsRangeGroupDay', 'Day'),
+  Week: t('reportsRangeGroupWeek', 'Week'),
+  Month: t('reportsRangeGroupMonth', 'Month'),
+  Quarter: t('reportsRangeGroupQuarter', 'Quarter'),
+  Year: t('reportsRangeGroupYear', 'Year'),
+  'Fiscal Quarter': t('reportsRangeGroupFiscalQuarter', 'Fiscal Quarter'),
+  'Fiscal Year': t('reportsRangeGroupFiscalYear', 'Fiscal Year'),
+  Days: t('reportsRangeGroupDays', 'Days'),
+  'Last / Next N': t('reportsRangeGroupLastNext', 'Last / Next N'),
+  'N Ago': t('reportsRangeGroupNAgo', 'N Ago'),
+}[group] || group);
+
+/** Range drop-down options in their groups: a disabled heading row before each group. */
+export const rangeOptions = (ranges, t) => {
+  const out = [];
+  let last = null;
+  ranges.forEach((r) => {
+    if (r.group && r.group !== last) {
+      out.push({ value: `__group:${r.group}`, label: `— ${rangeGroupLabel(r.group, t)} —`, disabled: true });
+      last = r.group;
+    }
+    out.push({ value: r.key, label: r.label, searchText: `${r.label} ${r.group || ''}` });
+  });
+  return out;
+};
+
+/** Summary functions a column type may have: numbers all, dates min / max, everything count. */
+export const summaryFuncsFor = (type) => {
+  const group = fieldTypeGroup(type);
+  if (group === 'number') return SUMMARY_FUNCS;
+  if (group === 'date') return ['min', 'max', 'count'];
+  return ['count'];
+};
+
+/** Text of a column's summary values: "Sum 58,000 · Avg 14,500". */
+export const summaryText = (values, type, t) => {
+  if (!values) return '';
+  return SUMMARY_FUNCS.filter((fn) => values[fn] !== undefined && values[fn] !== null)
+    .map((fn) => `${summaryLabel(fn, t)} ${fn === 'count' ? values[fn] : formatCell(values[fn], fn === 'avg' ? 'number' : type, t)}`)
+    .join(' · ');
+};
 
 /** Show options: invoices assigned to the user, or (history) changes the user made. */
 export const showLabel = (show, kind, t) => {
@@ -178,7 +274,8 @@ export const formatCell = (value, type, t) => {
 /** "Status equals Pending, Approved" for the Filtered By box. */
 export const filterText = (filter, fieldsByKey, t) => {
   const field = fieldsByKey[filter.field] || { key: filter.field, label: filter.field };
-  const value = operatorNeedsValue(filter.operator) ? ` "${filter.value}"` : '';
+  const shown = Array.isArray(filter.value) ? filter.value.join(', ') : filter.value;
+  const value = operatorNeedsValue(filter.operator) ? ` "${shown}"` : '';
   return `${fieldLabel(field, t)} ${operatorLabel(filter.operator, t)}${value}`;
 };
 

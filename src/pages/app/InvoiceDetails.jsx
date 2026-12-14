@@ -11,59 +11,49 @@ import AppConfirmDialog from '../../components/AppConfirmDialog';
 import { AppField, AppReadOnly } from '../../components/AppFormField';
 import CcppTab from '../../components/CcppTab';
 import InvoiceAuditTab from '../../components/InvoiceAuditTab';
-import {
-  SjoFieldInputs, SjoFlagInputs, sjoFormFrom, emptySjoForm, missingSjoFields, useSjoOptions
-} from '../../components/SjoInvoiceFields';
+import { useSjoOptions } from '../../components/SjoInvoiceFields';
 import { formatDate, formatDateTime } from '../../utils/dateTime';
 import { usesNewDesign } from '../../utils/appHelper';
 import GpInvoiceDetails from './GpInvoiceDetails';
+import { SJO_SECTIONS, SJO_WRITABLE } from './sjoInvoiceFields';
+import { ROSPBU_SECTIONS, ROSPBU_WRITABLE } from './rospbuInvoiceFields';
 
 const isSjoInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'SJO';
+const isRospbuInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'ROSPBU';
+// SJO and ROSPBU details work from a field catalog + GET .../field-access + PATCH save of the changed keys
+const catalogOf = (invoice) => (isRospbuInvoice(invoice)
+  ? { sections: ROSPBU_SECTIONS, writable: ROSPBU_WRITABLE, ns: 'rospbuDetails' }
+  : { sections: SJO_SECTIONS, writable: SJO_WRITABLE, ns: 'sjoDetails' });
+const isFaInvoice = (invoice) => isSjoInvoice(invoice) || isRospbuInvoice(invoice);
 const isGppInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'GP';
-const SJO_KEYS = Object.keys(emptySjoForm());
 
-const lookupName = (ref) => (ref ? (ref.code && ref.code !== ref.name ? `${ref.name} (${ref.code})` : ref.name) : null);
-const numberText = (n) => (n === null || n === undefined ? null : String(n));
 
-/** ROSPBU Invoice Edit fields (invoice.rospbuFields), in the order of the ROSPBU Create Invoice page. */
-const ROSPBU_FIELDS = [
-  ['País', (f) => lookupName(f.country)],
-  ['BU', (f) => lookupName(f.businessUnit)],
-  ['ERP', (f) => lookupName(f.erpSystem)],
-  ['Retención', (f) => f.retencion],
-  ['Código Imputación', (f) => f.codigoImputacion],
-  ['Nro AR', (f) => f.nroAr],
-  ['Cantidad', (f) => numberText(f.cantidad)],
-  ['Producto', (f) => f.producto],
-  ['NP', (f) => f.np],
-  ['Nº de remito', (f) => f.nroRemito],
-  ['FILIAL', (f) => f.filial],
-  ['Adicional Info', (f) => f.additionalInfo],
-  ['Número de Documento', (f) => f.numeroDocumento],
-  ['General Comment', (f) => f.generalComment],
-  ['Total de la FC', (f) => numberText(f.totalFc)],
-  ['Fecha de Fc', (f) => formatDate(f.invoiceDate, null)],
-  ['Centro Emisor', (f) => f.centroEmisor],
-  ['Fecha de Vencimiento', (f) => formatDate(f.dueDate, null)],
-  ['Moneda de la Fc', (f) => f.currency],
-  ['Nº de OC', (f) => f.poNumber],
-  ['Instrumento de Pago', (f) => f.instrumentoPago],
-  ['Timbrado', (f) => f.timbrado],
-  ['BP Number', (f) => f.bpNumber],
-  ['Número de Liquidación', (f) => f.numeroLiquidacion],
-  ['Branch Plant', (f) => f.branchPlant],
-  ['G_TIPO_OPER', (f) => f.tipoOperacion]
-];
+// SJO: form value (always a string) of one saveable field, from the stored value
+const toSjoFormValue = (type, raw) => {
+  if (raw === null || raw === undefined) return '';
+  if (type === 'bool') return raw === true || raw === 'true' ? 'true' : 'false';
+  if (type === 'date') return String(raw).slice(0, 10);
+  return String(raw);
+};
+const toSjoForm = (invoice) => Object.fromEntries(
+  catalogOf(invoice).writable.map((field) => [field.id, toSjoFormValue(field.type, field.raw(invoice))])
+);
+// SJO body value of a changed form value: '' = clear (null), booleans / numbers typed
+const toSjoBodyValue = (type, value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  if (type === 'bool') return value === 'true';
+  if (type === 'number') return Number(value);
+  return value;
+};
+const NO_ACCESS = { admin: false, map: {}, failed: false };
 
-// SJO invoices also edit their SJO fields (country, BU, ERP, ID Fiscal, A.B., flags) in the same form
-const toForm = (invoice) => ({
+const toForm = (invoice) => (isFaInvoice(invoice) ? toSjoForm(invoice) : {
   originCityId: invoice.origin?.id ?? '',
   destinationCityId: invoice.destination?.id ?? '',
   processId: invoice.process?.id ?? '',
   claimNumber: invoice.claimNumber ?? '0.00',
   additionalInfo: invoice.additionalInfo ?? '',
-  assignedUserId: invoice.assignedUser?.id ?? '',
-  ...(isSjoInvoice(invoice) ? sjoFormFrom(invoice.sjoFields) : {})
+  assignedUserId: invoice.assignedUser?.id ?? ''
 });
 
 // sfFields' date columns: date-only ones as MM/DD/YYYY, timestamps as MM/DD/YYYY hh:mm AM in the user's time zone.
@@ -200,6 +190,9 @@ const LegacyInvoiceDetails = () => {
   const [notice, setNotice] = useState(null); // { ok, message }
   const [confirmSendBack, setConfirmSendBack] = useState(false);
   const [activeTab, setActiveTab] = useState('details'); // 'details' | 'ccpp' | 'audit'
+  const [access, setAccess] = useState(NO_ACCESS); // SJO field access (GET .../field-access)
+  const [fieldErrors, setFieldErrors] = useState({}); // SJO 400 fieldErrors by camelCase key
+  const [conflict, setConflict] = useState(false); // SJO 409: the invoice changed meanwhile
   const ccppTabRef = useRef(null);
 
   const showNotice = (ok, message) => {
@@ -212,9 +205,22 @@ const LegacyInvoiceDetails = () => {
     setForm(toForm(data));
   }, []);
 
+  // SJO only: which fields this user may see / edit on this invoice (read again after every load and save: rules depend on status, owner, values)
+  const loadAccess = useCallback(async () => {
+    try {
+      const response = await apiClient.get(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}/field-access`, { params: { screen: 'invoice_details' } });
+      const map = {};
+      (response.data.fields || []).forEach((entry) => { map[entry.fieldKey] = entry.access; });
+      setAccess({ admin: !!response.data.admin, map, failed: false });
+    } catch {
+      setAccess({ ...NO_ACCESS, failed: true }); // no answer = everything read-only
+    }
+  }, [appId, invoiceId]);
+
   const loadInvoice = useCallback(async () => {
     try {
       const response = await apiClient.get(`/apps/${appId}/invoices/${encodeURIComponent(invoiceId)}`);
+      if (isFaInvoice(response.data)) await loadAccess();
       applyInvoice(response.data);
       setSelectedAttachmentId((current) =>
         response.data.attachments.some((a) => a.id === current) ? current : response.data.attachments[0]?.id ?? null
@@ -222,7 +228,7 @@ const LegacyInvoiceDetails = () => {
     } catch (err) {
       setLoadError(err.response?.data?.message || 'Failed to load the invoice');
     }
-  }, [appId, invoiceId, applyInvoice]);
+  }, [appId, invoiceId, applyInvoice, loadAccess]);
 
   useEffect(() => {
     loadInvoice();
@@ -238,9 +244,12 @@ const LegacyInvoiceDetails = () => {
     apiClient.get(`/apps/${appId}/users`).then((r) => setAssignees(r.data)).catch(() => setAssignees([]));
   }, [appId]);
 
-  const sjo = isSjoInvoice(invoice);
+  const sjo = isFaInvoice(invoice); // SJO or ROSPBU: field-access screen
+  const catalog = catalogOf(invoice);
+  const ns = catalog.ns;
+  const ros = isRospbuInvoice(invoice);
   const isGpp = isGppInvoice(invoice);
-  const sjoOptions = useSjoOptions(sjo);
+  const sjoOptions = useSjoOptions(sjo); // countries / BUs / ERPs are shared master data
 
   const changedKeys = useMemo(() => {
     if (!invoice || !form) return [];
@@ -250,18 +259,81 @@ const LegacyInvoiceDetails = () => {
   const dirty = changedKeys.length > 0;
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+  const setSjo = (key, value) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    setFieldErrors((current) => {
+      if (!current[key]) return current;
+      const rest = { ...current };
+      delete rest[key];
+      return rest;
+    });
+  };
+
+  // SJO: hidden | view | edit | required for one field
+  const sjoModeOf = (field) => {
+    const writable = field.save || field.assign;
+    if (access.failed) return 'view';
+    if (access.admin) return writable ? 'edit' : 'view';
+    const rule = access.map[field.key];
+    if (rule === 'HIDDEN' || rule === undefined) return 'hidden';
+    if (!writable) return 'view';
+    if (rule === 'EDITABLE') return 'edit';
+    if (rule === 'REQUIRED') return 'required';
+    return 'view';
+  };
+
+  // SJO: PUT .../details is a patch of the changed keys + expectedVersion; the assigned user has its own route
+  const handleSaveSjo = async () => {
+    setSaving(true);
+    setFieldErrors({});
+    try {
+      const original = toSjoForm(invoice);
+      const body = {};
+      catalog.writable.forEach((field) => {
+        if (field.assign) return;
+        if (String(form[field.id] ?? '') !== String(original[field.id] ?? '')) body[field.id] = toSjoBodyValue(field.type, form[field.id]);
+      });
+      let message = null;
+      if (Object.keys(body).length > 0) {
+        const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, { ...body, expectedVersion: invoice.rowVersion });
+        applyInvoice(response.data.data);
+        message = response.data.message;
+      }
+      if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
+        // own route; a refusal keeps the details just saved and shows the server message
+        try {
+          await setAssignedUser(appId, invoice.id, form.assignedUserId);
+          await loadInvoice();
+          message = message || t('sjoDetails.saved', 'Invoice details saved');
+        } catch (assignErr) {
+          await loadAccess();
+          showNotice(false, assignErr.response?.data?.message || t('assignFailed', 'Could not change the assigned user'));
+          return;
+        }
+      }
+      await loadAccess();
+      if (message) showNotice(true, message);
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setConflict(true);
+        showNotice(false, err.response?.data?.message || t('sjoDetails.changedByOther', 'This invoice was changed by someone else. Reload it and try again.'));
+      } else {
+        setFieldErrors(err.response?.data?.details?.fieldErrors || {});
+        showNotice(false, err.response?.data?.message || t('sjoDetails.saveFailed', 'Failed to save'));
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleReloadSjo = async () => {
+    setFieldErrors({});
+    setConflict(false);
+    await loadInvoice();
+  };
 
   const handleSave = async () => {
-    // SJO fields are only sent when one of them changed, so older SJO invoices without them
-    // can still save the other fields; once edited, the required ones must be complete.
-    const sjoChanged = sjo && changedKeys.some((key) => SJO_KEYS.includes(key));
-    if (sjoChanged) {
-      const missing = missingSjoFields(form, t);
-      if (missing.length > 0) {
-        showNotice(false, `${t('requiredFieldsMissing', 'Fill in the required fields')}: ${missing.join(', ')}`);
-        return;
-      }
-    }
+    if (sjo) return handleSaveSjo();
     setSaving(true);
     try {
       const response = await apiClient.put(`/apps/${appId}/invoices/${encodeURIComponent(invoice.id)}/details`, {
@@ -269,20 +341,7 @@ const LegacyInvoiceDetails = () => {
         originCityId: form.originCityId || null,
         destinationCityId: form.destinationCityId || null,
         claimNumber: Number(form.claimNumber) || 0,
-        additionalInfo: form.additionalInfo || null,
-        ...(sjoChanged ? {
-          sjoFields: {
-            countryId: form.countryId,
-            businessUnitId: form.businessUnitId,
-            erpSystemId: form.erpSystemId,
-            idFiscal: form.idFiscal,
-            abNumber: form.abNumber || null,
-            abName: form.abName || null,
-            flowTurnDown: form.flowTurnDown,
-            criticalVendor: form.criticalVendor,
-            urgentInvoice: form.urgentInvoice
-          }
-        } : {})
+        additionalInfo: form.additionalInfo || null
       });
       applyInvoice(response.data.data);
       if ((form.assignedUserId || '') !== (invoice.assignedUser?.id ?? '')) {
@@ -338,6 +397,72 @@ const LegacyInvoiceDetails = () => {
   const roleLabel = (user?.role || '').toLowerCase() === 'admin' ? t('roleAdmin', 'Admin') : t('roleUser', 'User');
   const statusLabel = statuses.find((s) => s.code === invoice.status)?.name || invoice.status;
   const cityLabel = (c) => c.name;
+  const sjoSelectOptions = {
+    country: sjoOptions.countries, bu: sjoOptions.businessUnits, erp: sjoOptions.erpSystems, process: processOptions, user: assigneeOptions
+  };
+  const facts = invoice?.[ros ? 'rospbuFields' : 'sjoFields'];
+  const factd = invoice?.[ns];
+  const sjoCurrent = (field) => ({
+    country: facts?.country, bu: facts?.businessUnit, erp: facts?.erpSystem,
+    user: { buUserId: factd?.buUser, codingUserId: factd?.codingUser, approverId: factd?.approver, ...Object.fromEntries(Array.from({ length: 10 }, (_, n) => [`ofApprover${n + 1}Id`, factd?.[`ofApprover${n + 1}`]])) }[field.id]
+  })[field.type];
+  const sjoLabelOf = (item) => (item.code && item.code !== item.name ? `${item.name} (${item.code})` : item.name);
+
+  // HIDDEN fields are not drawn; a section with nothing left loses its title too
+  const visibleSjoSections = sjo
+    ? catalog.sections
+      .map((section) => ({ ...section, fields: section.fields.filter((field) => sjoModeOf(field) !== 'hidden') }))
+      .filter((section) => section.fields.length > 0)
+    : [];
+
+  const renderSjoField = (field) => {
+    const mode = sjoModeOf(field);
+    const baseLabel = t(`${ns}.fields.${field.id}`, field.label);
+    if (mode === 'view') {
+      return <AppField key={field.id} label={baseLabel}><AppReadOnly value={field.value(invoice, { t, statusLabel })} /></AppField>;
+    }
+    const label = mode === 'required' ? `${baseLabel} *` : baseLabel;
+    const error = fieldErrors[field.id];
+    const value = form[field.id] ?? '';
+    const onChange = (e) => setSjo(field.id, e.target.value);
+    let control;
+    if (field.type === 'bool') {
+      control = (
+        <select className="input-field" value={value} onChange={onChange}>
+          <option value="">--{t('none', 'None')}--</option>
+          <option value="true">{t('yes', 'Yes')}</option>
+          <option value="false">{t('no', 'No')}</option>
+        </select>
+      );
+    } else if (field.choices) {
+      control = (
+        <select className="input-field" value={value} onChange={onChange}>
+          <option value="">--{t('none', 'None')}--</option>
+          {field.choices.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      );
+    } else if (sjoSelectOptions[field.type] || field.assign) {
+      const list = [...(sjoSelectOptions[field.type] || assigneeOptions)];
+      const current = field.assign ? invoice.assignedUser : sjoCurrent(field);
+      if (current && !list.some((o) => o.id === current.id)) list.unshift(current);
+      control = (
+        <select className="input-field" value={value} onChange={onChange}>
+          <option value="">--{t('none', 'None')}--</option>
+          {list.map((o) => <option key={o.id} value={o.id}>{sjoLabelOf(o)}</option>)}
+        </select>
+      );
+    } else if (field.type === 'number') {
+      control = <input type="number" min="0" step="0.01" className="input-field" value={value} onChange={onChange} />;
+    } else if (field.type === 'date') {
+      control = <input type="date" className="input-field" value={value} onChange={onChange} />;
+    } else {
+      control = <input className="input-field" value={value} onChange={onChange} maxLength={1000} />;
+    }
+    return (
+      <AppField key={field.id} label={label} error={error}>{control}</AppField>
+    );
+  };
+
   const sfFields = invoice.sfFields || {};
 
   return (
@@ -403,24 +528,26 @@ const LegacyInvoiceDetails = () => {
             </div>
           )}
 
-          {/* SJO: only the SJO fields (Invoice ID, Assign To, flags, Country, BU, ERP, ID Fiscal, A.B. Number / Name) */}
+          {/* SJO: the 59 catalog fields by section; what is drawn / editable comes from GET .../field-access */}
           {sjo ? (
             <div className="su-body">
-              <div className="su-grid">
-                <AppField label={t('invoiceId', 'Invoice ID')}><AppReadOnly value={invoice.id} /></AppField>
-                <AppField label={t('assignTo', 'Assign To')}>
-                  <select className="input-field" value={form.assignedUserId} onChange={set('assignedUserId')}>
-                    <option value="">--{t('none', 'None')}--</option>
-                    {assigneeOptions.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-                  </select>
-                </AppField>
-              </div>
-              <div className="py-0 px-5">
-                <SjoFlagInputs form={form} onChange={setForm} />
-              </div>
-              <div className="su-grid">
-                <SjoFieldInputs form={form} onChange={setForm} options={sjoOptions} current={invoice.sjoFields} />
-              </div>
+              {conflict && (
+                <div className="form-error m-[0_1.25rem_0.9rem] flex items-center justify-between gap-3" role="alert">
+                  <span>{t('sjoDetails.changedByOther', 'This invoice was changed by someone else. Reload it and try again.')}</span>
+                  <button type="button" className="btn btn-outline" onClick={handleReloadSjo}>{t('sjoDetails.reload', 'Reload')}</button>
+                </div>
+              )}
+              {access.failed && (
+                <div className="form-error m-[0_1.25rem_0.9rem]" role="alert">
+                  {t('sjoDetails.accessFailed', 'Field permissions could not be loaded: all fields are read-only.')}
+                </div>
+              )}
+              {visibleSjoSections.map((section) => (
+                <React.Fragment key={section.id}>
+                  <div className="su-section-title">{t(`${ns}.sections.${section.id}`, section.title)}</div>
+                  <div className="su-grid">{section.fields.map(renderSjoField)}</div>
+                </React.Fragment>
+              ))}
             </div>
           ) : (
           <div className="su-body">
@@ -478,18 +605,6 @@ const LegacyInvoiceDetails = () => {
                 <AppReadOnly value={invoice.invoiceSubtotalWithTax ? `$${invoice.invoiceSubtotalWithTax}` : null} />
               </AppField>
             </div>
-
-            {/* ROSPBU Invoice Edit fields (entered on the ROSPBU Create Invoice page), read-only here */}
-            {invoice.rospbuFields && (
-              <>
-                <div className="su-section-title">{t('rospbuInformation', 'ROSPBU Information')}</div>
-                <div className="su-grid">
-                  {ROSPBU_FIELDS.map(([label, value]) => (
-                    <AppField key={label} label={label}><AppReadOnly value={value(invoice.rospbuFields)} /></AppField>
-                  ))}
-                </div>
-              </>
-            )}
 
             {/* Legacy Salesforce fields (105-field ask) — read-only until a write path exists */}
             {SF_FIELD_GROUPS.map((group) => (

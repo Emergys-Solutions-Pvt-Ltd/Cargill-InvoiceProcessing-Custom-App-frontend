@@ -16,6 +16,7 @@ import { AppField } from '../../components/AppFormField';
 import { todayLocal, toUtcIso } from '../../utils/dateTime';
 import { useToast } from '../../context/ToastContext';
 import AppButton from '../../components/AppButton';
+import ReportEntryModal from '../../components/ReportEntryModal';
 import AppTable, { AppTableActionButton, AppTableLink } from '../../components/AppTable';
 import AppTableToolbar from '../../components/AppTableToolbar';
 import AppSearchInput from '../../components/AppSearchInput';
@@ -143,6 +144,7 @@ const InvoiceList = () => {
   const [showBulkModal, setShowBulkModal] = useState(false);
   // New Figma Bulk Upload (BulkUploadModal) for the apps on the new design; the state above belongs to the old modal of SJO / ROSPBU
   const [showNewBulkModal, setShowNewBulkModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
   const [bulkData, setBulkData] = useState([]);
   const [bulkFileName, setBulkFileName] = useState('');
   const [bulkUploading, setBulkUploading] = useState(false);
@@ -726,6 +728,9 @@ const InvoiceList = () => {
             filters={viewControls}
             actions={(
               <>
+                <AppButton variant="secondary" size="xs" color="neutral" onClick={() => setShowReportModal(true)}>
+                  {t('reportButton', 'Report')}
+                </AppButton>
                 <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={() => setShowNewBulkModal(true)}>
                   {t('bulkUpload', 'Bulk Upload')}
                 </AppButton>
@@ -783,6 +788,13 @@ const InvoiceList = () => {
         <div className="flex items-center gap-3 flex-wrap">
           {/* View filter */}
           {viewControls}
+
+          {/* ROSPBU / SJO: Report pop-up listing the reports of the app's report folder */}
+          {(appId === 'rospbu' || appId === 'sjo') && (
+            <button className="btn btn-outline inline-flex items-center gap-[0.4rem]" onClick={() => setShowReportModal(true)}>
+              {t('reportButton', 'Report')}
+            </button>
+          )}
 
           {/* Bulk Invoice Upload Button */}
           <button
@@ -1051,6 +1063,7 @@ const InvoiceList = () => {
       )}
 
       {/* New Bulk Upload (Figma node 49:8660), General Payments */}
+      {showReportModal && (modern || appId === 'rospbu' || appId === 'sjo') && <ReportEntryModal appId={appId} onClose={() => setShowReportModal(false)} />}
       {modern && showNewBulkModal && (
         <BulkUploadModal
           appId={appId}

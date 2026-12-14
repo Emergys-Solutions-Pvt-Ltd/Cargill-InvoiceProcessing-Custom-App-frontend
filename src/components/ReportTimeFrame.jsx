@@ -2,19 +2,25 @@ import React, { useContext } from 'react';
 import { LanguageContext } from '../context/LanguageContext';
 import AppDropdown from './AppDropdown';
 import AppInputField from './AppInputField';
-import { TIME_RANGES, fieldLabel, rangeDates, rangeLabel } from '../pages/app/reportsUi';
+import { TIME_RANGES, fieldLabel, rangeDates, rangeLabel, rangeOptions } from '../pages/app/reportsUi';
 
 /**
- * "Time Frame" of a report (report builder and details page): Date Field, Range, From, To.
- * Relative ranges show their dates read-only (the database works them out again on each run); Custom makes From / To editable.
- * Props: definition (dateField, range, from, to), fields (the catalog), onChange(patch).
+ * "Time Frame" of a report (report builder and run page): Date Field, Range, N (for "Last N ..." ranges), From, To.
+ * `ranges` = GET /reports/ranges ({ key, label, needsN, needsDates }); without it the built-in list is used.
+ * Relative ranges show their dates read-only when known (the database works them out again on each run); Custom makes From / To editable.
+ * Props: definition (dateField, range, rangeN, from, to), fields (the catalog), ranges, onChange(patch).
  */
-const ReportTimeFrame = ({ definition, fields, onChange, className = '' }) => {
+const ReportTimeFrame = ({ definition, fields, ranges, dateFields: dateFieldList, onChange, className = '' }) => {
   const { t } = useContext(LanguageContext);
-  const dateFields = fields.filter((f) => f.type === 'date' || f.type === 'datetime');
+  const dateFields = dateFieldList?.length ? dateFieldList : fields.filter((f) => f.type === 'date' || f.type === 'datetime');
   const range = definition.range || 'all-time';
-  const custom = range === 'custom';
-  const shown = custom ? { from: definition.from || '', to: definition.to || '' } : (rangeDates(range) || { from: '', to: '' });
+  const list = ranges?.length ? ranges : TIME_RANGES.map((key) => ({ key, label: rangeLabel(key, t), needsN: false, needsDates: key === 'custom' }));
+  const current = list.find((r) => r.key === range);
+  const custom = !!current?.needsDates || range === 'custom';
+  const needsN = !!current?.needsN;
+  const shown = custom
+    ? { from: definition.from || '', to: definition.to || '' }
+    : ((current?.from && { from: current.from, to: current.to }) || rangeDates(range) || { from: '', to: '' });
 
   return (
     <fieldset className={`m-0 grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-(--table-border) p-3 sm:grid-cols-2 ${className}`}>
@@ -29,17 +35,30 @@ const ReportTimeFrame = ({ definition, fields, onChange, className = '' }) => {
         value={definition.dateField || ''}
         onChange={(value) => onChange(value
           ? { dateField: value }
-          : { dateField: null, range: 'all-time', from: null, to: null, ...(definition.sortBy === definition.dateField ? { sortBy: null } : {}) })}
+          : { dateField: null, range: 'all-time', rangeN: null, from: null, to: null })}
       />
       <AppDropdown
         label={t('reportsRange', 'Range')}
-        options={TIME_RANGES.map((r) => ({ value: r, label: rangeLabel(r, t) }))}
+        searchable
+        options={rangeOptions(list.map((r) => ({ ...r, label: r.label || rangeLabel(r.key, t) })), t)}
         value={range}
         disabled={!definition.dateField}
-        onChange={(value) => onChange(value === 'custom'
-          ? { range: value, ...(rangeDates(range) || {}) }
-          : { range: value, from: null, to: null })}
+        onChange={(value) => {
+          const next = list.find((r) => r.key === value);
+          if (next?.needsDates) onChange({ range: value, rangeN: null, ...(rangeDates(range) || {}) });
+          else onChange({ range: value, rangeN: next?.fixedN ?? (next?.needsN ? (definition.rangeN || 7) : null), from: null, to: null });
+        }}
       />
+      {needsN && (
+        <AppInputField
+          label={t('reportsRangeN', 'Number (N)')}
+          type="number"
+          value={String(definition.rangeN ?? '')}
+          onChange={(value) => onChange({ rangeN: value === '' ? null : Math.max(1, Math.min(1000, Number(value))) })}
+          disabled={!definition.dateField}
+          placeholder="7"
+        />
+      )}
       <AppInputField
         label={t('reportsFrom', 'From')}
         type="date"
