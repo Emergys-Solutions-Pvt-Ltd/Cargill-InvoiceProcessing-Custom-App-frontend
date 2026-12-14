@@ -49,10 +49,10 @@ const fileNameOf = (header, fallback) => /filename="?([^";]+)"?/i.exec(header ||
 const ReportDetails = () => {
   const { t } = useContext(LanguageContext);
   const toast = useToast();
-  const statuses = useStatuses();
   const navigate = useNavigate();
   const location = useLocation();
   const { appId } = useOutletContext() || {};
+  const statuses = useStatuses(appId);
   const { reportId } = useParams();
 
   const [report, setReport] = useState(null);

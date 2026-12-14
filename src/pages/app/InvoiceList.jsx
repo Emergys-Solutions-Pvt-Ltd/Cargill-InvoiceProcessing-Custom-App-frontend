@@ -84,7 +84,7 @@ const InvoiceList = () => {
   const appName = outletContext.appName || getAppName(appId);
   const navigate = useNavigate();
   const { t } = useContext(LanguageContext);
-  const statuses = useStatuses();
+  const statuses = useStatuses(appId);
   const sjo = isSjoApp(appId);
   // New Figma list (toolbar, AppTable, AppPager) for the apps that moved over; the others keep the old list below
   const modern = usesNewDesign(appId);

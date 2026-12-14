@@ -5,21 +5,21 @@ import { AppField } from './AppFormField';
 
 /**
  * SJO Invoice Processing fields (Add / Create / Details page):
- *   Invoice ID, Assign To, Flow Turn Down, Critical Vendor, Urgent Invoice,
+ *   Invoice ID, Assign To, Flow Turn check, Urgente, Urgent Invoice,
  *   Country*, BU*, ERP*, ID Fiscal*, A.B. Number, A.B. Name   (* required)
  * Country / BU / ERP come from Settings > Configuration (countries, business-units, erp-systems).
  */
 export const isSjoApp = (appId) => String(appId || '').toLowerCase() === 'sjo';
 
 export const SJO_FLAGS = [
-  ['flowTurnDown', 'Flow Turn Down'],
-  ['criticalVendor', 'Critical Vendor'],
+  ['flowTurnDown', 'Flow Turn check'],
+  ['criticalVendor', 'Urgente'],
   ['urgentInvoice', 'Urgent Invoice']
 ];
 
 // [form key, translation key, fallback label]
 export const SJO_REQUIRED = [
-  ['countryId', 'country', 'Country'],
+  ['countryId', 'sjoPais', 'Pais'],
   ['businessUnitId', 'businessUnit', 'BU'],
   ['erpSystemId', 'erp', 'ERP'],
   ['idFiscal', 'idFiscal', 'ID Fiscal']
@@ -91,7 +91,7 @@ export const SjoFieldInputs = ({ form, onChange, options, current = null }) => {
   );
   return (
     <>
-      {select('countryId', 'country', 'Country', withCurrent(options.countries, current?.country))}
+      {select('countryId', 'sjoPais', 'Pais', withCurrent(options.countries, current?.country))}
       {select('businessUnitId', 'businessUnit', 'BU', withCurrent(options.businessUnits, current?.businessUnit))}
       {select('erpSystemId', 'erp', 'ERP', withCurrent(options.erpSystems, current?.erpSystem))}
       <AppField label={`${t('idFiscal', 'ID Fiscal')} *`}>
@@ -107,7 +107,7 @@ export const SjoFieldInputs = ({ form, onChange, options, current = null }) => {
   );
 };
 
-/** Flow Turn Down / Critical Vendor / Urgent Invoice checkboxes in one row. */
+/** Flow Turn check / Urgente / Urgent Invoice checkboxes in one row. */
 export const SjoFlagInputs = ({ form, onChange }) => {
   const { t } = useContext(LanguageContext);
   return (
@@ -132,8 +132,8 @@ export const SjoFlagBadges = ({ sjo }) => {
   if (!sjo) return '-';
   const set = [
     sjo.urgentInvoice && ['urgentInvoice', 'Urgent Invoice', 'danger'],
-    sjo.criticalVendor && ['criticalVendor', 'Critical Vendor', 'warning'],
-    sjo.flowTurnDown && ['flowTurnDown', 'Flow Turn Down', 'info']
+    sjo.criticalVendor && ['criticalVendor', 'Urgente', 'warning'],
+    sjo.flowTurnDown && ['flowTurnDown', 'Flow Turn check', 'info']
   ].filter(Boolean);
   if (set.length === 0) return '-';
   return (

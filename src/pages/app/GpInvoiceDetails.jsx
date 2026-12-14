@@ -50,7 +50,7 @@ const GpInvoiceDetails = () => {
   const { t } = useContext(LanguageContext);
   const loader = useLoader();
   const toast = useToast();
-  const statuses = useStatuses();
+  const statuses = useStatuses(appId);
 
   const [invoice, setInvoice] = useState(null);
   const [form, setForm] = useState(null);

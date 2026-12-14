@@ -41,7 +41,7 @@ const apiErrorText = (err, fallback) => {
 const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
   const { t } = useContext(LanguageContext);
   const toast = useToast();
-  const statuses = useStatuses();
+  const statuses = useStatuses(appId);
   const keyRef = useRef(0);
   const [rows, setRows] = useState([]);
   const [fileName, setFileName] = useState('');

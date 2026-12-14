@@ -41,7 +41,7 @@ const ChevronMark = () => <img src={chevronIcon} alt="" aria-hidden="true" width
 const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
   const { t } = useContext(LanguageContext);
   const toast = useToast();
-  const statuses = useStatuses();
+  const statuses = useStatuses(appId);
   const [lookups, setLookups] = useState({ vendors: [], stations: [] });
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(() => ({
@@ -50,7 +50,7 @@ const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
 
   useEffect(() => {
     let alive = true;
-    apiClient.get('/lookups')
+    apiClient.get('/lookups', { params: { appId } })
       .then((res) => alive && setLookups({ vendors: res.data.vendors || [], stations: res.data.stations || [] }))
       .catch(() => alive && toast.error(t('createInvoiceModal.lookupsFailed', 'Could not load the vendors and stations')));
     return () => { alive = false; };

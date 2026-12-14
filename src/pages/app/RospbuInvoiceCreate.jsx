@@ -205,11 +205,11 @@ const RospbuInvoiceCreate = () => {
         <Row label="NP">
           <textarea className="input-field rospbu-w-lg" rows={4} value={form.np} onChange={set('np')} maxLength={4000} />
         </Row>
-        <Row label="Nº de remito">{text('nroRemito', 50)}</Row>
+        <Row label="N° de remito">{text('nroRemito', 50)}</Row>
         <Row label="FILIAL">{text('filial', 100)}</Row>
         <Row label="Adicional Info">{text('additionalInfo', 1000)}</Row>
         <Row label="Número de Documento">{text('numeroDocumento', 50)}</Row>
-        <Row label="General Comment">{text('generalComment', 1000)}</Row>
+        <Row label="General Comments">{text('generalComment', 1000)}</Row>
         <Row label="Total de la FC">
           <input type="number" className="input-field" value={form.amount} onChange={set('amount')} min="0" step="0.01" />
         </Row>

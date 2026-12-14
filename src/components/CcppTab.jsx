@@ -25,7 +25,7 @@ const CCPP_GROUPS = [
       ['status', 'Status'],
       ['name', 'GP CCPP Name'],
       ['uniqueCcpp', 'UniqueCCPP'],
-      ['line', 'Line'],
+      ['line', 'Linea'],
       ['cuit', 'CUIT'],
       ['status1', 'Estado 1'],
       ['status2', 'Estado 2'],
@@ -35,19 +35,19 @@ const CCPP_GROUPS = [
   {
     title: 'Legacy Codes & References',
     fields: [
-      ['thirdJurisdiction', '3rd Jurisdiction'],
+      ['thirdJurisdiction', '3er jurisdiccion'],
       ['ab', 'AB'],
-      ['aux', 'Auxiliary'],
+      ['aux', 'Aux'],
       ['bp', 'BP'],
       ['cc', 'CC'],
       ['cia', 'CIA'],
       ['gcia', 'GCIA'],
-      ['account', 'Account'],
+      ['account', 'Cuenta'],
       ['matching', 'Cotejo'],
-      ['withholdingCode', 'Withholding Code'],
-      ['withholdingConcept', 'Withholding Concept'],
+      ['withholdingCode', 'Codigo Retencion'],
+      ['withholdingConcept', 'Concepto Retencion'],
       ['ownerLegacyId', 'Owner'],
-      ['userLegacyId', 'User']
+      ['userLegacyId', 'Usuario']
     ]
   },
   {
@@ -59,39 +59,39 @@ const CCPP_GROUPS = [
       ['unitRate', 'Unit Rate'],
       ['kmFc', 'Km FC'],
       ['tonsFc', 'Tons FC'],
-      ['closedQuantity', 'Closed Quantity'],
-      ['pendingQuantity', 'Pending Quantity'],
-      ['totalQuantity', 'Total Quantity'],
-      ['closedAmount', 'Closed Amount'],
-      ['lineAmount', 'Line Amount'],
-      ['matchedAmount', 'Matched Amount'],
-      ['pendingAmount', 'Pending Amount'],
-      ['orderTotalAmount', 'Order Total Amount'],
-      ['currency', 'Currency'],
-      ['vat', 'VAT']
+      ['closedQuantity', 'Cantidad Cerrada'],
+      ['pendingQuantity', 'Cantidad Pendiente'],
+      ['totalQuantity', 'Cantidad Total'],
+      ['closedAmount', 'Importe Cerrado'],
+      ['lineAmount', 'Importe Linea'],
+      ['matchedAmount', 'Importe Matcheado'],
+      ['pendingAmount', 'Importe Pendiente'],
+      ['orderTotalAmount', 'Importe Total Orden'],
+      ['currency', 'Moneda'],
+      ['vat', 'IVA']
     ]
   },
   {
     title: 'Order & Receipt',
     fields: [
-      ['orderNumber', 'Order Number'],
-      ['orderType', 'Order Type'],
-      ['receiptNumber', 'Receipt Number'],
-      ['receiptType', 'Receipt Type'],
-      ['receiptDate', 'Receipt Date'],
-      ['takeLine', 'Take Line']
+      ['orderNumber', 'Nro Orden'],
+      ['orderType', 'Tipo Orden'],
+      ['receiptNumber', 'Nro Recepcion'],
+      ['receiptType', 'Tipo Recep'],
+      ['receiptDate', 'Fecha Recepcion'],
+      ['takeLine', 'Tomar Linea']
     ]
   },
   {
     title: 'Tax & Jurisdiction',
     fields: [
-      ['iibbDestination', 'IIBB Destination'],
-      ['iibbOrigin', 'IIBB Origin'],
-      ['municipality', 'Municipality'],
-      ['province', 'Province'],
-      ['fiscalZone', 'Fiscal Zone'],
+      ['iibbDestination', 'IIBBDES'],
+      ['iibbOrigin', 'IIBBORI'],
+      ['municipality', 'MUN'],
+      ['province', 'Prov'],
+      ['fiscalZone', 'Zona Fiscal'],
       ['taxArea', 'Tax Area'],
-      ['originDestinationDrei', 'Origin-Destination-DREI'],
+      ['originDestinationDrei', 'Origen-destino-drei'],
       ['suss', 'SUSS']
     ]
   },
@@ -107,8 +107,8 @@ const CCPP_GROUPS = [
   {
     title: 'Notes',
     fields: [
-      ['lineDescription', 'Line Description'],
-      ['receiptDetail', 'Receipt Detail'],
+      ['lineDescription', 'Descripcion linea'],
+      ['receiptDetail', 'Detalle recepcion'],
       ['observation', 'Observation']
     ]
   }

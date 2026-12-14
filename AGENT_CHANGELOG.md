@@ -26,6 +26,22 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-10 — Labels from the LATAM_V2 Excel; statuses per app (Feature: latam-v2-migration)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** —
+
+### What changed
+- `src/locales/en.json`, `es.json`, `pages/app/gpInvoiceFields.js`, `components/CcppTab.jsx` — GP detail and CCPP labels follow the
+  DB team's Excel (e.g. Producto, Nro de O6, Cantidad Cerrada, Importe Matcheado).
+- `components/SjoInvoiceFields.jsx` — Pais, Flow Turn check, Urgente (Excel labels of the columns they are stored in).
+- `pages/app/RospbuInvoiceCreate.jsx` — N° de remito, General Comments.
+- `services/statuses.js` — `useStatuses(appId)` / `loadStatuses(force, appId)`: one cached list per app (`/lookups?appId=`).
+
+### Why
+The DB moved to "LATAM_V2"; each app has its own status picklist, and labels must match the DB team's Excel.
+
+### Cross-repo impact
+- backend: `/api/lookups?appId=`.
+
 ## 2026-12-10 — Invoice list "View" filter + saved language (Feature: invoice-views)
 **Agent:** frontend-agent · **Status:** Done · **Handoffs:** None
 

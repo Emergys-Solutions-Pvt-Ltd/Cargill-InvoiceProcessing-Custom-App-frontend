@@ -186,7 +186,7 @@ const LegacyInvoiceDetails = () => {
   const { appId } = useOutletContext() || {};
   const { user } = useContext(AuthContext);
   const { t } = useContext(LanguageContext);
-  const statuses = useStatuses();
+  const statuses = useStatuses(appId);
 
   const [invoice, setInvoice] = useState(null);
   const [form, setForm] = useState(null);
