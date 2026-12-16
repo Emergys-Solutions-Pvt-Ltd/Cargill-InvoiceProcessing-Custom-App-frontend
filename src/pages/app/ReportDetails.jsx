@@ -19,7 +19,7 @@ import ReportResultTable from '../../components/ReportResultTable';
 import useReportOptions from './useReportOptions';
 import {
   GRANULARITIES, apiErrorText, fieldLabel, fieldTypeGroup, fullDefinition, granularityLabel, operatorLabel, operatorNeedsValue, ownershipLabel, ownershipTone,
-  reportKindLabel, showLabel, wireDefinition,
+  NEW_REPORT_KIND, reportKindLabel, showLabel, wireDefinition,
 } from './reportsUi';
 
 /**
@@ -229,7 +229,7 @@ const ReportDetails = () => {
 
   const saveAs = async (values) => {
     const { data } = await apiClient.post(`/apps/${appId}/reports`, {
-      ...values, folderId: values.folderId || undefined, reportType: kind, definition: cleanForSave(),
+      ...values, reportType: kind, definition: cleanForSave(),
     });
     setModal(null);
     toast.success(t('reportsCreated', 'Report created.'));
@@ -285,9 +285,11 @@ const ReportDetails = () => {
       {/* title */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="m-0 text-[12px] font-medium uppercase tracking-wide text-(--text-secondary)">
-            {t('reportsReportType', 'Report Type')}: {reportKindLabel(kind, t)}
-          </p>
+          {kind !== NEW_REPORT_KIND && (
+            <p className="m-0 text-[12px] font-medium uppercase tracking-wide text-(--text-secondary)">
+              {t('reportsReportType', 'Report Type')}: {reportKindLabel(kind, t)}
+            </p>
+          )}
           <div className="mt-0.5 flex flex-wrap items-center gap-3">
             <h2 className="m-0 text-[20px] font-semibold text-(--pageheader-title)">{report.name}</h2>
             <AppStatusBadge tone={ownershipTone(report)}>{ownershipLabel(report, t)}</AppStatusBadge>

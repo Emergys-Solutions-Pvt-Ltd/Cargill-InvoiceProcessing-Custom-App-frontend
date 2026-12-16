@@ -4,22 +4,20 @@ import AppModal from './AppModal';
 import AppButton from './AppButton';
 import AppInputField from './AppInputField';
 import AppToggle from './AppToggle';
-import AppDropdown from './AppDropdown';
 
 /**
  * Report name, description and visibility. One modal for three moments of the report builder / details page:
  *   mode "properties"  Report Properties: changes the values in the page (saved with Save)
  *   mode "save"        first Save of a new report
  *   mode "save-as"     Save As: a copy under a new name
- * Props: mode, initial { name, description, isPublic, folderId }, folders (optional: the report folders the user can open -> a Folder choice), onClose, onSubmit(values) (may be async; an error it throws, e.g. the
+ * Props: mode, initial { name, description, isPublic }, onClose, onSubmit(values) (may be async; an error it throws, e.g. the
  * API's "A report named ... already exists", is shown in the modal instead of closing it).
  */
-const ReportPropertiesModal = ({ mode = 'properties', initial, folders, onClose, onSubmit }) => {
+const ReportPropertiesModal = ({ mode = 'properties', initial, onClose, onSubmit }) => {
   const { t } = useContext(LanguageContext);
   const [name, setName] = useState(initial?.name || '');
   const [description, setDescription] = useState(initial?.description || '');
   const [isPublic, setIsPublic] = useState(!!initial?.isPublic);
-  const [folderId, setFolderId] = useState(initial?.folderId || '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -42,7 +40,7 @@ const ReportPropertiesModal = ({ mode = 'properties', initial, folders, onClose,
     setBusy(true);
     setError('');
     try {
-      await onSubmit({ name: name.trim(), description: description.trim(), isPublic, ...(folders ? { folderId: folderId || null } : {}) });
+      await onSubmit({ name: name.trim(), description: description.trim(), isPublic });
     } catch (err) {
       setError(err.response?.data?.message || err.message || t('reportsSaveFailed', 'Failed to save the report.'));
       setBusy(false);
@@ -88,14 +86,6 @@ const ReportPropertiesModal = ({ mode = 'properties', initial, folders, onClose,
           rows={3}
           inputProps={{ maxLength: 1000 }}
         />
-        {folders && folders.length > 0 && (
-          <AppDropdown
-            label={t('reportsFolder', 'Folder')}
-            options={[{ value: '', label: t('reportsNoFolder', 'No folder') }, ...folders.filter((f) => f.access === 'edit' || f.id === folderId).map((f) => ({ value: f.id, label: f.name }))]}
-            value={folderId}
-            onChange={setFolderId}
-          />
-        )}
         <AppToggle
           checked={isPublic}
           onChange={setIsPublic}

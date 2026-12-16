@@ -65,7 +65,7 @@ function App() {
                         invoices/:invoiceId  Invoice details with PDF preview
                         team                 Team assignment: add & remove users (admin)
                         reports                  Reports list: search, Ownership / Type filters, New Report (every user of the app)
-                        reports/new?type=        Report builder, Create Report (invoices | invoice-history)
+                        reports/new              Report builder, Create Report (always on invoices)
                         reports/:reportId        Report details: options, filters, results, export, Subscribe
                         reports/:reportId/edit   Report builder, Edit Report (Customize)
                     */}

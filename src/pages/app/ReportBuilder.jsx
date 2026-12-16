@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowDown, ArrowUp, Calendar, ChevronDown, ChevronRight, Filter, Hash, Play, Plus, Save, Settings2, ToggleLeft, Type, X,
 } from 'lucide-react';
@@ -19,12 +19,12 @@ import ReportTimeFrame from '../../components/ReportTimeFrame';
 import ReportFilterRow from '../../components/ReportFilterRow';
 import {
   FIELD_GROUPS, FIELD_TYPES, GRANULARITIES, apiErrorText, fieldGroupLabel, fieldLabel, fieldTypeGroup, fieldTypeLabel, fullDefinition,
-  granularityLabel, kindsFor, newDefinition, reportKindHint, reportKindLabel, showLabel, summaryFuncsFor, summaryLabel, wireDefinition,
+  granularityLabel, NEW_REPORT_KIND, newDefinition, reportKindLabel, showLabel, summaryFuncsFor, summaryLabel, wireDefinition,
 } from './reportsUi';
 
 /**
- * Report builder: Create Report (/app/:appId/reports/new, optional ?type=invoices|invoice-history; a Report Type dropdown changes it
- * while the report is new) and Edit Report (/app/:appId/reports/:reportId/edit; the type of a saved report is fixed).
+ * Report builder: Create Report (/app/:appId/reports/new; always a report on invoices) and Edit Report
+ * (/app/:appId/reports/:reportId/edit; a report saved with another type keeps it and shows it in the header).
  * Left: the Fields panel (Quick Find, type filter, groups History Data / Invoice: Info / <app> fields); a checkbox per field: ticked = a
  * column (added at the end), untick removes it; a field dragged onto the Preview is added too.
  * Right: Filters (Add, field / operator / value, all must match), Show, Time Frame; Preview: Summarize information by (one group field),
@@ -49,17 +49,13 @@ const ReportBuilder = () => {
   const navigate = useNavigate();
   const { appId, appName } = useOutletContext() || {};
   const { reportId } = useParams();
-  const [searchParams] = useSearchParams();
   const isNew = !reportId;
-  const typeParam = searchParams.get('type');
-  const initialKind = kindsFor(appId).includes(typeParam) ? typeParam : 'invoices';
 
   const [report, setReport] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [kind, setKind] = useState(isNew ? initialKind : null);
-  const [definition, setDefinition] = useState(isNew ? newDefinition(initialKind) : null);
-  const [properties, setProperties] = useState({ name: '', description: '', isPublic: false, folderId: undefined });
-  const [folders, setFolders] = useState([]);
+  const [kind, setKind] = useState(isNew ? NEW_REPORT_KIND : null);
+  const [definition, setDefinition] = useState(isNew ? newDefinition(NEW_REPORT_KIND) : null);
+  const [properties, setProperties] = useState({ name: '', description: '', isPublic: false });
   const [ranges, setRanges] = useState([]);
   const options = useReportOptions(appId, kind);
   const [dirty, setDirty] = useState(isNew);
@@ -86,7 +82,7 @@ const ReportBuilder = () => {
         setReport(data);
         setKind(data.reportType);
         setDefinition(fullDefinition(data.definition, data.reportType));
-        setProperties({ name: data.name, description: data.description || '', isPublic: data.isPublic, folderId: data.folderId || null });
+        setProperties({ name: data.name, description: data.description || '', isPublic: data.isPublic });
         setDirty(false);
       })
       .catch((err) => alive && setLoadError(err.response?.status === 404
@@ -95,12 +91,11 @@ const ReportBuilder = () => {
     return () => { alive = false; };
   }, [appId, reportId, isNew, t]);
 
-  // time-frame ranges and folders of the app
+  // time-frame ranges of the app
   useEffect(() => {
     if (!appId) return undefined;
     let alive = true;
     apiClient.get(`/apps/${appId}/reports/ranges`, { params: { lang: language } }).then(({ data }) => alive && setRanges(data.data || [])).catch(() => alive && setRanges([]));
-    apiClient.get(`/apps/${appId}/reports/folders`).then(({ data }) => alive && setFolders(data.data || [])).catch(() => alive && setFolders([]));
     return () => { alive = false; };
   }, [appId, language]);
 
@@ -148,17 +143,6 @@ const ReportBuilder = () => {
     const at = index === undefined ? rest.length : Math.min(index, rest.length);
     update({ columns: [...rest.slice(0, at), key, ...rest.slice(at)] });
   };
-  // a new report can still change its type: the columns, filters and options start again from that type's defaults
-  const changeKind = (next) => {
-    if (next === kind) return;
-    setKind(next);
-    setFields([]);
-    setFieldsError(null);
-    setQuickFind('');
-    setTypeFilter('all');
-    setDefinition(newDefinition(next));
-    setDirty(true);
-  };
   const removeColumn = (key) => update({ columns: definition.columns.filter((c) => c !== key) });
 
   const updateFilter = (index, patch) => update({ filters: definition.filters.map((f, i) => (i === index ? { ...f, ...patch } : f)) });
@@ -195,7 +179,7 @@ const ReportBuilder = () => {
   const cleanDefinition = () => wireDefinition(definition);
 
   const createReport = async (values) => {
-    const { data } = await apiClient.post(`/apps/${appId}/reports`, { ...values, folderId: values.folderId || undefined, reportType: kind, definition: cleanDefinition() });
+    const { data } = await apiClient.post(`/apps/${appId}/reports`, { ...values, reportType: kind, definition: cleanDefinition() });
     return data.data;
   };
 
@@ -290,18 +274,7 @@ const ReportBuilder = () => {
       {/* header: type, name, buttons */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          {isNew ? (
-            <div className="mb-2 max-w-[420px]">
-              <AppDropdown
-                label={t('reportsReportType', 'Report Type')}
-                options={kindsFor(appId).map((value) => ({ value, label: reportKindLabel(value, t) }))}
-                value={kind}
-                onChange={changeKind}
-                helperText={reportKindHint(kind, t)}
-                width={260}
-              />
-            </div>
-          ) : (
+          {kind && kind !== NEW_REPORT_KIND && (
             <p className="m-0 text-[12px] font-medium uppercase tracking-wide text-(--text-secondary)">
               {t('reportsReportType', 'Report Type')}: {reportKindLabel(kind, t)}
             </p>
@@ -628,7 +601,6 @@ const ReportBuilder = () => {
       {modal && (
         <ReportPropertiesModal
           mode={modal.mode}
-          folders={folders}
           initial={modal.mode === 'save-as'
             ? { ...properties, name: t('reportsCopyOf', 'Copy of {name}').replace('{name}', properties.name) }
             : properties}

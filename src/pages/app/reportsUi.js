@@ -15,10 +15,9 @@ export const ownershipLabel = (report, t) => {
 /** Badge tone: the user's own reports in blue, public reports of others in green. */
 export const ownershipTone = (report) => (report.isOwner ? 'info' : 'success');
 
-export const REPORT_KINDS = ['invoices', 'invoice-history', 'gp-po-lines', 'gp-po-imputation'];
 
-/** Kinds offered in the builder: the PO kinds exist for GP only. */
-export const kindsFor = (appId) => (String(appId).toUpperCase() === 'GP' ? REPORT_KINDS : REPORT_KINDS.slice(0, 2));
+/** New reports are always on invoices; the other kinds only label reports saved before that (they still open and run). */
+export const NEW_REPORT_KIND = 'invoices';
 
 export const reportKindLabel = (kind, t) => ({
   'invoice-history': t('reportsKindHistory', 'Invoice History'),
@@ -26,11 +25,6 @@ export const reportKindLabel = (kind, t) => ({
   'gp-po-imputation': t('reportsKindPoImputation', 'PO Imputation with Linked Invoice'),
 }[kind] || t('reportsKindInvoices', 'Invoices'));
 
-export const reportKindHint = (kind, t) => ({
-  'invoice-history': t('reportsKindHistoryHint', 'One row per field change of an invoice: who changed what, when, old and new value.'),
-  'gp-po-lines': t('reportsKindPoLinesHint', 'One row per purchase order line, with the fields of its linked invoice.'),
-  'gp-po-imputation': t('reportsKindPoImputationHint', 'One row per purchase order imputation, with the fields of its linked invoice.'),
-}[kind] || t('reportsKindInvoicesHint', 'One row per invoice, with any of its fields.'));
 
 /** Label of a field (catalog entry or { key, label }): shared fields are translated, the app's own columns keep the catalog text. */
 export const fieldLabel = (field, t) => (field ? t(`reportField.${field.key}`, field.label) : '');

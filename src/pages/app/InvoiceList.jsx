@@ -13,7 +13,7 @@ import {
   isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SJO_FLAGS
 } from '../../components/SjoInvoiceFields';
 import { AppField } from '../../components/AppFormField';
-import { todayLocal, toUtcIso } from '../../utils/dateTime';
+import { formatDate, todayLocal, toUtcIso } from '../../utils/dateTime';
 import { useToast } from '../../context/ToastContext';
 import AppButton from '../../components/AppButton';
 import ReportEntryModal from '../../components/ReportEntryModal';
@@ -111,6 +111,12 @@ const InvoiceList = () => {
   const [viewModal, setViewModal] = useState(null);
   const [viewToDelete, setViewToDelete] = useState(null);
   const [runColumns, setRunColumns] = useState([]);
+  // GP list (new design): Process + Status dropdowns and the search box instead of views (GET /apps/:appId/invoices)
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [processFilter, setProcessFilter] = useState('');
+  const [processes, setProcesses] = useState([]);
+  // false once the API answers 501 processFilter: the database cannot filter by process yet, the dropdown is hidden
+  const [processFilterAvailable, setProcessFilterAvailable] = useState(true);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(5);
 
@@ -481,15 +487,67 @@ const InvoiceList = () => {
     }
   };
 
-  // Another app: start again from that app's last view
+  // Another app: start again from that app's last view (GP: from no filter)
   useEffect(() => {
     setViewId(undefined);
+    setStatusFilter('ALL');
+    setProcessFilter('');
     setSortColumn('');
     setPage(1);
   }, [appId]);
 
+  // GP: the Process dropdown's options (active processes)
+  useEffect(() => {
+    if (!modern) return undefined;
+    let active = true;
+    apiClient.get('/master-data/processes/options')
+      .then((r) => { if (active) setProcesses(Array.isArray(r.data) ? r.data : []); })
+      .catch(() => { if (active) setProcesses([]); });
+    return () => {
+      active = false;
+    };
+  }, [modern]);
+
+  // GP: one page of the invoice list (search, status and process on the server; header sort on the shown page)
+  useEffect(() => {
+    if (!modern) return undefined;
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const response = await apiClient.get(`/apps/${appId}/invoices`, {
+          params: {
+            search: searchQuery.trim().slice(0, 200) || undefined,
+            status: statusFilter,
+            processId: processFilter || undefined,
+            page,
+            limit
+          }
+        });
+        const result = response.data || {};
+        setInvoices(result.data || []);
+        setTotalItems(result.totalItems || 0);
+        setTotalPages(result.totalPages || 1);
+      } catch (error) {
+        if (error?.response?.status === 501 && error.response.data?.details?.feature === 'processFilter') {
+          // the database cannot filter by process yet: hide the dropdown and list without it
+          setProcessFilterAvailable(false);
+          setProcessFilter('');
+          return;
+        }
+        console.error('Failed to fetch invoices', error);
+        setInvoices([]);
+        setLoadError({ detail: apiErrorText(error, '') });
+      } finally {
+        setLoading(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [modern, appId, searchQuery, statusFilter, processFilter, page, limit, reloadKey]);
+
   // Views of the View filter, and the view the user chose last time in this app (preferences.defaultViews[appId])
   useEffect(() => {
+    if (modern) return undefined;
     let active = true;
     Promise.all([
       apiClient.get(`/apps/${appId}/invoice-views`).then((r) => r.data?.data || []),
@@ -511,7 +569,7 @@ const InvoiceList = () => {
     return () => {
       active = false;
     };
-  }, [appId, viewsReloadKey]);
+  }, [modern, appId, viewsReloadKey]);
 
   /** Shows a view (null = All Invoices) and remembers it for the next visit. */
   const chooseView = (id) => {
@@ -523,7 +581,7 @@ const InvoiceList = () => {
 
   // One page of the invoice list through the chosen view (search, header sort and paging on the server)
   useEffect(() => {
-    if (viewId === undefined) return undefined;
+    if (modern || viewId === undefined) return undefined;
     const fetchInvoices = async () => {
       setLoading(true);
       setLoadError(null);
@@ -556,9 +614,9 @@ const InvoiceList = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [appId, viewId, searchQuery, sortColumn, sortDirection, page, limit, reloadKey]);
+  }, [modern, appId, viewId, searchQuery, sortColumn, sortDirection, page, limit, reloadKey]);
 
-  // Column header sort (on the server, over every page of the view)
+  // Column header sort (views: on the server, over every page of the view; GP: the shown page only)
   const handleSort = (columnKey) => {
     if (sortColumn === columnKey) {
       setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
@@ -566,7 +624,7 @@ const InvoiceList = () => {
       setSortColumn(columnKey);
       setSortDirection('asc');
     }
-    setPage(1);
+    if (!modern) setPage(1);
   };
 
   const renderSortIcon = (columnKey) => {
@@ -609,6 +667,61 @@ const InvoiceList = () => {
     sortKey: col.key,
     render: (row) => renderCell(row, col)
   }));
+
+  // GP list: fixed columns of GET /apps/:appId/invoices (InvoiceListItem)
+  const sortValue = (row, key) => {
+    const value = key === 'process' ? row.process?.name : key === 'assignedUser' ? row.assignedUser?.name : row[key];
+    return value === null || value === undefined ? '' : value;
+  };
+  const gpRows = !sortColumn ? invoices : [...invoices].sort((a, b) => {
+    const x = sortValue(a, sortColumn);
+    const y = sortValue(b, sortColumn);
+    const cmp = typeof x === 'number' && typeof y === 'number'
+      ? x - y
+      : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
+    return sortDirection === 'asc' ? cmp : -cmp;
+  });
+  const gpColumns = [
+    { key: 'id', label: t('invoiceId', 'Invoice ID'), sortKey: 'id',
+      render: (row) => <AppTableLink strong onClick={() => openInvoice({ invoice_code: row.id })}>{row.id}</AppTableLink> },
+    { key: 'receptionDate', label: t('receptionDate', 'Reception Date'), sortKey: 'receptionDate', render: (row) => formatDate(row.receptionDate, '-') },
+    { key: 'vendorName', label: t('vendorName', 'Vendor Name'), sortKey: 'vendorName', render: (row) => row.vendorName || '-' },
+    { key: 'cuit', label: t('cuit', 'CUIT'), sortKey: 'cuit', render: (row) => row.cuit || '-' },
+    { key: 'process', label: t('processLabel', 'Process'), sortKey: 'process', render: (row) => row.process?.name || '-' },
+    { key: 'amount', label: t('amount', 'Amount ($)'), sortKey: 'amount', render: (row) => formatCell(row.amount, 'number', t) || '-' },
+    { key: 'assignedUser', label: t('assignedUser', 'Assigned User'), sortKey: 'assignedUser', render: (row) => row.assignedUser?.name || '-' },
+    { key: 'status', label: t('status', 'Status'), sortKey: 'status',
+      render: (row) => (row.status
+        ? <AppStatusBadge tone={statuses.find((s) => s.code === row.status)?.color || 'neutral'}>{getStatusLabel(row.status)}</AppStatusBadge>
+        : '-') }
+  ];
+  const gpFilters = (
+    <div className="flex flex-wrap items-center gap-2">
+      {processFilterAvailable && (
+        <AppDropdown
+          labelPosition="inline"
+          label={t('processLabel', 'Process')}
+          searchable={processes.length > 8}
+          options={[{ value: '', label: t('allProcesses', 'All Processes') }, ...processes.map((p) => ({ value: p.id, label: p.name }))]}
+          value={processFilter}
+          onChange={(value) => {
+            setProcessFilter(value || '');
+            setPage(1);
+          }}
+        />
+      )}
+      <AppDropdown
+        labelPosition="inline"
+        label={t('status', 'Status')}
+        options={[{ value: 'ALL', label: t('allStatuses', 'All Statuses') }, ...statuses.map((s) => ({ value: s.code, label: getStatusLabel(s.code) }))]}
+        value={statusFilter}
+        onChange={(value) => {
+          setStatusFilter(value || 'ALL');
+          setPage(1);
+        }}
+      />
+    </div>
+  );
 
   // View filter: dropdown of the views, New View (starts from the shown one), Edit / Delete for the creator's own views
   const viewName = (v) => {
@@ -712,7 +825,7 @@ const InvoiceList = () => {
     <div>
       {modern ? (
         <>
-          {/* Figma General Payments (node 49:11050): search, View filter and the two actions, then the table with its footer */}
+          {/* Figma General Payments (node 49:11050): search, Process and Status filters and the actions, then the table with its footer */}
           <AppTableToolbar
             className="mb-3"
             search={(
@@ -725,7 +838,7 @@ const InvoiceList = () => {
                 }}
               />
             )}
-            filters={viewControls}
+            filters={gpFilters}
             actions={(
               <>
                 <AppButton variant="secondary" size="xs" color="neutral" onClick={() => setShowReportModal(true)}>
@@ -741,9 +854,9 @@ const InvoiceList = () => {
             )}
           />
           <AppTable
-            columns={viewColumns}
-            rows={invoices}
-            rowKey="invoice_code"
+            columns={gpColumns}
+            rows={gpRows}
+            rowKey="id"
             sortKey={sortColumn}
             sortDirection={sortDirection}
             onSort={handleSort}

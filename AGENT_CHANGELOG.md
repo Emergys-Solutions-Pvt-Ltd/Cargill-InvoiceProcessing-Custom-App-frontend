@@ -26,6 +26,75 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-16 — Reports: invoices only, Report Type choice removed (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** none
+
+### What changed
+- `src/pages/app/ReportBuilder.jsx`: Create Report has no Report Type dropdown and ignores `?type=`; a new report is always `invoices` (`NEW_REPORT_KIND`).
+- `src/pages/app/reportsUi.js`: `kindsFor`, `REPORT_KINDS`, `reportKindHint` removed; `NEW_REPORT_KIND` added. `reportKindLabel` stays for reports saved earlier with another type.
+- `ReportBuilder.jsx`, `ReportDetails.jsx`, `Reports.jsx`: the "Report Type" line / list label show only for such older reports (Invoice History, PO Lines, PO Imputation); they still open, run and save.
+- `src/App.jsx` route comment; `src/locales/en.json`, `es.json`: the four `reportsKind*Hint` keys removed.
+- Build OK; lint at the 36-warning baseline; checked in the browser against a local mock API.
+
+### Why
+User request: "Remove option of Report Type. There will be only reporting on invoices".
+
+### Cross-repo impact
+- None. The backend still accepts the other report types (`reportType` on POST /reports); nothing in the UI sends them for new reports.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Restricting the API / database to invoices only, or removing the other report types' fields and functions, would be a separate change.
+
+---
+
+## 2026-12-16 — Reports: folders removed from the UI (Feature: reports)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** none
+
+### What changed
+- `src/pages/app/Reports.jsx`: Folder column, Folder filter and the `/reports/folders` call removed.
+- `src/components/ReportPropertiesModal.jsx`: Folder choice removed (prop `folders` gone); `ReportBuilder.jsx` / `ReportDetails.jsx` no longer load folders or send `folderId`. A saved report keeps the folder it already has (PUT without `folderId` = unchanged).
+- `src/locales/en.json`, `es.json`: `reportsFolder`, `reportsNoFolder` removed.
+- Build OK; lint at the 36-warning baseline; checked in the browser against a local mock API.
+
+### Why
+User request: "remove folder from reports".
+
+### Cross-repo impact
+- None. The backend folder API and database tables stay: folder shares still decide who sees some reports, and the SJO / ROSPBU Report button (`ReportEntryModal`) still lists the reports of the app's folder.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Folders can no longer be picked or seen in the UI; removing them from the API / database would be a separate change.
+
+---
+
+## 2026-12-16 — GP Invoices: Process / Status / search filters instead of views (Feature: gp-list-filters)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** none
+
+### What changed
+- `src/pages/app/InvoiceList.jsx` (GP / new design only): View dropdown, New / Edit / Delete view and the view run removed; the page calls `GET /apps/:appId/invoices` with `search`, `status`, `processId`, `page`, `limit` (250 ms debounce). Filters: Process (`/master-data/processes/options`, "All Processes"), Status (`useStatuses`, "All Statuses"), search box. Fixed columns: Invoice ID, Reception Date, Vendor Name, CUIT, Process, Amount, Assigned User, Status; header sort orders the shown page. On `501 processFilter` the Process dropdown hides and the list reloads without it. SJO / ROSPBU keep the View filter.
+- `src/locales/en.json`, `es.json`: `processLabel`, `allProcesses`.
+- Build OK; lint at the 36-warning baseline; checked in the browser against a local mock API (filters alone and combined, 501 fallback, SJO views unchanged).
+
+### Why
+User request: "remove views from GP list. Add filters - Process dropdown, Status dropdown and search box on GP List."
+
+### Cross-repo impact
+- backend `processId` query parameter (same date entry).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Not checked against the real API; the Process dropdown is hidden after the first use until latam_v3 gets p_process_id (H-DB-V3-001).
+
+---
+
 ## 2026-12-10 — Fixed first and Action columns when tables scroll sideways (Feature: table-sticky-columns)
 **Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / same 36 warnings; measured in the browser on the playground at 1000 px and 375 px wide: first and last cells keep their position at every scroll offset, headers line up, no page scroll; the older-table CSS was checked on an injected test table because the real screens need a login)
 
