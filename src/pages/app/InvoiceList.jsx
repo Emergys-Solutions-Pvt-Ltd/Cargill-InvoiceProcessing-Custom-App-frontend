@@ -496,17 +496,17 @@ const InvoiceList = () => {
     setPage(1);
   }, [appId]);
 
-  // GP: the Process dropdown's options (active processes)
+  // GP: the Process dropdown's options (the active processes linked to this app)
   useEffect(() => {
     if (!modern) return undefined;
     let active = true;
-    apiClient.get('/master-data/processes/options')
+    apiClient.get(`/apps/${appId}/processes/options`)
       .then((r) => { if (active) setProcesses(Array.isArray(r.data) ? r.data : []); })
       .catch(() => { if (active) setProcesses([]); });
     return () => {
       active = false;
     };
-  }, [modern]);
+  }, [modern, appId]);
 
   // GP: one page of the invoice list (search, status and process on the server; header sort on the shown page)
   useEffect(() => {
