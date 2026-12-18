@@ -2,7 +2,7 @@ import { formatDate, formatDateTime } from '../../utils/dateTime';
 
 /*
  * SJO Invoice Details (legacy screen): the 59 fields of the field-access catalog (screen invoice_details), grouped in sections.
- * Source: shared/project-details/field-access/SJO-field-map.csv + the catalog in postgres/common/workflow/reference/field_access_visibility_sjo.sql.
+ * Source: shared/project-details/field-access/SJO-field-map.csv + the catalog in postgres/seed/field_access_visibility_sjo.sql.
  *
  * field: [id, label (English fallback of `sjoDetails.fields.<id>`), options]
  *   id     = camelCase of the column = the catalog `uiFieldId` = the save body key. GET .../field-access answers the snake_case column

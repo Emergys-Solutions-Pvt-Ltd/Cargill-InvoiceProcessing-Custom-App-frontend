@@ -3,7 +3,7 @@ import { snakeOf } from './sjoInvoiceFields';
 
 /*
  * ROSPBU Invoice Details (legacy screen): the 90 fields of the ROSPBU field-access catalog (screen invoice_details), grouped in sections.
- * Source: postgres/common/workflow/reference/field_access_visibility_rospbu.sql (catalog) + shared/project-details/field-access/ROSPBU-field-map.csv.
+ * Source: postgres/seed/field_access_visibility_rospbu.sql (catalog) + shared/project-details/field-access/ROSPBU-field-map.csv.
  * Same shape as sjoInvoiceFields.js:
  *   id     = camelCase of the column = the catalog `uiFieldId` = the save body key. GET .../field-access answers the snake_case column (`fieldKey`).
  *   type   text | number | date | bool | country | bu | erp | process | user  (only used when the field has `save`)

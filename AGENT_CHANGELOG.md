@@ -26,6 +26,26 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — Comments point to the new DB file paths (Feature: db-path-comments)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** H-PO-PF-014, H-PD-ALL-001
+
+### What changed
+- `src/pages/app/rospbuInvoiceFields.js`, `src/pages/app/sjoInvoiceFields.js` — header comment: catalog SQL is now `postgres/seed/field_access_visibility_{rospbu,sjo}.sql` (was `postgres/common/workflow/reference/...`). Comments only, no behaviour change.
+
+### Why
+- The DB repo was restructured (`shared/project-details/latam-v3/DB-PATH-MAP.csv`).
+
+### Cross-repo impact
+- None
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- None
+
+---
+
 ## 2026-12-16 — Reports: invoices only, Report Type choice removed (Feature: reports)
 **Agent:** frontend-agent · **Status:** Done · **Handoffs:** none
 
