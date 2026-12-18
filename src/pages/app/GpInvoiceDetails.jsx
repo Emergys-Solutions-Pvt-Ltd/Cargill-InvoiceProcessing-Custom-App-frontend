@@ -125,10 +125,11 @@ const GpInvoiceDetails = () => {
   // dropdown sources: cities (origin / destination), processes, users who may own the invoice
   useEffect(() => {
     apiClient.get('/master-data/cities/options').then((r) => setCities(r.data)).catch(() => setCities([]));
-    apiClient.get('/master-data/processes/options').then((r) => setProcesses(r.data)).catch(() => setProcesses([]));
   }, []);
   useEffect(() => {
     if (!appId) return;
+    // the app's own (linked, active) processes; the invoice's current process is added by processOptions when it is not listed
+    apiClient.get(`/apps/${appId}/processes/options`).then((r) => setProcesses(r.data)).catch(() => setProcesses([]));
     apiClient.get(`/apps/${appId}/users`).then((r) => setAssignees(r.data)).catch(() => setAssignees([]));
   }, [appId]);
 

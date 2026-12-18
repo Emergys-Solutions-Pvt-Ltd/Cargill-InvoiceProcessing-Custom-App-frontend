@@ -26,6 +26,26 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — Invoice detail pages: process picker limited to the app's processes (Feature: process-filter)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** H-PO-PF-016, H-PB-PF-013
+
+### What changed
+- `src/pages/app/GpInvoiceDetails.jsx` (Process) and `src/pages/app/InvoiceDetails.jsx` (SJO / ROSPBU Record type) — the picker options now come from `GET /apps/{appId}/processes/options` (was `/master-data/processes/options`, all 13 processes). The invoice's current process is still added when it is not in the list (`buildOptions` / `processOptions`), so an older invoice with an unlinked process shows and saves unchanged. Labels, field access and the save payload are unchanged.
+
+### Why
+- The detail pickers offered processes that do not belong to the app. GP now offers its 6, SJO and ROSPBU their 3 (PO, Direct Voucher, Financial Order).
+
+### Cross-repo impact
+- backend: uses the route from commit 7a5f867 (H-PB-PF-013).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Checked in the browser (read-only, no save on the hosted DB): GP 6, SJO 3, ROSPBU 3; SJO / ROSPBU invoices with an unlinked process still list it. The SJO / ROSPBU list screens are unchanged (no Process dropdown).
+
+---
+
 ## 2026-12-18 — GP list: Process dropdown shows only the app's linked processes (Feature: process-filter)
 **Agent:** frontend-agent · **Status:** Done · **Handoffs:** H-PO-PF-015, H-PB-PF-013
 
