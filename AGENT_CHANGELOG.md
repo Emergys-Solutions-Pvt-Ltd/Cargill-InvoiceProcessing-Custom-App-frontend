@@ -26,6 +26,26 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-18 — GP list: Process dropdown shows only the app's linked processes (Feature: process-filter)
+**Agent:** frontend-agent · **Status:** Done · **Handoffs:** H-PO-PF-015, H-PB-PF-013
+
+### What changed
+- `src/pages/app/InvoiceList.jsx` — the Process dropdown options now come from `GET /apps/{appId}/processes/options` (was `/master-data/processes/options`, which listed every process); the effect depends on `appId`. The 501 `processFilter` fallback is unchanged.
+
+### Why
+- The master-data list offered processes not linked to the app (7 of 13 gave 0 GP rows). The new route returns only the active linked ones (GP: 6).
+
+### Cross-repo impact
+- backend: needs the route from commit 7a5f867 (H-PB-PF-013).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Checked in the browser: GP lists its 6 linked processes, JDE Process 53 -> 26. SJO / ROSPBU lists still have no Process dropdown.
+
+---
+
 ## 2026-12-18 — Comments point to the new DB file paths (Feature: db-path-comments)
 **Agent:** frontend-agent · **Status:** Done · **Handoffs:** H-PO-PF-014, H-PD-ALL-001
 
