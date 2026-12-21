@@ -26,6 +26,32 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-21 — SJO Invoice Processing list on the new design (Feature: sjo-new-design)
+**Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / same warnings; checked in the browser with a temporary mocked API at 1440 x 800, harness deleted: SJO shell, toolbar, columns, Status filter, pager, fixed first / Action columns at every scroll offset, SJO details page in the old shell, SJO Create / Bulk Upload still the old modals, GP unchanged; not checked against the real API or on a phone)
+
+### What changed
+- `src/utils/appHelper.js` — `NEW_DESIGN_APPS` is now `['GP', 'sjo']` (shell + list); new `NEW_INVOICE_SCREEN_APPS` / `usesNewInvoiceScreens()` (`['GP']`) for the GP-specific Invoice Details page and Create / Bulk Upload modals
+- `src/components/AppLayout.jsx` — the bare-outlet details route only for `usesNewInvoiceScreens` apps; SJO details render in the old shell
+- `src/pages/app/InvoiceDetails.jsx` — `GpInvoiceDetails` chosen by `usesNewInvoiceScreens`
+- `src/pages/app/InvoiceList.jsx` — SJO uses the new-design list of GET /apps/:appId/invoices like GP (Status dropdown, no Process dropdown, no Views) with its own columns from `sjoFields` (`sjoColumns`: Invoice ID, Reception Date, Country, BU, ERP, ID Fiscal, A.B. Number, A.B. Name, Assigned to, Flags, Status) and a fixed Action column (disabled trash icon); `newForms` flag picks the new or old Create / Bulk Upload modals; "Search by Invoice ID" placeholder and 10 rows per page for SJO; `sortValue` reads dotted keys
+- `src/locales/en.json`, `src/locales/es.json` — `invoiceDeleteUnavailable`, `searchByInvoiceId`, `assignedTo`
+
+### Why
+User request: build the SJO Invoice Processing screen from Figma 112:40711 with the reusable components (decision D-FE-029). After the 2026-12-18 pull the new-design list no longer uses Views, so SJO follows the same data path (decision made while resolving the merge).
+
+### Cross-repo impact
+- backend: no endpoint deletes an invoice, so the Figma trash icon is disabled (H-FE-BE-nnn: `DELETE /apps/{appId}/invoices/{id}`, not raised yet)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- SJO Invoice Details, Create Invoice and Bulk Upload still use the old screens until their Figma frames arrive
+- Sorting on the SJO list is on the shown page only (like GP); only the first six headers sort, as in the Figma frame
+- SJO has no saved Views in the new list (the old view code still serves ROSPBU)
+
+---
+
 ## 2026-12-18 — Invoice detail pages: process picker limited to the app's processes (Feature: process-filter)
 **Agent:** frontend-agent · **Status:** Done · **Handoffs:** H-PO-PF-016, H-PB-PF-013
 

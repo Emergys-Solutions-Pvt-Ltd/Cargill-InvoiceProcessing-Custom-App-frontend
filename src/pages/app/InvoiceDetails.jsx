@@ -13,7 +13,7 @@ import CcppTab from '../../components/CcppTab';
 import InvoiceAuditTab from '../../components/InvoiceAuditTab';
 import { useSjoOptions } from '../../components/SjoInvoiceFields';
 import { formatDate, formatDateTime } from '../../utils/dateTime';
-import { usesNewDesign } from '../../utils/appHelper';
+import { usesNewInvoiceScreens } from '../../utils/appHelper';
 import GpInvoiceDetails from './GpInvoiceDetails';
 import { SJO_SECTIONS, SJO_WRITABLE } from './sjoInvoiceFields';
 import { ROSPBU_SECTIONS, ROSPBU_WRITABLE } from './rospbuInvoiceFields';
@@ -713,10 +713,10 @@ const LegacyInvoiceDetails = () => {
   );
 };
 
-// Apps on the new Figma design (usesNewDesign: General Payments) get GpInvoiceDetails; SJO / ROSPBU keep this page until their frames arrive
+// Apps with the new Figma details page (usesNewInvoiceScreens: General Payments) get GpInvoiceDetails; SJO / ROSPBU keep this page until their frames arrive
 const InvoiceDetails = () => {
   const { appId } = useOutletContext() || {};
-  return usesNewDesign(appId) ? <GpInvoiceDetails /> : <LegacyInvoiceDetails />;
+  return usesNewInvoiceScreens(appId) ? <GpInvoiceDetails /> : <LegacyInvoiceDetails />;
 };
 
 export default InvoiceDetails;

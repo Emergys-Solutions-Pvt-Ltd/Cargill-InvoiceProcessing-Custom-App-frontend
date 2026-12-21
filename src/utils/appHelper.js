@@ -9,11 +9,18 @@ export const APPS = [
 ];
 
 /**
- * Apps whose screens already follow the new Figma design (AppPageHeader + AppTabbedCard shell, AppTable list).
+ * Apps whose shell and invoice list already follow the new Figma design (AppPageHeader + AppTabbedCard shell, AppTable list).
  * The others keep the old screens until their Figma frames arrive: add an id here to move an app over.
  */
-const NEW_DESIGN_APPS = ['GP'];
+const NEW_DESIGN_APPS = ['GP', 'sjo'];
 export const usesNewDesign = (appId) => NEW_DESIGN_APPS.includes(appId);
+
+/**
+ * Apps whose Invoice Details page and Create Invoice / Bulk Upload modals are the new Figma screens (all GP-specific so far).
+ * SJO moved to the new shell and list first; its details and modals stay on the old screens until their frames arrive.
+ */
+const NEW_INVOICE_SCREEN_APPS = ['GP'];
+export const usesNewInvoiceScreens = (appId) => NEW_INVOICE_SCREEN_APPS.includes(appId);
 
 /**
  * Helper to get human-readable app name from appId slug or location pathname

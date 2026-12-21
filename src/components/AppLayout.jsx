@@ -3,7 +3,7 @@ import { Outlet, NavLink, useParams, useLocation } from 'react-router-dom';
 import { BarChart3, FileText, Users } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
-import { APPS, getAppName, usesNewDesign } from '../utils/appHelper';
+import { APPS, getAppName, usesNewDesign, usesNewInvoiceScreens } from '../utils/appHelper';
 import AppPageHeader from './AppPageHeader';
 import AppTabbedCard from './AppTabbedCard';
 
@@ -19,13 +19,15 @@ const AppLayout = () => {
   const appName = app ? t(app.nameKey, app.name) : getAppName(appId, location.pathname);
   const basePath = `/app/${appId}`;
 
-  // New Figma design (General Payments so far): header + tab card; the other apps keep the old shell below
-  if (usesNewDesign(appId)) {
-    // Invoice Details (Figma node 49:11795) is a full page of its own: "Back to Invoice" and its own tab card, without this header
-    if (/^\/app\/[^/]+\/invoices\/[^/]+/.test(location.pathname)) {
-      return <Outlet context={{ appName, appId }} />;
-    }
+  // Invoice Details (Figma node 49:11795) is a full page of its own: "Back to Invoice" and its own tab card, without this header.
+  // Only the apps with the new details page (General Payments so far) get it; SJO shows its old details page inside the old shell below.
+  const isDetailsPage = /^\/app\/[^/]+\/invoices\/[^/]+/.test(location.pathname);
+  if (isDetailsPage && usesNewInvoiceScreens(appId)) {
+    return <Outlet context={{ appName, appId }} />;
+  }
 
+  // New Figma design (General Payments, SJO): header + tab card; the other apps keep the old shell below
+  if (usesNewDesign(appId) && !isDetailsPage) {
     const tabs = [
       { id: 'invoices', label: t('invoicesMenu', 'Invoices'), to: `${basePath}/invoices` },
       ...(isAdmin() ? [{ id: 'team', label: t('teamAssignment', 'Team Assignment'), to: `${basePath}/team` }] : []),

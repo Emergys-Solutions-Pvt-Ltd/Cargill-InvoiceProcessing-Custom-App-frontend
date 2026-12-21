@@ -7,7 +7,7 @@ import {
   ChevronLeft, ChevronRight, Plus, X, Upload, FileSpreadsheet,
   Download, Trash2, AlertCircle, FileUp
 } from 'lucide-react';
-import { getAppName, usesNewDesign } from '../../utils/appHelper';
+import { getAppName, usesNewDesign, usesNewInvoiceScreens } from '../../utils/appHelper';
 import { useStatuses } from '../../services/statuses';
 import {
   isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SJO_FLAGS
@@ -89,6 +89,8 @@ const InvoiceList = () => {
   const sjo = isSjoApp(appId);
   // New Figma list (toolbar, AppTable, AppPager) for the apps that moved over; the others keep the old list below
   const modern = usesNewDesign(appId);
+  // New Figma Create Invoice / Bulk Upload modals exist for General Payments only; SJO has the new list but keeps its old modals
+  const newForms = usesNewInvoiceScreens(appId);
   const sjoOptions = useSjoOptions(sjo);
   const [reloadKey, setReloadKey] = useState(0);
   const [createError, setCreateError] = useState('');
@@ -118,7 +120,7 @@ const InvoiceList = () => {
   // false once the API answers 501 processFilter: the database cannot filter by process yet, the dropdown is hidden
   const [processFilterAvailable, setProcessFilterAvailable] = useState(true);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(sjo ? 10 : 5); // the SJO Figma frame (112:40711) shows 10 rows per page
 
   // Response Data
   const [invoices, setInvoices] = useState([]);
@@ -496,9 +498,9 @@ const InvoiceList = () => {
     setPage(1);
   }, [appId]);
 
-  // GP: the Process dropdown's options (the active processes linked to this app)
+  // GP: the Process dropdown's options (the active processes linked to this app); SJO's Figma list has no Process filter
   useEffect(() => {
-    if (!modern) return undefined;
+    if (!modern || sjo) return undefined;
     let active = true;
     apiClient.get(`/apps/${appId}/processes/options`)
       .then((r) => { if (active) setProcesses(Array.isArray(r.data) ? r.data : []); })
@@ -506,9 +508,9 @@ const InvoiceList = () => {
     return () => {
       active = false;
     };
-  }, [modern, appId]);
+  }, [modern, sjo, appId]);
 
-  // GP: one page of the invoice list (search, status and process on the server; header sort on the shown page)
+  // GP, SJO: one page of the invoice list (search, status and process on the server; header sort on the shown page)
   useEffect(() => {
     if (!modern) return undefined;
     const timer = setTimeout(async () => {
@@ -668,9 +670,9 @@ const InvoiceList = () => {
     render: (row) => renderCell(row, col)
   }));
 
-  // GP list: fixed columns of GET /apps/:appId/invoices (InvoiceListItem)
+  // New-design list (GP, SJO): fixed columns of GET /apps/:appId/invoices (InvoiceListItem); a dotted key reads into the row (sjoFields.country.name)
   const sortValue = (row, key) => {
-    const value = key === 'process' ? row.process?.name : key === 'assignedUser' ? row.assignedUser?.name : row[key];
+    const value = key === 'process' ? row.process?.name : key === 'assignedUser' ? row.assignedUser?.name : key.split('.').reduce((o, k) => o?.[k], row);
     return value === null || value === undefined ? '' : value;
   };
   const gpRows = !sortColumn ? invoices : [...invoices].sort((a, b) => {
@@ -695,9 +697,41 @@ const InvoiceList = () => {
         ? <AppStatusBadge tone={statuses.find((s) => s.code === row.status)?.color || 'neutral'}>{getStatusLabel(row.status)}</AppStatusBadge>
         : '-') }
   ];
+  // SJO (Figma 112:40711): the SJO fields of the list item (sjoFields); only the first six headers sort, Flags are the flags that are set.
+  // The Action column is fixed on the right with a trash icon per row: the API has no invoice delete yet, so the icon is disabled
+  // (H-FE-BE-nnn: DELETE /apps/{appId}/invoices/{id}).
+  const lookupName = (ref) => ref?.name || ref?.code || '-';
+  const sjoFlagsText = (row) => [['flowTurnDown', 'Flow Turn Down'], ['criticalVendor', 'Critical Vendor'], ['urgentInvoice', 'Urgent Invoice']]
+    .filter(([key]) => row.sjoFields?.[key])
+    .map(([key, label]) => t(key, label))
+    .join(', ') || '-';
+  const sjoColumns = [
+    gpColumns[0],
+    gpColumns[1],
+    { key: 'sjoFields.country', label: t('country', 'Country'), sortKey: 'sjoFields.country.name', render: (row) => lookupName(row.sjoFields?.country) },
+    { key: 'sjoFields.businessUnit', label: t('businessUnit', 'BU'), sortKey: 'sjoFields.businessUnit.name', render: (row) => lookupName(row.sjoFields?.businessUnit) },
+    { key: 'sjoFields.erpSystem', label: t('erp', 'ERP'), sortKey: 'sjoFields.erpSystem.name', render: (row) => lookupName(row.sjoFields?.erpSystem) },
+    { key: 'sjoFields.idFiscal', label: t('idFiscal', 'ID Fiscal'), sortKey: 'sjoFields.idFiscal', render: (row) => row.sjoFields?.idFiscal || '-' },
+    { key: 'sjoFields.abNumber', label: t('abNumber', 'A.B. Number'), render: (row) => row.sjoFields?.abNumber || '-' },
+    { key: 'sjoFields.abName', label: t('abName', 'A.B. Name'), render: (row) => row.sjoFields?.abName || '-' },
+    { key: 'assignedUser', label: t('assignedTo', 'Assigned to'), render: (row) => row.assignedUser?.name || '-' },
+    { key: 'sjoFields.flags', label: t('flags', 'Flags'), render: sjoFlagsText },
+    gpColumns[7],
+    {
+      key: '_action',
+      label: t('action', 'Action'),
+      width: 84,
+      align: 'center',
+      pin: 'right',
+      render: () => (
+        <AppTableActionButton disabled icon="delete" label={t('invoiceDeleteUnavailable', 'Deleting invoices is not available yet')} />
+      )
+    }
+  ].map((column) => (column.key === 'status' || column.key === 'assignedUser' ? { ...column, sortKey: undefined } : column));
+  const listColumns = sjo ? sjoColumns : gpColumns;
   const gpFilters = (
     <div className="flex flex-wrap items-center gap-2">
-      {processFilterAvailable && (
+      {processFilterAvailable && !sjo && (
         <AppDropdown
           labelPosition="inline"
           label={t('processLabel', 'Process')}
@@ -831,7 +865,7 @@ const InvoiceList = () => {
             search={(
               <AppSearchInput
                 value={searchQuery}
-                placeholder={t('searchInvoicesPlaceholder')}
+                placeholder={sjo ? t('searchByInvoiceId', 'Search by Invoice ID') : t('searchInvoicesPlaceholder')}
                 onChange={(text) => {
                   setSearchQuery(text);
                   setPage(1);
@@ -844,7 +878,7 @@ const InvoiceList = () => {
                 <AppButton variant="secondary" size="xs" color="neutral" onClick={() => setShowReportModal(true)}>
                   {t('reportButton', 'Report')}
                 </AppButton>
-                <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={() => setShowNewBulkModal(true)}>
+                <AppButton variant="secondary" size="xs" startIcon={<img src={uploadIcon} alt="" />} onClick={newForms ? () => setShowNewBulkModal(true) : handleOpenBulkModal}>
                   {t('bulkUpload', 'Bulk Upload')}
                 </AppButton>
                 <AppButton size="xs" startIcon={<img src={plusIcon} alt="" />} onClick={handleOpenCreateModal}>
@@ -854,7 +888,7 @@ const InvoiceList = () => {
             )}
           />
           <AppTable
-            columns={gpColumns}
+            columns={listColumns}
             rows={gpRows}
             rowKey="id"
             sortKey={sortColumn}
@@ -1017,7 +1051,7 @@ const InvoiceList = () => {
       )}
 
       {/* New Create Invoice (Figma node 82:12936), General Payments */}
-      {modern && showCreateModal && (
+      {newForms && showCreateModal && (
         <CreateInvoiceModal
           appId={appId}
           onClose={() => setShowCreateModal(false)}
@@ -1030,7 +1064,7 @@ const InvoiceList = () => {
       )}
 
       {/* Single Create Invoice Modal (old look: SJO / ROSPBU) */}
-      {!modern && showCreateModal && (
+      {!newForms && showCreateModal && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.75)] backdrop-blur-[8px] z-1000 flex items-center justify-center p-4">
           <div className={`glass-panel w-full ${sjo ? 'max-w-[660px]' : 'max-w-[580px]'} max-h-[92vh] overflow-y-auto p-8 bg-(--bg-color) border border-(--border-color) shadow-[0_25px_50px_rgba(0,0,0,0.5)]`}>
             <div className="flex-between mb-5">
@@ -1177,7 +1211,7 @@ const InvoiceList = () => {
 
       {/* New Bulk Upload (Figma node 49:8660), General Payments */}
       {showReportModal && (modern || appId === 'rospbu' || appId === 'sjo') && <ReportEntryModal appId={appId} onClose={() => setShowReportModal(false)} />}
-      {modern && showNewBulkModal && (
+      {newForms && showNewBulkModal && (
         <BulkUploadModal
           appId={appId}
           onClose={() => setShowNewBulkModal(false)}
