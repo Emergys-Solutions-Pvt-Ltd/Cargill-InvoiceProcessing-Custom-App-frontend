@@ -17,6 +17,7 @@ import { usesNewInvoiceScreens } from '../../utils/appHelper';
 import GpInvoiceDetails from './GpInvoiceDetails';
 import { SJO_SECTIONS, SJO_WRITABLE } from './sjoInvoiceFields';
 import { ROSPBU_SECTIONS, ROSPBU_WRITABLE } from './rospbuInvoiceFields';
+import { fieldErrorsOf, saveErrorMessage } from '../../utils/apiErrors';
 
 const isSjoInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'SJO';
 const isRospbuInvoice = (invoice) => String(invoice?.applicationCode || '').toUpperCase() === 'ROSPBU';
@@ -319,8 +320,8 @@ const LegacyInvoiceDetails = () => {
         setConflict(true);
         showNotice(false, err.response?.data?.message || t('sjoDetails.changedByOther', 'This invoice was changed by someone else. Reload it and try again.'));
       } else {
-        setFieldErrors(err.response?.data?.details?.fieldErrors || {});
-        showNotice(false, err.response?.data?.message || t('sjoDetails.saveFailed', 'Failed to save'));
+        setFieldErrors(fieldErrorsOf(err, t));
+        showNotice(false, saveErrorMessage(err, t, t('sjoDetails.saveFailed', 'Failed to save')));
       }
     } finally {
       setSaving(false);

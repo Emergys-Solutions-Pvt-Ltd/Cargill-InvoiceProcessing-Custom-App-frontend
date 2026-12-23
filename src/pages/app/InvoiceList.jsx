@@ -31,6 +31,7 @@ import { defaultViewOf, loadPreferences, savePreferences } from '../../services/
 import { fieldLabel, formatCell } from './reportsUi';
 import uploadIcon from '../../assets/icons/table/table-upload.svg';
 import plusIcon from '../../assets/icons/table/table-plus.svg';
+import { fieldErrorsOf } from '../../utils/apiErrors';
 
 const VENDORS_LIST = [
   { name: 'Molinos Agro S.A.', cuit: '30-50001234-9' },
@@ -49,10 +50,10 @@ const STATIONS_LIST = [
 ];
 
 /** API error as one line: message plus field errors (zod flattenError details). */
-const apiErrorText = (err, fallback) => {
+const apiErrorText = (err, fallback, t) => {
   const data = err.response?.data;
   if (!data) return fallback;
-  const fields = Object.entries(data.details?.fieldErrors || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`);
+  const fields = Object.entries(fieldErrorsOf(err, t)).map(([k, v]) => `${k}: ${v}`);
   return [data.message || fallback, ...(data.details?.formErrors || []), ...fields].join(' - ');
 };
 
@@ -230,7 +231,7 @@ const InvoiceList = () => {
       showToast(`${t('invoiceCreatedSuccess', 'Invoice created successfully!')} (${response.data?.data?.id || payload.id})`);
     } catch (err) {
       console.error('Failed to create invoice', err);
-      setCreateError(apiErrorText(err, t('createInvoiceFailed', 'Failed to create the invoice')));
+      setCreateError(apiErrorText(err, t('createInvoiceFailed', 'Failed to create the invoice'), t));
     }
   };
 
@@ -483,7 +484,7 @@ const InvoiceList = () => {
       showToast(t('uploadSuccess', { count: payload.length }));
     } catch (err) {
       console.error('Failed bulk invoice upload', err);
-      setBulkError(apiErrorText(err, 'Failed to process bulk upload. Please try again.'));
+      setBulkError(apiErrorText(err, 'Failed to process bulk upload. Please try again.', t));
     } finally {
       setBulkUploading(false);
     }

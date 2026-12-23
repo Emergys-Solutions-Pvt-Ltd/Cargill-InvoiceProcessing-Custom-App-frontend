@@ -842,6 +842,10 @@ button, input, select, textarea {
   box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
 }
 
+.input-field[aria-invalid="true"] {
+  border-color: var(--field-error);
+}
+
 select.input-field option {
   background: #ffffff;
   color: var(--text-primary);

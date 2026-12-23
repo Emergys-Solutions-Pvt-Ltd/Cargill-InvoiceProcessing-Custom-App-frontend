@@ -26,6 +26,30 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-23 — Field error reasons translated EN/ES, CCPP inline errors, per-app lookups (Feature: latam-final)
+**Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / 36 warnings = baseline; F2 checked live on a local API with the `latam` schema (called latam_final while it was tested; renamed before this commit): GP details, CCPP edit/add and ROSPBU reasons in EN and ES; PF re-ran build + lint before commit; not checked: read_only / required as a non-admin user in the browser)
+**Handoffs:** H-OR-FE-006..010, H-PO-ALL-020
+
+### What changed
+- `src/utils/apiErrors.js` (new) — `fieldErrorsOf(err, t)` turns the API's `fieldErrorCodes` ({code, params}) into translated text, falling back to the English reason; `saveErrorMessage` builds the save toast.
+- `src/components/CcppTab.jsx`, `CcppAddModal.jsx` — inline per-field errors (aria-invalid) on CCPP edit / add.
+- `src/pages/app/GpInvoiceDetails.jsx`, `InvoiceDetails.jsx`, `RospbuInvoiceCreate.jsx`, `src/components/CreateInvoiceModal.jsx`, `BulkUploadModal.jsx`, `src/pages/app/InvoiceList.jsx` — use the helper; lookups are requested per app (`?app`).
+- `src/index.css` — invalid-field style. `src/locales/en.json`, `es.json` — `fieldErrorsToast` and 31 `fieldError.*` keys.
+
+### Why
+Field reasons came back in English only; users asked for them in the app language (decision in O2 chat, 2026-12-22).
+
+### Cross-repo impact
+- backend / database: new codes added there need a `fieldError.<code>` key in both locale files (H-BE-FE-009, FIELD-ERROR-CODES.md).
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- CCPP Add modal still requires Product / Status; old SJO create uses a fake vendor list.
+
+---
+
 ## 2026-12-21 — SJO Invoice Processing list on the new design (Feature: sjo-new-design)
 **Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / same warnings; checked in the browser with a temporary mocked API at 1440 x 800, harness deleted: SJO shell, toolbar, columns, Status filter, pager, fixed first / Action columns at every scroll offset, SJO details page in the old shell, SJO Create / Bulk Upload still the old modals, GP unchanged; not checked against the real API or on a phone)
 

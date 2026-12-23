@@ -18,6 +18,7 @@ import SourceEmailPreview from '../../components/SourceEmailPreview';
 import CcppTab from '../../components/CcppTab';
 import InvoiceAuditTab from '../../components/InvoiceAuditTab';
 import { GP_SECTIONS, GP_WRITABLE } from './gpInvoiceFields';
+import { fieldErrorsOf, saveErrorMessage } from '../../utils/apiErrors';
 
 /*
  * General Payments Invoice Details: Figma "LATAM Invoice Workflow" > Invoice Details (nodes 49:11793 / 49:11795), reached from the
@@ -218,8 +219,8 @@ const GpInvoiceDetails = () => {
         setConflict(true);
         toast.error(err.response?.data?.message || t('gpDetails.changedByOther', 'This invoice was changed by someone else. Reload it and try again.'));
       } else {
-        setFieldErrors(err.response?.data?.details?.fieldErrors || {});
-        toast.error(err.response?.data?.message || t('gpDetails.saveFailed', 'Failed to save'));
+        setFieldErrors(fieldErrorsOf(err, t));
+        toast.error(saveErrorMessage(err, t, t('gpDetails.saveFailed', 'Failed to save')));
       }
     } finally {
       loader.hide(loaderId);

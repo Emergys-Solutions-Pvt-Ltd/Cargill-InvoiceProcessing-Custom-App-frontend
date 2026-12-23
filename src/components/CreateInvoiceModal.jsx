@@ -3,6 +3,7 @@ import { LanguageContext } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { apiClient } from '../services/network.service';
 import { todayLocal } from '../utils/dateTime';
+import { fieldErrorsOf, saveErrorMessage } from '../utils/apiErrors';
 import AppModal from './AppModal';
 import AppButton from './AppButton';
 import AppInputField from './AppInputField';
@@ -19,7 +20,7 @@ import chevronIcon from '../assets/icons/table/dropdown-chevron.svg';
  * onCreated(id)   called after the API created the invoice; the caller closes the modal and reloads its list.
  * A failure is shown with an error toast and the modal stays open, so nothing typed is lost.
  *
- * Vendors and country stations come from GET /lookups (the real lists); choosing a vendor fills its CUIT, which can still be edited.
+ * Vendors (of this app only, `?app=`) and country stations come from GET /lookups (the real lists); choosing a vendor fills its CUIT, which can still be edited.
  * The Invoice ID is generated here (INV-<APP>-nnnn) and sent, as the old modal did; the box is locked as drawn in Figma.
  * Required by the API: vendor, CUIT and amount. An empty Status is left out (the API then uses Pending); empty optional fields are left out.
  * The reception date is today; the old modal's fixed "10:00 AM" email reception time is not sent (not in Figma).
@@ -27,15 +28,21 @@ import chevronIcon from '../assets/icons/table/dropdown-chevron.svg';
 
 const newInvoiceId = (appId) => `INV-${String(appId).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-/** API error as one line: message plus field errors (zod flattenError details). */
-const apiErrorText = (err, fallback) => {
+/** API error as one line. With field errors (this modal has no field-level display) the translated generic text plus the reasons per field. */
+const apiErrorText = (err, t, fallback) => {
   const data = err.response?.data;
   if (!data) return fallback;
-  const fields = Object.entries(data.details?.fieldErrors || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`);
-  return [data.message || fallback, ...(data.details?.formErrors || []), ...fields].join(' - ');
+  const fields = Object.entries(fieldErrorsOf(err, t)).map(([k, v]) => `${k}: ${v}`);
+  return [saveErrorMessage(err, t, fallback), ...(data.details?.formErrors || []), ...fields].join(' - ');
 };
 
 const ChevronMark = () => <img src={chevronIcon} alt="" aria-hidden="true" width={12} height={12} />;
+
+// GET /lookups?app= takes the app key (gpp | sjo | rospbu); the route id of General Payments is `GP`
+const lookupApp = (appId) => {
+  const key = String(appId || '').toLowerCase();
+  return key === 'gp' ? 'gpp' : key;
+};
 
 const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
   const { t } = useContext(LanguageContext);
@@ -48,7 +55,7 @@ const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
 
   useEffect(() => {
     let alive = true;
-    apiClient.get('/lookups')
+    apiClient.get('/lookups', { params: { app: lookupApp(appId) } })
       .then((res) => alive && setLookups({ vendors: res.data.vendors || [], stations: res.data.stations || [] }))
       .catch(() => alive && toast.error(t('createInvoiceModal.lookupsFailed', 'Could not load the vendors and stations')));
     return () => { alive = false; };
@@ -75,7 +82,7 @@ const CreateInvoiceModal = ({ appId, onClose, onCreated }) => {
       const res = await apiClient.post(`/apps/${appId}/invoices`, body);
       onCreated(res.data?.data?.id || body.id);
     } catch (err) {
-      toast.error(apiErrorText(err, t('createInvoiceFailed', 'Failed to create the invoice')));
+      toast.error(apiErrorText(err, t, t('createInvoiceFailed', 'Failed to create the invoice')));
       setSaving(false);
     }
   };

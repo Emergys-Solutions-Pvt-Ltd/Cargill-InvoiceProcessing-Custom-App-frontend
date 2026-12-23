@@ -13,6 +13,7 @@ import AppFileUpload from './AppFileUpload';
 import AppInputField from './AppInputField';
 import AppTable, { AppTableActionButton } from './AppTable';
 import plusIcon from '../assets/icons/table/table-plus.svg';
+import { fieldErrorsOf } from '../utils/apiErrors';
 
 /*
  * Bulk Upload of the General Payments invoice list: Figma "LATAM Invoice Workflow" > Modal (node 49:8660). Title + subtitle + Template
@@ -29,10 +30,10 @@ import plusIcon from '../assets/icons/table/table-plus.svg';
 const REQUIRED = new Set(BULK_REQUIRED);
 
 /** API error as one line: message plus field errors (zod flattenError details). */
-const apiErrorText = (err, fallback) => {
+const apiErrorText = (err, fallback, t) => {
   const data = err.response?.data;
   if (!data) return fallback;
-  const fields = Object.entries(data.details?.fieldErrors || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`);
+  const fields = Object.entries(fieldErrorsOf(err, t)).map(([k, v]) => `${k}: ${v}`);
   return [data.message || fallback, ...(data.details?.formErrors || []), ...fields].join(' - ');
 };
 
@@ -104,7 +105,7 @@ const BulkUploadModal = ({ appId, onClose, onUploaded }) => {
       onUploaded?.(rows.length);
     } catch (err) {
       console.error('Failed bulk invoice upload', err);
-      setSubmitError(apiErrorText(err, t('bulkUploadFailed', 'Failed to process bulk upload. Please try again.')));
+      setSubmitError(apiErrorText(err, t('bulkUploadFailed', 'Failed to process bulk upload. Please try again.'), t));
     } finally {
       setUploading(false);
     }

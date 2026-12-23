@@ -5,6 +5,7 @@ import { LanguageContext } from '../context/LanguageContext';
 import { AppField, AppReadOnly } from './AppFormField';
 import CcppAddModal from './CcppAddModal';
 import { useToast } from '../context/ToastContext';
+import { fieldErrorsOf, saveErrorMessage } from '../utils/apiErrors';
 
 // Numeric fields render with type="number" inputs; everything else in CCPP_GROUPS is text.
 // closedAmount/matchedAmount are SF "Text" fields despite the name - kept as text on purpose.
@@ -132,14 +133,15 @@ const toListItem = (detail) => ({
 });
 
 /** Renders one CCPP field group, either read-only or as inputs bound to `form`/`onChange`. */
-const GroupFields = ({ group, editing, data, form, onChange }) => (
+const GroupFields = ({ group, editing, data, form, onChange, errors }) => (
   <React.Fragment>
     <div className="su-section-title">{group.title}</div>
     <div className="su-grid">
       {group.fields.map(([key, label]) => (
-        <AppField key={key} label={label}>
+        <AppField key={key} label={label} error={editing ? errors[key] : undefined}>
           {editing ? (
             <input
+              aria-invalid={errors[key] ? true : undefined}
               type={NUMBER_FIELDS.has(key) ? 'number' : 'text'}
               step={NUMBER_FIELDS.has(key) ? '0.01' : undefined}
               className="input-field"
@@ -156,14 +158,14 @@ const GroupFields = ({ group, editing, data, form, onChange }) => (
 );
 
 /** Inline expanded detail for one CCPP row: read-only view with an Edit toggle, or an edit form. */
-const CcppDetailPanel = ({ detail, editing, form, onChange, onEdit, onCancel, onSave, saving }) => {
+const CcppDetailPanel = ({ detail, editing, form, onChange, errors, onEdit, onCancel, onSave, saving }) => {
   const { t } = useContext(LanguageContext);
   if (!detail) return <div className="p-4 text-(--text-secondary)">{t('loading', 'Loading...')}</div>;
 
   return (
     <div>
       {CCPP_GROUPS.map((group) => (
-        <GroupFields key={group.title} group={group} editing={editing} data={detail} form={form} onChange={onChange} />
+        <GroupFields key={group.title} group={group} editing={editing} data={detail} form={form} onChange={onChange} errors={errors} />
       ))}
 
       <div className="su-section-title">Audit</div>
@@ -208,6 +210,8 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [editErrors, setEditErrors] = useState({}); // 400 fieldErrors of the edit panel, by CCPP form key
+  const [addErrors, setAddErrors] = useState({}); // 400 fieldErrors of the Add New Entry modal
 
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -250,12 +254,14 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
 
   const startEdit = () => {
     setEditForm(toEditForm(detailCache[expandedId]));
+    setEditErrors({});
     setEditingId(expandedId);
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditForm(null);
+    setEditErrors({});
   };
 
   const cleanBody = (form) => {
@@ -266,6 +272,7 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
 
   const handleSaveEdit = async () => {
     setSaving(true);
+    setEditErrors({});
     try {
       const res = await apiClient.put(`${base}/${editingId}`, cleanBody(editForm));
       const updated = res.data.data;
@@ -274,19 +281,24 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
       setEditingId(null);
       showNotice(true, 'CCPP record updated');
     } catch (err) {
-      showNotice(false, err.response?.data?.message || 'Failed to save the CCPP record');
+      setEditErrors(fieldErrorsOf(err, t));
+      showNotice(false, saveErrorMessage(err, t, err.response?.data?.message || 'Failed to save the CCPP record'));
     } finally {
       setSaving(false);
     }
   };
 
-  const openAdd = () => setShowAddModal(true);
+  const openAdd = () => {
+    setAddErrors({});
+    setShowAddModal(true);
+  };
 
   useImperativeHandle(ref, () => ({ openAdd }));
 
   // body comes from CcppAddModal (filled fields only); the modal stays open on failure so nothing typed is lost
   const handleCreate = async (body) => {
     setSaving(true);
+    setAddErrors({});
     try {
       const res = await apiClient.post(base, body);
       const created = res.data.data;
@@ -295,7 +307,8 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
       setShowAddModal(false);
       toast.success(t('ccppAdd.added', 'CCPP record added'));
     } catch (err) {
-      toast.error(err.response?.data?.message || t('ccppAdd.addFailed', 'Failed to add the CCPP record'));
+      setAddErrors(fieldErrorsOf(err, t));
+      toast.error(saveErrorMessage(err, t, t('ccppAdd.addFailed', 'Failed to add the CCPP record')));
     } finally {
       setSaving(false);
     }
@@ -357,7 +370,11 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
                         detail={detailCache[row.id]}
                         editing={editingId === row.id}
                         form={editForm}
-                        onChange={(key, value) => setEditForm((f) => ({ ...f, [key]: value }))}
+                        onChange={(key, value) => {
+                          setEditForm((f) => ({ ...f, [key]: value }));
+                          setEditErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+                        }}
+                        errors={editErrors}
                         onEdit={startEdit}
                         onCancel={cancelEdit}
                         onSave={handleSaveEdit}
@@ -376,6 +393,8 @@ const CcppTab = React.forwardRef(({ appId, invoiceId, invoiceNumber }, ref) => {
         <CcppAddModal
           invoiceNumber={invoiceNumber}
           saving={saving}
+          errors={addErrors}
+          onClearError={(key) => setAddErrors((e) => (e[key] ? { ...e, [key]: undefined } : e))}
           onClose={() => setShowAddModal(false)}
           onSubmit={handleCreate}
         />

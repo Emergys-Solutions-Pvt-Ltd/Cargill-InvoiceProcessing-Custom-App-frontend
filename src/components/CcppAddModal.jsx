@@ -15,6 +15,8 @@ import chevronIcon from '../assets/icons/table/dropdown-chevron.svg';
  *
  * onSubmit(body)   body is the CcppInput of the API (only the fields that were filled; empty ones are left out). The caller closes the
  *                  modal on success and keeps it open on failure, so nothing typed is lost.
+ * errors           400 fieldErrors by field id ({ name: 'Too long (max 80 characters)' }): the reason is drawn under the field, red.
+ * onClearError(id)  called when a field with an error is edited, so the caller can drop that error.
  * invoiceNumber    the invoice the row is added to, shown in the read-only "Linked Invoice" box (it is not sent: the URL carries it).
  *
  * Derived (not in Figma): Product and Status are drawn nowhere but the API requires them, so they are the first two fields (marked *)
@@ -138,11 +140,14 @@ const toBody = (form) => {
 const ChevronMark = () => <img src={chevronIcon} alt="" aria-hidden="true" width={12} height={12} />;
 const CalendarMark = () => <Calendar size={12} aria-hidden="true" />;
 
-const CcppAddModal = ({ invoiceNumber, saving = false, onClose, onSubmit }) => {
+const CcppAddModal = ({ invoiceNumber, saving = false, errors = {}, onClearError, onClose, onSubmit }) => {
   const { t } = useContext(LanguageContext);
   const [form, setForm] = useState(emptyForm);
 
-  const setValue = (id, value) => setForm((current) => ({ ...current, [id]: value }));
+  const setValue = (id, value) => {
+    setForm((current) => ({ ...current, [id]: value }));
+    if (errors[id]) onClearError?.(id);
+  };
   const ready = form.product.trim() !== '' && form.status.trim() !== '';
 
   const renderField = (field) => {
@@ -163,6 +168,8 @@ const CcppAddModal = ({ invoiceNumber, saving = false, onClose, onSubmit }) => {
       onChange: (text) => setValue(field.id, text),
       placeholder: field.placeholder === 'select' ? t('select', 'Select') : undefined,
       disabled: saving,
+      error: !!errors[field.id],
+      helperText: errors[field.id] || undefined,
     };
 
     if (field.kind === 'number') {

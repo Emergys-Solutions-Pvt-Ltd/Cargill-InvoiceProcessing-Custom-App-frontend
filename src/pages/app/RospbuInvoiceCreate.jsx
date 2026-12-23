@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle, Info } from 'lucide-react';
 import { apiClient } from '../../services/network.service';
 import { LanguageContext } from '../../context/LanguageContext';
 import { useSjoOptions } from '../../components/SjoInvoiceFields';
+import { fieldErrorsOf } from '../../utils/apiErrors';
 
 /**
  * ROSPBU Invoice Processing - create an invoice on its own page (/app/rospbu/invoices/new), with the
@@ -58,10 +59,10 @@ const emptyForm = () => ({
 });
 
 /** API error as one line: message plus field errors (zod flattenError details). */
-const apiErrorText = (err, fallback) => {
+const apiErrorText = (err, fallback, t) => {
   const data = err.response?.data;
   if (!data) return fallback;
-  const fields = Object.entries(data.details?.fieldErrors || {}).map(([k, v]) => `${k}: ${[].concat(v).join(', ')}`);
+  const fields = Object.entries(fieldErrorsOf(err, t)).map(([k, v]) => `${k}: ${v}`);
   return [data.message || fallback, ...(data.details?.formErrors || []), ...fields].join(' - ');
 };
 
@@ -130,7 +131,7 @@ const RospbuInvoiceCreate = () => {
       }
     } catch (err) {
       console.error('Failed to create invoice', err);
-      setError(apiErrorText(err, t('createInvoiceFailed', 'Failed to create the invoice')));
+      setError(apiErrorText(err, t('createInvoiceFailed', 'Failed to create the invoice'), t));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSaving(false);
