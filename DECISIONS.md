@@ -14,6 +14,12 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-030 — 2026-12-24 — SJO Create Invoice: PDF-only upload, A.B. Name as a searchable list (Figma 418:108337)
+- Decided by: user (chose both in multiple-choice questions)
+- Decision: SJO gets its own `SjoCreateInvoiceModal`. The upload box accepts PDF only and says "Supports PDF files"; the file is uploaded after the invoice is created. A.B. Name is a searchable dropdown of the SJO vendor names from `/lookups?app=sjo`.
+- Why: the API stores PDF attachments only, and the frame draws A.B. Name as a dropdown.
+- Rejected alternatives: keeping the Figma hint "CSV, JSON, TXT or PDF" with a PDF check; leaving the upload box out; keeping A.B. Name as free text.
+
 ### D-FE-029 — 2026-12-16 — SJO Invoice Processing moves to the new shell and list (Figma 112:40711)
 - Decided by: user (chose each option in multiple-choice questions)
 - Decision: `sjo` joins `NEW_DESIGN_APPS`, so SJO gets the header + tab card shell and the `AppTableToolbar` / `AppTable` / `AppPager` list. A second list, `NEW_INVOICE_SCREEN_APPS` (`usesNewInvoiceScreens`, still `GP` only), now decides the GP-specific Invoice Details page and Create Invoice / Bulk Upload modals; SJO keeps its old ones, and its details page is shown inside the old shell. After the 2026-12-18 pull (the new-design list no longer uses Views) SJO follows the same data path as GP: `GET /apps/:appId/invoices` with the Status dropdown of the Figma frame and the Report button, no Process dropdown and no Views, and its own columns built from `sjoFields` (`sjoColumns` in `InvoiceList.jsx`: Invoice ID, Reception Date, Country, BU, ERP, ID Fiscal, A.B. Number, A.B. Name, Assigned to, Flags as text, Status; only the first six headers sort, on the shown page). Dates keep MM/DD/YYYY from `dateTime.js` (the Figma sample is day/month). The Action column is a fixed right column with the trash icon shown disabled, because the API has no invoice delete (handoff H-FE-BE-nnn: `DELETE /apps/{appId}/invoices/{id}`). SJO shows 10 rows per page by default and the search box says "Search by Invoice ID", as in the frame.

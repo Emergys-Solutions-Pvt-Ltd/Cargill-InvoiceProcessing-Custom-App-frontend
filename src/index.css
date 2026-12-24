@@ -160,6 +160,14 @@ button, input, select, textarea {
 
 /* File drop area tokens: Figma "LATAM Invoice Workflow" > File Upload (node 49:8675), used by AppFileUpload.jsx. */
 :root {
+  /* AppCheckboxCard (Figma "Invoice Priority Flags") */
+  --checkcard-bg: #ffffff;
+  --checkcard-border: #e5e7eb;          /* Gray/200 */
+  --checkcard-text: #111928;            /* Gray/900 */
+  --checkcard-checked-bg: #f3faf7;      /* Primary/50 */
+  --checkcard-checked-border: #78c596;  /* Primary/300 */
+  --checkcard-checked-text: #00843d;    /* Primary Green */
+
   --upload-bg: #f9fafb;                 /* Gray/50 */
   --upload-border: #e5e7eb;             /* Gray/200: the dashed border */
   --upload-border-hover: #d1d5db;       /* Gray/300: hover is not drawn in Figma */

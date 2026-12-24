@@ -26,6 +26,33 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-24 — SJO Create Invoice modal from Figma (Feature: sjo-create-invoice)
+**Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / 36 warnings = baseline; checked in the browser with a temporary mocked API, harness deleted: layout at 1440 x 800 and 375 px, Spanish, the four save paths, PDF type / size checks, GP Create and Bulk Upload box unchanged; not checked against the real API)
+
+### What changed
+- `src/components/SjoCreateInvoiceModal.jsx` (new, Figma 418:108337) — Invoice ID (locked), Assign To, the three priority flags, Country* / BU* / ERP* / ID Fiscal*, A.B. Number, A.B. Name (searchable list of SJO vendor names), PDF attachment. Saves with up to three calls: create, `PUT .../assignees/ASSIGNED_USER`, `POST .../attachments`
+- `src/components/AppCheckboxCard.jsx` (new) + playground section; `--checkcard-*` tokens in `src/index.css`; checked look from Figma 418:108727 (light green card, green border and label)
+- `src/components/AppFileUpload.jsx` — new `size="sm"` (102px box, 30px icon); the default is unchanged
+- `src/components/AppFileItem.jsx` (new, Figma 442:134780) + playground section and `src/assets/icons/upload/` — the chosen file as a row with a remove button, used by the SJO modal under the upload box
+- `src/pages/app/InvoiceList.jsx` — SJO opens the new modal; the SJO branch of the old create form is removed
+- `src/locales/en.json`, `src/locales/es.json` — `createInvoiceModal.*` keys
+
+### Why
+User request: implement the SJO Create Invoice modal with the reusable components (decision D-FE-030).
+
+### Cross-repo impact
+- backend: no change. Create takes neither an assignee nor a file, and attachments are PDF only (Figma also lists CSV / JSON / TXT)
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- If assigning or uploading fails the invoice still exists; a warning toast says which part is missing
+- The old create form in `InvoiceList.jsx` is no longer opened by any app, and `SjoFieldInputs` / `SjoFlagInputs` / `missingSjoFields` in `SjoInvoiceFields.jsx` are no longer imported: both can be deleted in a cleanup
+- SJO Bulk Upload and Invoice Details are still the old screens
+
+---
+
 ## 2026-12-23 — Field error reasons translated EN/ES, CCPP inline errors, per-app lookups (Feature: latam-final)
 **Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / 36 warnings = baseline; F2 checked live on a local API with the `latam` schema (called latam_final while it was tested; renamed before this commit): GP details, CCPP edit/add and ROSPBU reasons in EN and ES; PF re-ran build + lint before commit; not checked: read_only / required as a non-admin user in the browser)
 **Handoffs:** H-OR-FE-006..010, H-PO-ALL-020

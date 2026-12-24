@@ -12,6 +12,8 @@ import FileUploadSection from './FileUploadSection';
 import DocumentPreviewSection from './DocumentPreviewSection';
 import FeedbackSection from './FeedbackSection';
 import DialogsSection from './DialogsSection';
+import CheckboxSection from './CheckboxSection';
+import FileItemSection from './FileItemSection';
 
 /*
  * Component playground: every design-system component of src/components with its variants and states, on one page.
@@ -29,8 +31,10 @@ const SECTIONS = [
   { id: 'inputs', title: 'AppInputField, AppDropdown, AppSearchInput, AppChip', note: 'Text fields (password eye, multiline), form dropdowns and the toolbar filter (single, multiple, with search), the search box, chips.', Content: InputsSection },
   { id: 'read-only-field', title: 'AppReadOnlyField', note: 'The grey display box of the Invoice Details form: plain, with the chevron or calendar of the control it stands for, empty and long values.', Content: ReadOnlyFieldSection },
   { id: 'toggle', title: 'AppToggle', note: 'ON / OFF switch with text on the right or OFF / ON around it, and the disabled (No Action) look.', Content: ToggleSection },
+  { id: 'checkbox', title: 'AppCheckboxCard', note: 'The bordered checkbox of the Invoice Priority Flags: unchecked, checked, disabled.', Content: CheckboxSection },
   { id: 'table', title: 'AppTable, AppTableToolbar, AppStatusBadge, AppPager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
   { id: 'file-upload', title: 'AppFileUpload', note: 'The dashed drop area of the Bulk Upload modal: click to choose or drag a file onto it.', Content: FileUploadSection },
+  { id: 'file-item', title: 'AppFileItem', note: 'The chosen file under the upload box: paperclip, name and the remove button.', Content: FileItemSection },
   { id: 'document-preview', title: 'AppDocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
   { id: 'feedback', title: 'AppToast, AppLoader', note: 'Messages and loading indicators, including the global useToast() / useLoader().', Content: FeedbackSection },
   { id: 'dialogs', title: 'AppModal, AppConfirmDialog', note: 'Dialogs with header, body and footer, and the delete confirmation.', Content: DialogsSection },

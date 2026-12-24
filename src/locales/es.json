@@ -75,6 +75,7 @@
   "action": "Acción",
   "invoiceDeleteUnavailable": "Eliminar facturas aún no está disponible",
   "searchByInvoiceId": "Buscar por ID de factura",
+  "removeFile": "Quitar archivo",
   "assignedTo": "Asignado a",
   "view": "Ver",
   "loadingInvoices": "Cargando Facturas...",
@@ -1263,7 +1264,15 @@
   },
   "createInvoiceModal": {
     "create": "Crear",
-    "lookupsFailed": "No se pudieron cargar los proveedores y estaciones"
+    "lookupsFailed": "No se pudieron cargar los proveedores y estaciones",
+    "usersFailed": "No se pudieron cargar los usuarios",
+    "abNamesFailed": "No se pudieron cargar los nombres A.B.",
+    "flags": "Indicadores de prioridad de la factura",
+    "attachment": "Subir adjunto",
+    "pdfOnly": "Admite archivos PDF",
+    "fileTooLarge": "El archivo supera los 20 MB",
+    "assignFailed": "La factura se creó pero no se asignó",
+    "uploadFailed": "La factura se creó pero no se subió el archivo"
   },
   "invoiceView": "Vista",
   "invoiceViewAll": "Todas las facturas",

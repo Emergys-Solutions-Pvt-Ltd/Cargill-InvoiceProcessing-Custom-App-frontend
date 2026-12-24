@@ -75,6 +75,7 @@
   "action": "Action",
   "invoiceDeleteUnavailable": "Deleting invoices is not available yet",
   "searchByInvoiceId": "Search by Invoice ID",
+  "removeFile": "Remove file",
   "assignedTo": "Assigned to",
   "view": "View",
   "loadingInvoices": "Loading Invoices...",
@@ -1102,7 +1103,15 @@
   },
   "createInvoiceModal": {
     "create": "Create",
-    "lookupsFailed": "Could not load the vendors and stations"
+    "lookupsFailed": "Could not load the vendors and stations",
+    "usersFailed": "Could not load the users",
+    "abNamesFailed": "Could not load the A.B. names",
+    "flags": "Invoice Priority Flags",
+    "attachment": "Upload Attachment",
+    "pdfOnly": "Supports PDF files",
+    "fileTooLarge": "The file is larger than 20 MB",
+    "assignFailed": "The invoice was created but not assigned",
+    "uploadFailed": "The invoice was created but the file was not uploaded"
   },
   "invoiceView": "View",
   "invoiceViewAll": "All Invoices",

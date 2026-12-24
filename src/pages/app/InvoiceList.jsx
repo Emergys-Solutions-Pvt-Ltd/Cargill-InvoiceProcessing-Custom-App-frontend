@@ -10,9 +10,8 @@ import {
 import { getAppName, usesNewDesign, usesNewInvoiceScreens } from '../../utils/appHelper';
 import { useStatuses } from '../../services/statuses';
 import {
-  isSjoApp, useSjoOptions, emptySjoForm, missingSjoFields, SjoFieldInputs, SjoFlagInputs, SJO_FLAGS
+  isSjoApp, useSjoOptions, SJO_FLAGS
 } from '../../components/SjoInvoiceFields';
-import { AppField } from '../../components/AppFormField';
 import { formatDate, todayLocal, toUtcIso } from '../../utils/dateTime';
 import { useToast } from '../../context/ToastContext';
 import AppButton from '../../components/AppButton';
@@ -25,6 +24,7 @@ import AppStatusBadge from '../../components/AppStatusBadge';
 import AppPager from '../../components/AppPager';
 import BulkUploadModal from '../../components/BulkUploadModal';
 import CreateInvoiceModal from '../../components/CreateInvoiceModal';
+import SjoCreateInvoiceModal from '../../components/SjoCreateInvoiceModal';
 import InvoiceViewModal from '../../components/InvoiceViewModal';
 import AppConfirmDialog from '../../components/AppConfirmDialog';
 import { defaultViewOf, loadPreferences, savePreferences } from '../../services/preferences';
@@ -90,7 +90,7 @@ const InvoiceList = () => {
   const sjo = isSjoApp(appId);
   // New Figma list (toolbar, AppTable, AppPager) for the apps that moved over; the others keep the old list below
   const modern = usesNewDesign(appId);
-  // New Figma Create Invoice / Bulk Upload modals exist for General Payments only; SJO has the new list but keeps its old modals
+  // New Figma modals: Create Invoice for General Payments and SJO (one each), Bulk Upload for General Payments only
   const newForms = usesNewInvoiceScreens(appId);
   const sjoOptions = useSjoOptions(sjo);
   const [reloadKey, setReloadKey] = useState(0);
@@ -102,7 +102,6 @@ const InvoiceList = () => {
     return v ? list.find((o) => o.code?.toLowerCase() === v || o.name?.toLowerCase() === v) : undefined;
   };
   const optionCode = (list, value) => findOption(list, value)?.code ?? String(value ?? '').trim();
-  const codeOfId = (list, id) => list.find((o) => String(o.id) === String(id))?.code ?? '';
   const firstCode = (list, preferred) => findOption(list, preferred)?.code ?? list[0]?.code ?? preferred;
 
   // 1. Search (Online) & 2. Filter (Online) & 3. Pagination (Online) States
@@ -177,8 +176,7 @@ const InvoiceList = () => {
       amount: '15000.00',
       status: 'Pending',
       receptionDate: todayLocal(),
-      emailReceptionDate: `${todayLocal()} 10:00 AM`,
-      ...emptySjoForm()
+      emailReceptionDate: `${todayLocal()} 10:00 AM`
     });
     setCreateError('');
     setShowCreateModal(true);
@@ -196,33 +194,10 @@ const InvoiceList = () => {
   const handleCreateInvoiceSubmit = async (e) => {
     e.preventDefault();
     setCreateError('');
-    let payload;
-    if (sjo) {
-      const missing = missingSjoFields(newInvoiceData, t);
-      if (missing.length > 0) {
-        setCreateError(`${t('requiredFieldsMissing', 'Fill in the required fields')}: ${missing.join(', ')}`);
-        return;
-      }
-      const d = newInvoiceData;
-      payload = {
-        id: d.id,
-        flowTurnDown: d.flowTurnDown,
-        criticalVendor: d.criticalVendor,
-        urgentInvoice: d.urgentInvoice,
-        country: codeOfId(sjoOptions.countries, d.countryId),
-        businessUnit: codeOfId(sjoOptions.businessUnits, d.businessUnitId),
-        erp: codeOfId(sjoOptions.erpSystems, d.erpSystemId),
-        idFiscal: d.idFiscal,
-        abNumber: d.abNumber,
-        abName: d.abName,
-        receptionDate: d.receptionDate
-      };
-    } else {
-      if (!newInvoiceData.vendorName || !newInvoiceData.amount) return;
-      const { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, receptionDate, emailReceptionDate } = newInvoiceData;
-      // Email reception date/time is entered in the user's time zone; the API stores it in UTC
-      payload = { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, receptionDate, emailReceptionDate: toUtcIso(emailReceptionDate) };
-    }
+    if (!newInvoiceData.vendorName || !newInvoiceData.amount) return;
+    const { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, receptionDate, emailReceptionDate } = newInvoiceData;
+    // Email reception date/time is entered in the user's time zone; the API stores it in UTC
+    const payload = { id, vendorName, cuit, countryStation, invoice1a, invoice2a, amount, receptionDate, emailReceptionDate: toUtcIso(emailReceptionDate) };
 
     try {
       const response = await apiClient.post(`/apps/${appId}/invoices`, payload);
@@ -1064,10 +1039,23 @@ const InvoiceList = () => {
         />
       )}
 
-      {/* Single Create Invoice Modal (old look: SJO / ROSPBU) */}
-      {!newForms && showCreateModal && (
+      {/* New Create Invoice (Figma node 418:108337), SJO */}
+      {sjo && showCreateModal && (
+        <SjoCreateInvoiceModal
+          appId={appId}
+          onClose={() => setShowCreateModal(false)}
+          onCreated={(id) => {
+            setShowCreateModal(false);
+            setReloadKey((k) => k + 1);
+            showToast(`${t('invoiceCreatedSuccess', 'Invoice created successfully!')} (${id})`);
+          }}
+        />
+      )}
+
+      {/* Old Create Invoice modal: no app opens it any more (GP and SJO have their own, ROSPBU has the /invoices/new page) */}
+      {!newForms && !sjo && showCreateModal && (
         <div className="fixed inset-0 bg-[rgba(0,0,0,0.75)] backdrop-blur-[8px] z-1000 flex items-center justify-center p-4">
-          <div className={`glass-panel w-full ${sjo ? 'max-w-[660px]' : 'max-w-[580px]'} max-h-[92vh] overflow-y-auto p-8 bg-(--bg-color) border border-(--border-color) shadow-[0_25px_50px_rgba(0,0,0,0.5)]`}>
+          <div className={`glass-panel w-full max-w-[580px] max-h-[92vh] overflow-y-auto p-8 bg-(--bg-color) border border-(--border-color) shadow-[0_25px_50px_rgba(0,0,0,0.5)]`}>
             <div className="flex-between mb-5">
               <h3 className="text-[1.25rem] text-(--text-primary) flex items-center gap-2">
                 <Plus size={20} color="var(--primary-color)" />
@@ -1079,29 +1067,6 @@ const InvoiceList = () => {
             </div>
 
             <form onSubmit={handleCreateInvoiceSubmit}>
-              {sjo && (
-                <>
-                  <div className="sjo-form-grid">
-                    <AppField label={t('invoiceId')}>
-                      <input
-                        type="text"
-                        className="input-field"
-                        value={newInvoiceData.id}
-                        onChange={(e) => setNewInvoiceData({ ...newInvoiceData, id: e.target.value })}
-                        maxLength={60}
-                        required
-                      />
-                    </AppField>
-                  </div>
-                  <SjoFlagInputs form={newInvoiceData} onChange={setNewInvoiceData} />
-                  <div className="sjo-form-grid">
-                    <SjoFieldInputs form={newInvoiceData} onChange={setNewInvoiceData} options={sjoOptions} />
-                  </div>
-                </>
-              )}
-
-              {!sjo && (
-              <>
               <div className="grid grid-cols-[1fr_1fr] gap-4">
                 <div className="input-group">
                   <label>{t('invoiceId')}</label>
@@ -1188,8 +1153,6 @@ const InvoiceList = () => {
                   />
                 </div>
               </div>
-              </>
-              )}
 
               {createError && (
                 <div className="form-error mt-4">

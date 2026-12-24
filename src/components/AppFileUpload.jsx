@@ -16,6 +16,7 @@ import { LanguageContext } from '../context/LanguageContext';
  * accept         the native `accept` list of the file dialog
  * hint           the grey line under the prompt (Figma: "Supports CSV, JSON, TXT or PDF Files")
  * fileName       the file chosen so far; the prompt then shows its name with "click or drag to replace" (derived: Figma draws only the empty box)
+ * size           'md' (default, the Bulk Upload box: 119px tall, 40px icon) | 'sm' (SJO Create Invoice, node 418:108337: 102px, 30px icon)
  * disabled       grey box, not-allowed cursor, no dialog and no drop (derived)
  * Everything else (className, aria-label, data-* ...) goes to the box. The native input inside is visually hidden but keeps the keyboard focus
  * (Enter / Space open the dialog; the box shows a green ring). Hover, focus, dragging-over and disabled looks are derived (not drawn in Figma).
@@ -43,6 +44,7 @@ const Box = styled('label')({
   '&:focus-within': { borderColor: 'var(--upload-active)', outline: 'none' },
   '&[data-dragging="true"]': { borderColor: 'var(--upload-active)', backgroundColor: 'var(--upload-active-bg)' },
   '&[data-disabled="true"]': { cursor: 'not-allowed', opacity: 0.6 },
+  '&[data-size="sm"]': { minHeight: 102, padding: '6px 16px' },
 });
 
 // visually hidden, still focusable and reachable by screen readers
@@ -71,7 +73,7 @@ const Prompt = styled('span')({
 // Figma: 12px Gray/500
 const Hint = styled('span')({ fontSize: 12, lineHeight: 1.5, color: 'var(--upload-hint)' });
 
-const AppFileUpload = ({ accept, hint, fileName, disabled = false, onSelect, className, ...rest }) => {
+const AppFileUpload = ({ accept, hint, fileName, size = 'md', disabled = false, onSelect, className, ...rest }) => {
   const { t } = useContext(LanguageContext);
   const [dragging, setDragging] = useState(false);
 
@@ -100,6 +102,7 @@ const AppFileUpload = ({ accept, hint, fileName, disabled = false, onSelect, cla
       className={className}
       data-dragging={dragging}
       data-disabled={disabled}
+      data-size={size}
       onDragOver={(event) => { stop(event); if (!disabled) setDragging(true); }}
       onDragEnter={(event) => { stop(event); if (!disabled) setDragging(true); }}
       onDragLeave={(event) => { stop(event); setDragging(false); }}
@@ -107,7 +110,7 @@ const AppFileUpload = ({ accept, hint, fileName, disabled = false, onSelect, cla
       {...rest}
     >
       <Input type="file" accept={accept} disabled={disabled} onChange={handleChange} />
-      <Upload size={40} strokeWidth={1.5} color="var(--upload-icon)" aria-hidden="true" />
+      <Upload size={size === 'sm' ? 30 : 40} strokeWidth={1.5} color="var(--upload-icon)" aria-hidden="true" />
       {fileName ? (
         <Prompt><strong>{fileName}</strong> {t('fileUploadReplace', 'click or drag to replace')}</Prompt>
       ) : (
