@@ -3,11 +3,19 @@ import { ArrowRight, RefreshCw } from 'lucide-react';
 import { apiClient } from '../services/network.service';
 import { LanguageContext } from '../context/LanguageContext';
 import { formatDateTime, userTimeZone } from '../utils/dateTime';
+import { usesNewDesign } from '../utils/appHelper';
+import AppTable from './AppTable';
+import AppTableToolbar from './AppTableToolbar';
+import AppSearchInput from './AppSearchInput';
+import AppButton from './AppButton';
+import AppPager from './AppPager';
 
 /*
  * Invoice Details > Audit History (every app): created / updated / deleted events of the invoice, newest first.
  * GET /apps/:appId/invoices/:invoiceId/audit-history -> { data: [{ id, action, changedAt, user, changes }] }.
  * Recorded by a database trigger, so changes from SAP / OnBase sync and the mailbox appear too (user = null: "System").
+ * Apps on the new design (usesNewDesign) get the Figma list (SJO > Invoice Details > Audit History, frame 418:109598): search by
+ * user or action, Refresh, AppTable and AppPager; the API sends every event, so search and paging happen here. ROSPBU keeps the old table.
  */
 
 const ACTION_BADGES = { Created: 'badge-success', Updated: 'badge-info', Deleted: 'badge-danger' };
@@ -39,6 +47,9 @@ const InvoiceAuditTab = ({ appId, invoiceId }) => {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(8);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -69,6 +80,78 @@ const InvoiceAuditTab = ({ appId, invoiceId }) => {
 
   const actionLabel = (action) =>
     ({ Created: t('auditCreated', 'Created'), Updated: t('auditUpdated', 'Updated'), Deleted: t('auditDeleted', 'Deleted') })[action] || action;
+
+  if (usesNewDesign(appId)) {
+    const userName = (event) => event.user?.name || t('auditSystem', 'System');
+    const needle = query.trim().toLowerCase();
+    const matches = needle
+      ? events.filter((event) => `${userName(event)} ${actionLabel(event.action)}`.toLowerCase().includes(needle))
+      : events;
+    const totalPages = Math.max(1, Math.ceil(matches.length / limit));
+    const current = Math.min(page, totalPages);
+
+    // "Status: Pending → Approved", one line per changed field
+    const changesOf = (event) => {
+      if (!event.changes?.length) {
+        if (event.action === 'Created') return t('auditInvoiceCreated', 'Invoice created');
+        if (event.action === 'Deleted') return t('auditInvoiceDeleted', 'Invoice deleted');
+        return '-';
+      }
+      return event.changes.map((change) => (
+        <span key={change.field} className="block">
+          {fieldLabel(change.field)}: {formatValue(change.oldValue)}
+          <ArrowRight size={13} className="mx-1 inline align-[-2px]" aria-label={t('auditChangedTo', 'changed to')} />
+          {formatValue(change.newValue)}
+        </span>
+      ));
+    };
+
+    const columns = [
+      { key: 'changedAt', label: t('auditDateTime', 'Date & time'), width: 170, render: (event) => <span title={userTimeZone()}>{formatDateTime(event.changedAt)}</span> },
+      { key: 'action', label: t('auditAction', 'Action'), width: 140, render: (event) => actionLabel(event.action) },
+      { key: 'user', label: t('auditUser', 'User'), width: 160, render: userName },
+      { key: 'changes', label: t('auditChanges', 'Changes'), render: (event) => <div className="min-w-[280px] py-2 whitespace-normal">{changesOf(event)}</div> },
+    ];
+
+    return (
+      <div>
+        <AppTableToolbar
+          className="mb-3"
+          search={(
+            <AppSearchInput
+              value={query}
+              onChange={(value) => { setQuery(value); setPage(1); }}
+              placeholder={t('auditSearch', 'Search by User or Action')}
+            />
+          )}
+          actions={(
+            <AppButton variant="tertiary" color="neutral" size="xs" startIcon={<RefreshCw />} onClick={load} disabled={loading}>
+              {t('refresh', 'Refresh')}
+            </AppButton>
+          )}
+        />
+        <AppTable
+          columns={columns}
+          rows={matches.slice((current - 1) * limit, current * limit)}
+          loading={loading}
+          error={loadError}
+          emptyMessage={needle ? t('noRecords', 'No records found') : t('auditNoEvents', 'No changes recorded for this invoice yet.')}
+          footer={(
+            <AppPager
+              page={current}
+              limit={limit}
+              totalItems={matches.length}
+              totalPages={totalPages}
+              loading={loading}
+              sizes={[8, 20, 50]}
+              onPageChange={setPage}
+              onLimitChange={(value) => { setLimit(value); setPage(1); }}
+            />
+          )}
+        />
+      </div>
+    );
+  }
 
   return (
     <div>

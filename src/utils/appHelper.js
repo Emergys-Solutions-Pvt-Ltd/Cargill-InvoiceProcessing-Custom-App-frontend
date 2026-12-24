@@ -16,11 +16,15 @@ const NEW_DESIGN_APPS = ['GP', 'sjo'];
 export const usesNewDesign = (appId) => NEW_DESIGN_APPS.includes(appId);
 
 /**
- * Apps whose Invoice Details page and Create Invoice / Bulk Upload modals are the new Figma screens (all GP-specific so far).
- * SJO moved to the new shell and list first; its details and modals stay on the old screens until their frames arrive.
+ * Apps whose Invoice Details page and Create Invoice / Bulk Upload modals are the GP Figma screens (GpInvoiceDetails ...).
+ * SJO has its own Figma screens (SjoInvoiceDetails, SjoCreateInvoiceModal); its Bulk Upload is still the old one.
  */
 const NEW_INVOICE_SCREEN_APPS = ['GP'];
 export const usesNewInvoiceScreens = (appId) => NEW_INVOICE_SCREEN_APPS.includes(appId);
+
+/** Apps whose Invoice Details is a full Figma page of its own ("Back to Invoice" + tab card, no app header). */
+const NEW_DETAILS_PAGE_APPS = ['GP', 'sjo'];
+export const usesNewDetailsPage = (appId) => NEW_DETAILS_PAGE_APPS.includes(appId);
 
 /**
  * Helper to get human-readable app name from appId slug or location pathname

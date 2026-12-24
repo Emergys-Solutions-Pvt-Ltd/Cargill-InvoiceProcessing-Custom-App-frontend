@@ -3,7 +3,7 @@ import { Outlet, NavLink, useParams, useLocation } from 'react-router-dom';
 import { BarChart3, FileText, Users } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { LanguageContext } from '../context/LanguageContext';
-import { APPS, getAppName, usesNewDesign, usesNewInvoiceScreens } from '../utils/appHelper';
+import { APPS, getAppName, usesNewDesign, usesNewDetailsPage } from '../utils/appHelper';
 import AppPageHeader from './AppPageHeader';
 import AppTabbedCard from './AppTabbedCard';
 
@@ -20,9 +20,9 @@ const AppLayout = () => {
   const basePath = `/app/${appId}`;
 
   // Invoice Details (Figma node 49:11795) is a full page of its own: "Back to Invoice" and its own tab card, without this header.
-  // Only the apps with the new details page (General Payments so far) get it; SJO shows its old details page inside the old shell below.
+  // General Payments and SJO have it; ROSPBU shows its old details page inside the old shell below.
   const isDetailsPage = /^\/app\/[^/]+\/invoices\/[^/]+/.test(location.pathname);
-  if (isDetailsPage && usesNewInvoiceScreens(appId)) {
+  if (isDetailsPage && usesNewDetailsPage(appId)) {
     return <Outlet context={{ appName, appId }} />;
   }
 

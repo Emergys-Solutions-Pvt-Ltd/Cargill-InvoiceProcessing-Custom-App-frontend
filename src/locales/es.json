@@ -992,8 +992,12 @@
       "assignment": "Estado y asignación",
       "flags": "Indicadores",
       "comments": "Comentarios y motivos",
-      "onbase": "On Base",
-      "reception": "Recepción"
+      "onbase": "OnBase",
+      "reception": "Recepción",
+      "details": "Detalles de la factura",
+      "payment": "Detalles de pago de la factura",
+      "statusDetails": "Detalles del estado de la factura",
+      "other": "Otros datos"
     },
     "fields": {
       "id": "ID de factura",
@@ -1015,8 +1019,8 @@
       "businessUnitId": "BU",
       "erpSystemId": "ERP",
       "idFiscal": "ID Fiscal",
-      "abNumber": "N° AB del CUIT",
-      "abName": "Nombre AB del CUIT",
+      "abNumber": "Número A.B.",
+      "abName": "Nombre A.B.",
       "cuit": "CUIT",
       "cuitDueDate": "Vencimiento del CUIT",
       "vendorId": "Proveedor",
@@ -1054,7 +1058,32 @@
       "emailReceptionDate": "Fecha de recepción del correo",
       "filenetId": "ID FileNet",
       "originCityId": "Origen",
-      "destinationCityId": "Destino"
+      "destinationCityId": "Destino",
+      "dueDate": "Fecha de vencimiento de la factura",
+      "responsibleUser": "Usuario responsable"
+    },
+    "backToInvoice": "Volver a la factura",
+    "sendToPreviousTeam": "Enviar al equipo anterior",
+    "tabsLabel": "Secciones de la factura",
+    "loadFailed": "No se pudo cargar la factura.",
+    "flags": "Indicadores de prioridad de la factura",
+    "tableUnavailable": "Aún no disponible: estas filas no se pueden guardar.",
+    "voucher": {
+      "title": "Entrada manual de Direct Voucher",
+      "glAccount": "Cuenta GL",
+      "costCenter": "Centro de costo",
+      "profitCenter": "Centro de beneficio",
+      "amount": "Importe",
+      "description": "Descripción",
+      "workOrder": "N° de orden de trabajo",
+      "complete": "Codificación completa"
+    },
+    "po": {
+      "title": "Orden de compra",
+      "number": "Número de OC",
+      "add": "Agregar OC",
+      "delete": "Eliminar OC",
+      "complete": "OC completa"
     }
   },
   "gpDetails": {
@@ -1595,5 +1624,9 @@
       "ofApprover9Id": "Aprobador OF 9",
       "ofApprover10Id": "Aprobador OF 10"
     }
-  }
+  },
+  "deleteRow": "Eliminar fila",
+  "selectRow": "Seleccionar fila",
+  "selectAllRows": "Seleccionar todas las filas",
+  "auditSearch": "Buscar por usuario o acción"
 }

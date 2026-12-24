@@ -15,6 +15,7 @@ import { useSjoOptions } from '../../components/SjoInvoiceFields';
 import { formatDate, formatDateTime } from '../../utils/dateTime';
 import { usesNewInvoiceScreens } from '../../utils/appHelper';
 import GpInvoiceDetails from './GpInvoiceDetails';
+import SjoInvoiceDetails from './SjoInvoiceDetails';
 import { SJO_SECTIONS, SJO_WRITABLE } from './sjoInvoiceFields';
 import { ROSPBU_SECTIONS, ROSPBU_WRITABLE } from './rospbuInvoiceFields';
 import { fieldErrorsOf, saveErrorMessage } from '../../utils/apiErrors';
@@ -714,9 +715,10 @@ const LegacyInvoiceDetails = () => {
   );
 };
 
-// Apps with the new Figma details page (usesNewInvoiceScreens: General Payments) get GpInvoiceDetails; SJO / ROSPBU keep this page until their frames arrive
+// General Payments and SJO have their own Figma details pages; ROSPBU keeps this page until its frames arrive
 const InvoiceDetails = () => {
   const { appId } = useOutletContext() || {};
+  if (appId === 'sjo') return <SjoInvoiceDetails />;
   return usesNewInvoiceScreens(appId) ? <GpInvoiceDetails /> : <LegacyInvoiceDetails />;
 };
 

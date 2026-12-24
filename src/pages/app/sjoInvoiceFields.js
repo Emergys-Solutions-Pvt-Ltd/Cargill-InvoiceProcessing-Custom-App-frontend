@@ -135,3 +135,54 @@ export const SJO_SECTIONS = [
 export const SJO_FIELDS = SJO_SECTIONS.flatMap((section) => section.fields);
 export const SJO_WRITABLE = SJO_FIELDS.filter((field) => field.save || field.assign);
 export const SJO_FIELD_KEYS = new Set(SJO_FIELDS.map((field) => field.key));
+
+/*
+ * The form of the Figma SJO Invoice Details (frame 418:108771): four sections in the drawn order, then "Other details"
+ * with every catalog field Figma does not draw, so nothing a user could see or edit before is lost.
+ * Extra flags per field: flag = drawn as a priority-flag card; full = takes the whole row.
+ */
+const BY_ID = new Map(SJO_FIELDS.map((field) => [field.id, field]));
+const pick = (ids) => ids.map((id) => BY_ID.get(id));
+const flag = (id) => ({ ...BY_ID.get(id), flag: true });
+const full = (id) => ({ ...BY_ID.get(id), full: true });
+// drawn in Figma, but the API has no value for it yet: no `key`, so it is always shown read-only as "-"
+const noData = (id, label, options) => ({ id, label, value: () => null, ...options });
+
+const FIGMA_SECTIONS = [
+  {
+    id: 'details',
+    title: 'Invoice Details',
+    fields: [
+      ...pick(['id', 'assignedUserId']),
+      flag('flowTurnDown'), flag('criticalVendor'), flag('urgentInvoice'),
+      ...pick(['countryId', 'businessUnitId', 'erpSystemId', 'idFiscal', 'abNumber', 'abName', 'secondInvoiceNumber', 'invoiceDate', 'documentType', 'processId']),
+      full('subProcess'),
+    ],
+  },
+  {
+    id: 'onbase',
+    title: 'OnBase',
+    fields: pick(['rfcReceptor', 'receivingCompany', 'folio', 'invoiceSubtotal', 'paymentForm', 'paymentMethod', 'statusAp', 'onbaseFolder']),
+  },
+  {
+    id: 'payment',
+    title: 'Invoice Payment Details',
+    fields: [
+      ...pick(['currencyCode', 'amount', 'paymentInstrument', 'paymentTerm']),
+      noData('dueDate', 'Invoice due date', { full: true }),
+      full('generalComment'),
+    ],
+  },
+  {
+    id: 'statusDetails',
+    title: 'Invoice Status Details',
+    fields: [...pick(['status']), noData('responsibleUser', 'Responsible User'), full('instruction')],
+  },
+];
+
+const DRAWN = new Set(FIGMA_SECTIONS.flatMap((section) => section.fields.map((field) => field.id)));
+
+export const SJO_FIGMA_SECTIONS = [
+  ...FIGMA_SECTIONS,
+  { id: 'other', title: 'Other details', fields: SJO_FIELDS.filter((field) => !DRAWN.has(field.id)) },
+];

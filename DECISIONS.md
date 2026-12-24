@@ -14,6 +14,12 @@ Newest on top. Never delete; mark replaced ones `Superseded by D-FE-xxx`.
 
 ---
 
+### D-FE-031 — 2026-12-24 — SJO Invoice Details: disabled tables, extra fields kept, read-only status (Figma 418:108771)
+- Decided by: user (multiple-choice questions)
+- Decision: the Direct Voucher and Purchase Order tables are shown disabled with a "cannot be saved" note; fields Figma does not draw stay in an "Other details" section; status is read-only; "Responsible User" and the invoice due date show "-"; the new Audit History list applies to SJO and GP; labels follow the language switch (not Figma's mixed wording).
+- Why: the API and database cannot store the table rows, and dropping fields would remove things users can do today.
+- Rejected alternatives: editable unsaved rows (typed data would be lost); leaving the tables out; backend and database first; exactly the Figma fields; a status dropdown that runs workflow moves (some need a comment or assignee that Figma does not design).
+
 ### D-FE-030 — 2026-12-24 — SJO Create Invoice: PDF-only upload, A.B. Name as a searchable list (Figma 418:108337)
 - Decided by: user (chose both in multiple-choice questions)
 - Decision: SJO gets its own `SjoCreateInvoiceModal`. The upload box accepts PDF only and says "Supports PDF files"; the file is uploaded after the invoice is created. A.B. Name is a searchable dropdown of the SJO vendor names from `/lookups?app=sjo`.

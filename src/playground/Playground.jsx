@@ -14,6 +14,7 @@ import FeedbackSection from './FeedbackSection';
 import DialogsSection from './DialogsSection';
 import CheckboxSection from './CheckboxSection';
 import FileItemSection from './FileItemSection';
+import EditableTableSection from './EditableTableSection';
 
 /*
  * Component playground: every design-system component of src/components with its variants and states, on one page.
@@ -35,6 +36,7 @@ const SECTIONS = [
   { id: 'table', title: 'AppTable, AppTableToolbar, AppStatusBadge, AppPager', note: 'The list screens: toolbar, sortable table, pills, footer, and the loading / error / empty states.', Content: TableSection },
   { id: 'file-upload', title: 'AppFileUpload', note: 'The dashed drop area of the Bulk Upload modal: click to choose or drag a file onto it.', Content: FileUploadSection },
   { id: 'file-item', title: 'AppFileItem', note: 'The chosen file under the upload box: paperclip, name and the remove button.', Content: FileItemSection },
+  { id: 'editable-table', title: 'AppEditableTable', note: 'Rows the user types in (Direct Voucher, Purchase Order): add, tick and delete, or all disabled.', Content: EditableTableSection },
   { id: 'document-preview', title: 'AppDocumentPreview', note: 'The PDF panel with the file list and its actions (a sample PDF is used).', Content: DocumentPreviewSection },
   { id: 'feedback', title: 'AppToast, AppLoader', note: 'Messages and loading indicators, including the global useToast() / useLoader().', Content: FeedbackSection },
   { id: 'dialogs', title: 'AppModal, AppConfirmDialog', note: 'Dialogs with header, body and footer, and the delete confirmation.', Content: DialogsSection },

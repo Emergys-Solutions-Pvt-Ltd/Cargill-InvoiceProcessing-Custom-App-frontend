@@ -831,8 +831,12 @@
       "assignment": "Status and assignment",
       "flags": "Flags",
       "comments": "Comments and reasons",
-      "onbase": "On Base",
-      "reception": "Reception"
+      "onbase": "OnBase",
+      "reception": "Reception",
+      "details": "Invoice Details",
+      "payment": "Invoice Payment Details",
+      "statusDetails": "Invoice Status Details",
+      "other": "Other details"
     },
     "fields": {
       "id": "Invoice ID",
@@ -854,8 +858,8 @@
       "businessUnitId": "BU",
       "erpSystemId": "ERP",
       "idFiscal": "ID Fiscal",
-      "abNumber": "CUIT AB Number",
-      "abName": "CUIT AB Name",
+      "abNumber": "A.B. Number",
+      "abName": "A.B. Name",
       "cuit": "CUIT",
       "cuitDueDate": "CUIT due date",
       "vendorId": "Vendor",
@@ -893,7 +897,32 @@
       "emailReceptionDate": "Email reception date",
       "filenetId": "ID FileNet",
       "originCityId": "Origin",
-      "destinationCityId": "Destination"
+      "destinationCityId": "Destination",
+      "dueDate": "Invoice due date",
+      "responsibleUser": "Responsible User"
+    },
+    "backToInvoice": "Back to Invoice",
+    "sendToPreviousTeam": "Send to Previous Team",
+    "tabsLabel": "Invoice sections",
+    "loadFailed": "Failed to load the invoice.",
+    "flags": "Invoice Priority Flags",
+    "tableUnavailable": "Not available yet: these rows cannot be saved.",
+    "voucher": {
+      "title": "Direct Voucher Manual Input",
+      "glAccount": "GL Account",
+      "costCenter": "Cost Center",
+      "profitCenter": "Profit Center",
+      "amount": "Amount",
+      "description": "Description",
+      "workOrder": "Work Order#",
+      "complete": "Coding Complete"
+    },
+    "po": {
+      "title": "Purchase Order",
+      "number": "PO Number",
+      "add": "Add PO",
+      "delete": "Delete PO",
+      "complete": "PO Complete"
     }
   },
   "gpDetails": {
@@ -1434,5 +1463,9 @@
       "ofApprover9Id": "OF approver 9",
       "ofApprover10Id": "OF approver 10"
     }
-  }
+  },
+  "deleteRow": "Delete Row",
+  "selectRow": "Select row",
+  "selectAllRows": "Select all rows",
+  "auditSearch": "Search by User or Action"
 }

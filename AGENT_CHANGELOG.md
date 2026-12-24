@@ -26,6 +26,32 @@ Written for a future developer who has no context.
 
 ---
 
+## 2026-12-24 — SJO Invoice Details and Audit History from Figma (Feature: sjo-invoice-details)
+**Agent:** frontend-agent · **Status:** Done, two tables disabled (build passes, lint 0 errors / 36 warnings = baseline; checked in the browser with a temporary mocked API, harness deleted: 1440 x 800, English and Spanish, field permissions, save / assignee / 409 / send-back, record-type table switch, audit search and paging, playground; not checked against the real API)
+
+### What changed
+- `src/pages/app/SjoInvoiceDetails.jsx` — new SJO details page (frames 418:108771, 437:131052): form card + Document Preview, the record type's table under them, Reset / Send to Previous Team / Save bar.
+- `src/pages/app/sjoInvoiceFields.js` — `SJO_FIGMA_SECTIONS`: the four Figma sections, then "Other details" with every catalog field Figma does not draw.
+- `src/components/AppEditableTable.jsx` — new generic rows table (tick, add, delete, complete), with a playground section.
+- `src/components/InvoiceAuditTab.jsx` — apps on the new design (GP, sjo) get the Figma list: search, Refresh, AppTable, AppPager (client-side). ROSPBU keeps the old table.
+- `src/utils/appHelper.js`, `src/components/AppLayout.jsx`, `src/pages/app/InvoiceDetails.jsx` — SJO details is now a full page of its own.
+- `src/locales/en.json` / `es.json` — new labels; "CUIT AB Number / Name" now read "A.B. Number / Name".
+
+### Why
+The user asked to replicate the SJO invoice view screen from Figma (choices: D-FE-031).
+
+### Cross-repo impact
+- backend / database: no storage or endpoint for Direct Voucher coding rows (GL account, cost center, profit center, amount, description, work order) or PO numbers, so both tables are disabled. Also missing for SJO: an invoice due date and a "Responsible User" value (shown as "-"). No handoff raised yet.
+
+### New env vars / dependencies / commands for the user
+- None
+
+### Still to do / known issues
+- Connect the two tables and "Coding Complete" / "PO Complete" once the API can store the rows.
+- Record type, Sub-process and Document type: Sub-process and Document type are text inputs (Figma draws dropdowns; there is no list of choices). The table is chosen by the record type's name ("Direct Voucher", "PO").
+- The preview's close X of the frame is not drawn (as on the GP page); the status is read-only.
+- The SJO branches of the legacy page in `InvoiceDetails.jsx` are no longer reached (cleanup candidate).
+
 ## 2026-12-24 — SJO Create Invoice modal from Figma (Feature: sjo-create-invoice)
 **Agent:** frontend-agent · **Status:** Done (build passes, lint 0 errors / 36 warnings = baseline; checked in the browser with a temporary mocked API, harness deleted: layout at 1440 x 800 and 375 px, Spanish, the four save paths, PDF type / size checks, GP Create and Bulk Upload box unchanged; not checked against the real API)
 
